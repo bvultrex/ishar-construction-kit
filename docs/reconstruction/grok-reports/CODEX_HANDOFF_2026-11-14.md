@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-21, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–58 (§5.4r–§5.4z) warten auf Codex. Aktuell keine offenen Aufträge (nächste Welle folgt).
+**Kontext (Stand 2026-12-21, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–59 (§5.4r–§5.4aa) warten auf Codex. Laufende Aufträge: Hoth `hand-weapons-shields-native.md`, Alderaan `ground-drop-edge-cases-native.md`.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -348,6 +348,15 @@ Insgesamt gibt es **26 Nachträge** zuzüglich Grundstock und diesem Handoff.
   - `S12D`: 8-Bit-Rand `254 + 4 − 3 → 255` (mit Patch): kein Zwischen-Clamping, reine 8-Bit-Modulo-Arithmetik; der RAM-Zwischenstand zwischen `cadd` und `csub` bleibt ohne Debugger unknown.
   - `S12E`/`S12F`: Nicht-Rüstungscode 9 auf leerem bzw. belegtem Slot 12 wird abgelehnt: 0 Fachwrites, Cursor behält 9 (Kit `null`).
 - **Offen (unknown):** übrige Codes aus `−89..−82`; Unterlauf unter 0; fremde gespeicherte Werte außerhalb `−88..−81`; Ausrüstungsplätze 11/13/14; Figuren `c = 1..4`.
+
+### 5.4aa Nachtrag 59 – Vertrag Ausrüstungsplätze 11, 13 und 14 (Quesh)
+- Bericht: `quesh/equip-slots-11-13-14-contract.md` (Quesh, 2026-12-21), statisch: FRISE.IO 27117c124caf (`L_026cf`–`0x02a66`, `L_03f22`, `L_02bb7`) gegen Kit `f2a77b9`. Testfälle E1–E9 synthetisch.
+- **Gemeinsame Mechanik (known):** Speicherung `Code + 1`, Entnahme `− 1` ohne Codebereichsprüfung. Tauschreihenfolge `L_029ec`: Slot-Write, `L_02bb7`, + Rüstung neu, Cursor = alt − 1, `L_02bb7`, − Rüstung alt; 8-Bit-Modulo, Endbyte wie `(arm + neu − alt) & 255`. Band-Umleitung `0x027b3`–`0x02826`: ein gehaltener Code geht unabhängig vom geklickten Band in seinen Zielslot (11/12/13/14). Kein `hp > 0`-Gate, nur offenes Charakterblatt.
+- **Slot 11** (`1058 + 30c`, Codes `−81..−60`): Rüstung aus der Tabelle `L_03f22`. Wert-Gate `S = Save[1301+c] + Save[1296+c]` (Schwellen für −63/−65/−67/−69/−71) mit Meldung 100; Flag-Gate `Save[111+c]` mit Meldung 101. Ablehnung ohne Write.
+- **Slot 13** (`1062 + 30c`, Codes `−49..−40`): Rüstung 0, keine Gates. Überschneidung mit Stapelcode −49: Ablage/Entnahme berührt keine Stapelzähler (`T4bbc`/`T4bd4`).
+- **Slot 14** (`1064 + 30c`, Codes `−39..−30`): Rüstung 0, keine Gates. Sondereffekt `L_02bb7` für −31 bei Ablage, Entnahme und Tausch: toggelt `Save[6561+a]` zwischen 0 und −4 für `a = 90..110` mit `Save[4911+a] == 43`.
+- **Kit-Abgleich (`f2a77b9`):** `original-equipment-runtime.ts` unterstützt nur Slot 12; `playtest.tsx:1300` blendet Slots 11/13/14 aus. Slot-11-Codes und -Rüstungswerte sind in `original-inventory-runtime.ts` schon vorhanden, `−48..−40` und `−39..−30` nicht. Empfohlene Reihenfolge: Slot 11 (Gates ergänzen) → Slot 14 (inkl. −31-Toggle) → Slot 13 (zuerst `−48..−40`, −49 bis zur Klärung der Stapel-Überschneidung ausklammern).
+- **Offen:** Band-Umleitung im Kit (Produktentscheidung); Schleifengrenze `a <= 110` bei 110 Save-Bytes `0..109` (suspected, im Kit konservativ bis 109); passive Auslesungen von Slot 13/14 durch andere Routinen (unknown).
 
 ### 5.5 Danach
 
