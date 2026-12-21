@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-21, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–71 (§5.4r–§5.4am) warten auf Codex. Laufende Aufträge (Welle 8): Hoth `bank-pp3ban-native.md`, Alderaan `equip-band-redirect-native.md`.
+**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–72 (§5.4r–§5.4an) warten auf Codex. Laufender Auftrag (Welle 8): Alderaan `equip-band-redirect-native.md`.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -482,6 +482,16 @@ Bericht: `docs/reconstruction/grok-reports/quesh/item-use-consume-contract.md`. 
 - **known – Ablehnungen & Writes:** 0 Writes bei `HP(c) <= 0`, `class(c) == -1`, leerem Cursor oder Codes außer `-57, -51, -50, 16`. Volle Balken (`HP == MaxHP`, `Food == 100`) lehnen **nicht** ab (Stapel wird trotzdem verbraucht). Inventarslots und Inventar-Stapelzähler bleiben in `L_03ccf` unberührt; 7 synthetische Testfälle T1–T7.
 - **known – Kit-Abgleich (`f2a77b9`):** alle Save-Offsets bereits in `ishar2-save-layout.ts`; es fehlen der `L_03ccf`-Adapter, `L_01f41` (`Save 7579+10c+j`) und der Mund-/Benutzen-Trigger in `playtest.tsx`.
 - **suspected (offen):** nachgelagerte Tick-Auswertung von `0x2e92`, `0x2e62`, `0x2e26` und `0x4c7e` außerhalb von `L_03ccf`.
+
+### 5.4an Nachtrag 72 – Bank (`PP3BAN.IO`) nativ: Zinsen, `omul`-Wrap & Quirks Q1–Q3 (Hoth)
+
+Bericht: `docs/reconstruction/grok-reports/hoth/bank-pp3ban-native.md`. Alle Startwerte mit Patch, Save/Reload je 0 Fachdiffs.
+
+- **known – Zinsen, Deckel & `omul`-Breite:** Standard-Zinslauf (`SW-B1`, `delta = 5`, `10.500 → 14.700`, `Save 52 = 15`) sowie `delta`-Deckel `10` + Bank-Cap `50.000` (`SW-B2`, `30.000 → 50.000`) nativ bestätigt. **`omul`-Zwischenbreite (`SW-B3`, `45 * 80 * 10 = 36000 > 32767`) als 16-Bit-signed-Wrap geklärt:** `Save 56 = 45` (kein Cap auf `50`), `Save 54 = −29536` (`0x8ca0`, exakt `36000 mod 65536` als signed16), reload-stabil; entspricht `signed(d6 * d7)` in `original-alis-expression.ts`.
+- **known – Einzahlung + Quirks Q1 & Q3:** normale Zwei-Pass-Einzahlung (`SW-B4`, `23` auf `N = 3`) bestätigt. **Q1 (`SW-B5`, `0x008e0`):** Pass-2-Schlussabzug ohne Borrow lässt `c1` bei `th = 2, un = −4` (`0xfffc`), reload-stabil. **Q3 (`SW-B6`, `0x0025a`):** bei `bank == 50.000` und `party == 50` bleibt die Einzahlung wählbar und erhöht die Bank auf `50.014`, über den Deckel.
+- **known – Abhebung + Quirk Q2:** Gleichverteilung + Carry (`SW-B7`) und **Q2 (`L_00957`) für `class == -1`** bestätigt: leere Slots `c2`/`c4` werden bei Abhebung auf `0.000` genullt. Kontrolllauf Betreten+Verlassen (`SW-B8`) lässt `c2`/`c4` unberührt und zeigt, dass `c3 (HP = 0)` bereits beim Eintrittsschritt zu `class = -1, Gold = 0` umgewandelt wird. **unknown:** `HP <= 0`-Zweig von Q2 im normalen Ablauf nicht isoliert erreichbar.
+- **known – Kit-Abgleich (`f2a77b9`):** `ishar2-save-layout.ts` kennt alle Bank-Offsets; ein Bank-Modul für `PP3BAN.IO` existiert noch nicht.
+- **unknown (offen):** isolierter `delta`-Deckel `10` ohne `50.000`-Cap; zweiter Q3-Zweig (`party_th == cap_th && party_un < cap_un`); Sonderpfad `Save 88`; Sperr-Ablehnungen (`Bank == 0` / `Party == 0`); Abhebung Betrag `0`. **suspected:** RAM-Write-Reihenfolge.
 
 ### 5.5 Danach
 
