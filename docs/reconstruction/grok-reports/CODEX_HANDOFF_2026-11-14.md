@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-21, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–60 (§5.4r–§5.4ab) warten auf Codex. Laufender Auftrag: nur noch Alderaan `ground-drop-edge-cases-native.md`.
+**Kontext (Stand 2026-12-21, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–61 (§5.4r–§5.4ac) warten auf Codex. Aktuell keine offenen Aufträge (nächste Welle folgt).
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -368,6 +368,13 @@ Insgesamt gibt es **26 Nachträge** zuzüglich Grundstock und diesem Handoff.
   - `HWSE`: Zweihandwaffe `−114` in Hand 10 → Reservierung `−125` in Hand 9, Cursor leer.
   - `HWSF`: Einhandwaffe `−116` gegen `−115` tauschen → keine `−125`-Reservierung, Gegenhand bleibt.
 - **Offen (unknown):** Schildcode `−26`; Tausch Schild gegen Nicht-Schild; Code `−25` (Kit: Einzelablage +4, Tausch 0); 8-Bit-Rüstungsrandfälle im Handpanel; Zweihand gegen Zweihand; Entnahme aus Hand 10 mit Freigabe `−125` in Hand 9; übrige Waffencodes `−116..−90`; RAM-Write-Reihenfolge (kein Debugger); Browserabnahme im Kit.
+
+### 5.4ac Nachtrag 61 – Bodenablage-Randfälle Code 9 & Gold 10 nativ (Alderaan)
+- Bericht: `alderaan/ground-drop-edge-cases-native.md` (Alderaan, 2026-12-21), nativ in der Original-EXE auf CONT1, Eingänge **mit Patch** (SW-GDE-1..11), gegen Kit `f2a77b9`.
+- **(a) Unbegehbare CONT1-Zelle (`A = 0xFF`, known):** keine Abweisung durch Kartenkollision, denn `SOURIS 0x008cf` prüft nur `ctstform(512, 0) == -1`. Code 9 und Gold 10 landen direkt auf der Frontzelle (Gold-Betrag in 14..17 bleibt erhalten), Save/Reload stabil. Echte Blockierung entsteht nur beim Klick auf die Trefferfläche eines vorhandenen Bodenobjekts (Maske 512); ein Klick auf ein freies Bodenpixel legt ab.
+- **(b) Überlagerte Objekte Code 9 + Gold 10 (known):** konfliktfrei gleichzeitig auf derselben Zelle (`345/545/745/8048` und `346/546/746/8049` plus `14..17`), Save/Reload stabil. Die Aufnahme-Reihenfolge ist fest nach ID (höhere ID zuerst: Gold 10 vor Code 9), unabhängig von der Ablagereihenfolge, weil `AFFOBJ` die Entitäten aufsteigend `0..110` erzeugt und `ctstform(512, 0)` die zuletzt erzeugte zuerst trifft. Bei der Aufnahme bleibt `8048`/`8049` stehen.
+- **Kit-Vergleich (`f2a77b9`):** 0 Abweichungen über alle 5 Übergänge (`dropOriginalGround`, `pickOriginalGround`, `receiveOriginalGround`, `playtest.tsx`, `originalGroundSprites`) außerhalb der Uhr (44..49) und EDPLT (2700..7400). Das Kit sperrt `A = 0xFF` ebenfalls nicht, blockiert Klicks auf ein anderes Bodenobjekt und legt 10 im DOM über 9.
+- Grenzen: nur CONT1 (Frontzelle), nur Code 9 und Gold 10; `map ≠ 1` (Ablage auf eigener Zelle, `SOURIS 0x009c2`) und weitere Objektcodes nicht geprüft.
 
 ### 5.5 Danach
 
