@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-21, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–66 (§5.4r–§5.4ah) warten auf Codex. Laufender Auftrag: Alderaan `code16-ground-discard-native.md`.
+**Kontext (Stand 2026-12-21, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–67 (§5.4r–§5.4ai) warten auf Codex. Welle 6 (Nachträge 65–67) abgeschlossen, nächste Welle in Planung.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -426,6 +426,15 @@ Bericht: `docs/reconstruction/grok-reports/hoth/equip-slot13-native.md`. Alle St
 - **known:** Ablehnung Fremdcode `9` (`E13F` leer, `E13G` belegt): 0 Fachwrites, Cursor behält Code `9`.
 - **known (Kit `f2a77b9`):** `ORIGINAL_PROVEN_EQUIPMENT_SLOT = 12`; `placeOriginalEquipmentItem`/`takeOriginalEquipmentItem` liefern für Slot 13 `null`; `simpleOriginalInventoryCode` deckt `−48..−40` noch nicht ab; `originalItemArmour(−49..−40) = 0`.
 - **unknown:** übrige Einzelcodes aus `−48..−40`; Band-Umleitung (`0x027b3`–`0x02826`) mit Fremd-Ausrüstungscodes auf das Slot-13-Band; direkter Tausch `−49 ↔ −45` auf Slot 13; passive Effekte außerhalb des Inventarhandlers; Kit-Freischaltung und Browserabnahme.
+
+### 5.4ai Nachtrag 67 – Code 16 Bodenablage, Hitbox & zweistufiges Verwerfen nativ (Alderaan)
+
+Bericht: `docs/reconstruction/grok-reports/alderaan/code16-ground-discard-native.md`. Alle Startwerte mit Patch, alle Fälle Save/Reload-stabil.
+
+- **known – Bodenablage & Aufnahme:** Bodenablage schreibt `352`, `552`, `752` (`= 1`), `8055` (`= Blickrichtung`), nullt `1057`; `Save 10..13` (`0x4c38 = 11`, `0x4c3a = 10`) bleibt unverändert. Aufnahme nullt `352/552/752`, lässt `8055` und `Save 10..13` unverändert, schreibt `1037 = 16` (`c0` Rucksack Slot 0). Beide Reloads stabil.
+- **known – Exakte native Hitbox-Kanten (`CONT1`, Tiefe 0, Mitte; Korrektur zu Nachtrag 62):** Links `x = 120` (`118/119` MISS, `120/121` HIT; 1 px enger als `119`), Rechts `x = 139` (`139` HIT, `140` MISS), Oben `y = 106` (`105` MISS, `106` HIT), Unten `y = 126` (`125..126` HIT, `127..133` MISS; **HUD-Clipping ab `y = 127`**, 6 px kürzer als unbeschnittenes `132`). Geschlossenes Trefferrechteck: `x = 120..139` × `y = 106..126`.
+- **known – Zweistufiges Verwerfen (`FRISE 0x03a31`) bei `Save 10/12 ≠ 0`:** 1. Klick auf Mülleimer `(244, 92)` nullt `Save 10..13` sofort (`11: 11 → 0`, `13: 10 → 0`, persistent nach Zurücklegen in Hand 10 per Byte-Diff belegt), während `{id: 16}` am Cursor bleibt (Sprite wechselt vom gefüllten zum leeren Kessel). 2. Klick auf `(244, 92)` leert den Cursor und verwirft Code `16` (`1057: 16 → 0`), Reload stabil.
+- **known – Kit-Abgleich (`f2a77b9`):** `original-ground-runtime.ts` unterstützt bisher nur Code `9` und Gold `10`; alle relevanten Offsets (`10..13`, `45/48/49`, `352/552/752/8055`, `1036..1037`, `1056..1057`) sind `known`.
 
 ### 5.5 Danach
 
