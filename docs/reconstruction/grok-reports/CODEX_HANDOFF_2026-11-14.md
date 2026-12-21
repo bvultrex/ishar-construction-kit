@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-21, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–54 (§5.4r–§5.4v) warten auf Codex. Laufender Auftrag: nur noch Hoth `code16-reservation-native.md`.
+**Kontext (Stand 2026-12-21, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–55 (§5.4r–§5.4w) warten auf Codex. Aktuell keine offenen Aufträge (nächste Welle folgt).
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -297,6 +297,18 @@ Insgesamt gibt es **26 Nachträge** zuzüglich Grundstock und diesem Handoff.
 - **Abgrenzung `7577` (`0x4b81`):** kein Write der Todesumwandlung; positionsabhängig und beim Rückschritt wieder 0 (Abgrenzung known, Semantik innerhalb `0x4b80` suspected).
 - **Kit-Abweichung (jetzt known, bisher suspected):** `original-tavern.ts` trennt Klasse und HP korrekt, aber die automatische Todesumwandlung (`L_00ae1`/`L_00c12`/`L_05f26`) und die Writes auf `991`, `1478`, `7120`, `8036` fehlen im Kit-Runtime `f2a77b9`. Eine Figur mit HP ≤ 0 bleibt im Kit nach Bewegung Zahler, solange Klasse ≠ 255.
 - Grenzen: nur HP = 0 nativ (HP < 0 laut `FRISE 0x00ae6` gleich); weitere von `L_05f26` genullte Felder waren im Basisstand schon 0.
+
+### 5.4w Nachtrag 55 – Reservierung −125 und Effektcode 16 nativ (Hoth)
+- Bericht: `hoth/code16-reservation-native.md` (Hoth, 2026-12-21), nativ in der Original-EXE, Eingänge **mit Patch** (SW-C16A–F), gegen Kit `f2a77b9` (`placeOriginalHandItem`). Bestätigt nativ den Stapelzweig aus Nachtrag 50/53.
+- **Alle 6 Fälle known, im Fachdiff bytegleich mit dem Kit und Save/Reload-stabil (Reload ändert nur Uhr-Bytes):**
+  - `C16A`: `−59×3` auf Code 16 → Offset `12..13` +3000 (mit Patch 50 → 3050).
+  - `C16B`: `−55×4` auf Code 16 → Offset `10..11` +4000 (mit Patch 70 → 4070).
+  - `C16C`: `−51×3` auf Code 16 → Offset `10..11` = −1 (gesetzt, nicht addiert).
+  - In A–C jeweils Cursor leer, Slot 16 und Empfänger-Zähler unverändert.
+  - `C16D`: Zweihandwaffe `−114` mit `−125` entnehmen (Reservierung frei) und in leere Hände ablegen (`−125` neu gesetzt); kein Verlust, keine verwaiste Reservierung.
+  - `C16E`: `−114` gegen Code 9 tauschen → `−125` der alten Figur freigegeben, bei der Zielfigur neu gesetzt.
+  - `C16F`: Stapel `−50×3` auf reserviertes Handfeld `−125` → frühe Mengenbuchung bis Deckel 10, `−125` bleibt im Slot, Rest am Cursor; Mengenbilanz 12 = 12.
+- **Offen (unknown):** übrige Effektcodes (`−58..−56`, `−54..−52`) und Ablehnung `−50`/`−49` auf 16; 16-Bit-Überlauf bzw. Abbau der Akkumulatoren; Zweihandwaffe bei belegter Gegenhand; Ablage in Hand 10; Stapel-Klick auf `−125` bei Restmenge 0; Rüstungs-Tausch `−29..−26`; Browserabnahme im Kit.
 
 ### 5.5 Danach
 
