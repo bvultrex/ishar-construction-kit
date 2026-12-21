@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–74 (§5.4r–§5.4ap) warten auf Codex. Laufende Aufträge (Welle 9): Hoth `item-use-stacks-native.md`, Alderaan `item-use-code16-native.md`.
+**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–75 (§5.4r–§5.4aq) warten auf Codex. Laufender Auftrag (Welle 9): Alderaan `item-use-code16-native.md`.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -514,6 +514,17 @@ Bericht: `docs/reconstruction/grok-reports/quesh/taverne-sleep-rest-contract.md`
 - **known – Ablehnungen & Write-Reihenfolge:** zu wenig Gold → Meldung `-21` (0 Writes); Dialog `-24` → `exit`/Rechtsklick (0 Writes). Write-Reihenfolge und 6 synthetische Testfälle T1–T6 dokumentiert.
 - **known – Kit-Abgleich (`f2a77b9`):** `original-tavern.ts` deckt bisher nur Essen (`odirb(0x12) == 2`) ab; Übernachten (`900 + 80 * t`, `hour + 7`, `L_006a1`, Nacht-Ereignis) fehlt noch. Alle Save-Offsets sind in `ishar2-save-layout.ts` bereits vorhanden.
 - **suspected (offen):** statische Prüfung von `SAUB.IO` (`clive 0x0031`, Einschlafen/Aufwachen) auf sonstige Save-Writes (Gold/Inventar bereits `0`).
+
+### 5.4aq Nachtrag 75 – Stapel-Benutzung (`FRISE.IO L_03ccf`: `−57`, `−50`, `−51`) nativ (Hoth)
+
+Bericht: `docs/reconstruction/grok-reports/hoth/item-use-stacks-native.md`. Alle Startwerte mit Patch (`c = 0`, `q = 3`), Save/Reload geprüft.
+
+- **known – `−57` (HP-Heilung & Voll-Gegenprobe):** Normalfall (`SW-U1`: `HP 20 → 35`), Clamp (`SW-U2`: `40 → 50` an `MaxHP = 50`) und Voll-Gegenprobe (`SW-U3`: `HP = 50 == MaxHP`, keine Ablehnung, Stapel trotzdem verbraucht, `7631: 3 → 0`, Cursor leer) nativ bestätigt.
+- **known – `−50` (Food & Voll-Gegenprobe):** Normalfall (`SW-U4`: `30 → 60`), `signed8`-Nachweis (`SW-U4B`: `−10 (0xf6) + 30 → 20`), Clamp (`SW-U5`: `85 → 100`) und Voll-Gegenprobe (`SW-U6`: `Food = 100`, keine Ablehnung, Stapel trotzdem verbraucht, `7638: 3 → 0`, Cursor leer) nativ bestätigt.
+- **known – `−51` (Gift/PendingDmg + `L_01f41(0, 99)`):** `SW-U7` bestätigt das Überschreiben (`Save 1266: 7 → 30`), `Save 7579: 0 → 99`, `7637: 3 → 0`; Doppel-Konsum (`SW-U7D`) bestätigt keine Duplikate in `L_01f41` (`[99, 0, …]`). **Zusatzbefund außerhalb `L_03ccf`:** Entgegen dem Nebenhinweis in Nachtrag 71 wird `Save 1266` bei lebender Figur in der Hauptschleife nach dem Abzug **nicht** sofort genullt (`SW-U7N → U7R`: `HP 38 → 8`, `Save 1266` bleibt `30`), sondern erst beim Tod (`HP 18 → 0`, dann `Save 1266 → 0` und `Save 7579: 99 → 0`).
+- **known – Ablehnung Fremdcode `9` (`SW-U8`):** Klick auf `(195, 92)` belässt Code `9` am Cursor; nach Rücklage + Reload 0 Fachwrites.
+- **known – Kit-Abgleich (`f2a77b9`):** Offsets und Stapelentnahme vorhanden; Item-Use-Adapter (`L_03ccf`, `L_01f41`) und Mund-/Benutzen-Trigger fehlen in `f2a77b9` vollständig.
+- **unknown (offen):** Code `16` (Alchemie-Flasche, läuft bei Alderaan); Einstiegs-Gate `HP <= 0` / `class == -1` in `L_03ccf`; volle 10-Byte-Statusliste in `L_01f41`; weitere nicht-benutzbare Stapelcodes (`−49`, `−59..−52`); genaue Hauptschleifen-Abbruchbedingung für `Save 1266`.
 
 ### 5.5 Danach
 
