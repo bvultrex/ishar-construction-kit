@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-21, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–56 (§5.4r–§5.4x) warten auf Codex. Laufende Aufträge: Hoth `slot12-armour-native.md`, Alderaan `stack-code49-cap20-native.md`.
+**Kontext (Stand 2026-12-21, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–57 (§5.4r–§5.4y) warten auf Codex. Laufender Auftrag: nur noch Hoth `slot12-armour-native.md`.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -328,6 +328,16 @@ Insgesamt gibt es **26 Nachträge** zuzüglich Grundstock und diesem Handoff.
   - Boden-Drop (`original-ground-runtime.ts:40`) für 16 nur zusammen mit Sprite und Hitbox freischalten; die Boden-Hitbox von 16 ist derzeit unknown.
   - `0x03a31` optional als eigene Runtime-Funktion (`discardOriginalCursorItem`) abbilden.
 - Außerhalb des Slices (known im Code): Actor-Sonderpfad `SOURIS 0x007c6` (Rassen 25/41), Benutzen `L_03ccf`/`L_03e06`.
+
+### 5.4y Nachtrag 57 – Stapelware Code −49 mit Deckel 20 nativ (Alderaan)
+- Bericht: `alderaan/stack-code49-cap20-native.md` (Alderaan, 2026-12-21), nativ in der Original-EXE, Eingänge **mit Patch** (SW-S49-1..10), gegen `placeOriginalHandItem` (`limit = id === -49 ? 20 : 10`) in Kit `f2a77b9`. Schließt den offenen Punkt „Deckel 20 für −49 bei Teilübernahme“ aus Nachtrag 47.
+- **Alle drei Fälle known, bytegleich mit dem Kit und Save/Reload-stabil** (Zähler `7629 + 20c + 10`, also 7639/7659/7679):
+  - Fall 1, unter Deckel: `7 + 6 → 13`, Cursor danach leer.
+  - Fall 2, Teilübergabe bis exakt 20: `9 + 15 → 20`, Rest 4 am Cursor, danach auf c2 abgelegt.
+  - Fall 3, voller Stapel bei 20: 6 auf 20 → keine Überfüllung, Rest 6 am Cursor, danach auf c2 abgelegt.
+  - Mengenbilanz in allen Fällen erhalten (13, 24, 26).
+- 0 Abweichungen außerhalb der Spieluhr (45, 48, 49) und der EDPLT-Akteur-Neuwürfelung beim Laden.
+- Grenzen: nur Hand-zu-Hand auf gleichem Code; `−125`, Effektcode 16 und Shop-Kauf von −49 nicht Teil dieses Pakets. Die Cursor-Restmenge ist nicht speicherbar (Disk-Button gesperrt, `FRISE 0x00982`) und wurde über Bild plus Ablage belegt.
 
 ### 5.5 Danach
 
