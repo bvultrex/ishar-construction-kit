@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-21, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–55 (§5.4r–§5.4w) warten auf Codex. Aktuell keine offenen Aufträge (nächste Welle folgt).
+**Kontext (Stand 2026-12-21, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–56 (§5.4r–§5.4x) warten auf Codex. Laufende Aufträge: Hoth `slot12-armour-native.md`, Alderaan `stack-code49-cap20-native.md`.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -309,6 +309,25 @@ Insgesamt gibt es **26 Nachträge** zuzüglich Grundstock und diesem Handoff.
   - `C16E`: `−114` gegen Code 9 tauschen → `−125` der alten Figur freigegeben, bei der Zielfigur neu gesetzt.
   - `C16F`: Stapel `−50×3` auf reserviertes Handfeld `−125` → frühe Mengenbuchung bis Deckel 10, `−125` bleibt im Slot, Rest am Cursor; Mengenbilanz 12 = 12.
 - **Offen (unknown):** übrige Effektcodes (`−58..−56`, `−54..−52`) und Ablehnung `−50`/`−49` auf 16; 16-Bit-Überlauf bzw. Abbau der Akkumulatoren; Zweihandwaffe bei belegter Gegenhand; Ablage in Hand 10; Stapel-Klick auf `−125` bei Restmenge 0; Rüstungs-Tausch `−29..−26`; Browserabnahme im Kit.
+
+### 5.4x Nachtrag 56 – Vertrag `{id: 16}` am Cursor (Quesh)
+- Bericht: `quesh/code16-cursor-drop-contract.md` (Quesh, 2026-12-21), statisch: FRISE.IO 27117c124caf und SOURIS.IO 78df7c73f880 gegen Kit `f2a77b9`. Folgepunkt aus Nachtrag 53 (§5.4u). Alle Testwerte synthetisch.
+- **Kernergebnisse (known):**
+  - Handfeld (`L_02e20`): leer → ablegen; Nicht-Stapel/Zweihandwaffe/Stapel → Tausch (bei `−125` in der Gegenhand Freigabe über `L_03b98`); Ziel `−125` → Abbruch ohne Write.
+  - Rucksack: Porträtablage `L_03bef` in den ersten freien Slot 0..8 (voll → Abbruch), Direktklick `0x026c3` → Ablage/Tausch über `L_02e20`.
+  - Boden: `SOURIS.IO 0x007b0`–`0x00a1b` schreibt nur Save 352/552/752/8055 und leert den Cursor; bei Klick auf eine Figur der Rassen 25/41 kein Drop.
+  - In allen drei Wegen bleiben Save 10/12 unverändert.
+  - Verwerfen über `FRISE 0x03a31` ist zweistufig: bei Akkus ≠ 0 erst Save 10/12 = 0 ohne Cursor-Clear (`{id: 16}` bleibt), erst wenn beide 0 sind, wird der Cursor gelöscht.
+- **Testfälle für Codex (known, synthetisch; Start Save 10 = 123, Save 12 = 456, Rüstung 20, Cursor `{id: 16}`):**
+  - C1 Hand leer → abgelegt, Cursor leer. C2a Hand Code 9 → Tausch. C2b Hand Schild → Tausch, Rüstung − armour(S). C3 Zweihandwaffe mit `−125` → Tausch, Gegenhand 0. C4 Klick auf `−125` → Abbruch. C5 Hand Stapel `−50`×6 → Tausch, Zähler an den Cursor.
+  - C6a Porträt, Rucksack frei → erster freier Slot. C6b Rucksack voll → Abbruch. C6c Direktklick auf belegten Rucksackslot → Tausch.
+  - C7 Boden-Drop (map 1) → Frontzelle in 352/552, map 752, facing 8055; Save 10/12 unverändert.
+  - C8a Verwerfen bei Akkus ≠ 0 → Save 10/12 = 0, Cursor bleibt. C8b Verwerfen bei Akkus = 0 → Cursor leer.
+- **Kit-Anpassungen (`f2a77b9`):**
+  - `code === 16` in `simpleOriginalInventoryCode` (`original-inventory-runtime.ts:6`) aufnehmen; sonst bleibt `{id: 16}` nach dem D1-Fix am Cursor gefangen (Soft-Lock). Nebenwirkungen geprüft (Rüstung 0, kein Waffen-/Stapel-/Ausrüstungscode).
+  - Boden-Drop (`original-ground-runtime.ts:40`) für 16 nur zusammen mit Sprite und Hitbox freischalten; die Boden-Hitbox von 16 ist derzeit unknown.
+  - `0x03a31` optional als eigene Runtime-Funktion (`discardOriginalCursorItem`) abbilden.
+- Außerhalb des Slices (known im Code): Actor-Sonderpfad `SOURIS 0x007c6` (Rassen 25/41), Benutzen `L_03ccf`/`L_03e06`.
 
 ### 5.5 Danach
 
