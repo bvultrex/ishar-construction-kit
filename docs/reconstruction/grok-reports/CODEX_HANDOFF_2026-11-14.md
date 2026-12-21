@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–77 (§5.4r–§5.4as) warten auf Codex. Laufende Aufträge (Welle 10): Hoth `taverne-sleep-rest-native.md`, Alderaan `item-use-edge-cases-native.md`.
+**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–78 (§5.4r–§5.4at) warten auf Codex. Laufender Auftrag (Welle 10): Hoth `taverne-sleep-rest-native.md`.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -544,6 +544,17 @@ Bericht: `docs/reconstruction/grok-reports/quesh/taverne-recruit-contract.md`. S
 - **known – Save-Writes & Reihenfolge:** 1) `L_02151` Charakterdaten/Inventar-Nullung/7 Talent-Bytes in Slot `s`; 2) `Save 1476+s = cand` + `Save 3261+2*cand = 0`; 3) `L_0194b` `-10` (geklemmt `>= 0`) auf `Save 7356` für jedes Paar `(Nein-Stimmer, Ja-Stimmer)`; 4) symmetrische Affinitäts-Initialisierung für `s`; 5) Formations-Gitter `Save 7111` (rückwärts `row 4..0, col 0..4`: erste `0` → `s + 1`); 6) `TAVERNE 0x00ad8` setzt `Save 8239 + 8*t + p = -1`.
 - **known – Ablehnungen & Kit-Abgleich (`f2a77b9`):** 0 Writes bei leerem Pool-Slot, `exit`/Rechtsklick, `cand == 52` ohne `51` (`13`), Party voll (`-10`), `yes < no` (`-11`, kein `L_0194b`-Malus) und Spieler-Abbruch (`-12`); 6 synthetische Testfälle T1–T6. Alle Save-Offsets sind in `ishar2-save-layout.ts` vorhanden; ein Rekrutierungs-/Abstimmungsmodul fehlt noch komplett.
 - **suspected (offen):** Rassen-Affinitätsmatrix `MAIN 0x4c42` und NPC-Stammdaten (`0x2fc4`, `0x3cbe`–`0x41fc`, `0x4f4c`) liegen nicht vollständig im SAV, sondern werden beim Spielstart über `PARAM.IO` (`d06a65de1362`) initialisiert.
+
+### 5.4at Nachtrag 78 – Randfälle `FRISE.IO L_03ccf` & `L_01f41` nativ (Alderaan)
+
+Bericht: `docs/reconstruction/grok-reports/alderaan/item-use-edge-cases-native.md`. Alle Startwerte mit Patch, Save/Reload geprüft.
+
+- **known – Nicht-benutzbare Stapelcodes (`SW-IUE-2`/`-3`):** `−49 × 5` und `−55 × 5` als Ganzstapel auf dem Mund-/Benutzen-Icon `(195, 93)`: 0 Fachwrites, kompletter Stapel bleibt am Cursor (`7639 = 5` bzw. `7633 = 5` nach Ablage); Reload stabil. Bestätigt den Dispatch `0x03ce9` (nur `{-57, -51, -50, 16}`).
+- **known – Einstiegs-Gate `HP <= 0` (`SW-IUE-4`):** das Blatt einer besetzten Figur `c1` mit `HP = 0` lässt sich öffnen; `−57 × 3` wird von `L_03ccf` mit 0 Fachwrites abgelehnt (`HP1` bleibt `0`, Stapel bleibt am Cursor, `7631 = 3`); Reload stabil.
+- **known – `L_01f41` Mehrfach-Status (`SW-IUE-5`):** erst `−51` (`99`), direkt danach Code `16` `(1101, 1)` (`98`) auf `c0` → `Save 7579..7580 = [99, 98]` (`1266 = 10`, `1226 = 6`, `Save 10/12 = 0`). Im Reload läuft `1226` auf `0` aus und `L_06f4d(0, 98)` entfernt nur `98` (`[99, 0]`); `99` und `1266 = 10` bleiben persistent (`HP0 −20`).
+- **known – `L_01f41` Duplikat-Schutz (`SW-IUE-6`):** `−51` bei bereits gesetztem `Save 7579 = 99` wird normal verbraucht (`7637 = 0`, `1266 = 10`), Pass 1 bricht beim Treffer ab → `[99, 0]`, kein zweites `99`; Reload persistent.
+- **known – Kit-Abgleich (`f2a77b9`):** der komplette `L_03ccf`-/`L_01f41`-Adapter fehlt (Ablehnungen, `HP <= 0`-Gate, Mehrfach-Status, Duplikat-Schutz); die Fälle liefern nativ belegte Abnahmekriterien.
+- **unknown (offen):** Gate `class == -1` nativ, volle 10-Byte-Statusliste (`L_01f41` ohne freien Slot).
 
 ### 5.5 Danach
 
