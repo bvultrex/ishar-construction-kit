@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-21, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–69 (§5.4r–§5.4ak) warten auf Codex. Laufender Auftrag (Welle 7): Hoth `shop-trade-native.md`.
+**Kontext (Stand 2026-12-21, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–70 (§5.4r–§5.4al) warten auf Codex. Welle 7 (Nachträge 68–70) abgeschlossen, nächste Welle in Planung.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -459,6 +459,17 @@ Bericht: `docs/reconstruction/grok-reports/alderaan/code16-nonstack-swap-native.
 - **known – `T2` (`W2 = −114` auf `16`, Gegenhand `0`):** Original setzt Hand 9 = `−114`, Hand 10 = `−125`, Code `16` an Cursor, `Save 10/12` bleibt `(123, 456)`; Kit nullt `Save 12` und löscht `W2` ohne `−125` → **D1 nativ bestätigt**.
 - **known – `T3a` (`W2` auf `16`, Gegenhand `9`):** Original blockiert (`0` Inventar-Diff-Bytes, `Save 10/12` unverändert); Kit nullt `Save 12` und löscht `W2` → **D1 nativ bestätigt**.
 - **known – `T4` / D2 (inkonsistenter Patch-Start `(16, −125)`, Stapel `−57 × 3` auf `16`):** Original löscht Hand 10 `−125 → 0` (`L_03b98`) und schreibt `Save 12 = 486`; Kit rechnet `486` richtig, lässt aber `−125` stehen → **Abweichung D2 nativ bestätigt** (zuvor `suspected`).
+
+### 5.4al Nachtrag 70 – Shop-Kauf (`MARCHAND.IO`) nativ (Hoth)
+
+Bericht: `docs/reconstruction/grok-reports/hoth/shop-trade-native.md`. Alle Startwerte mit Patch, Save/Reload je 0 Fachdiffs. Originaltexte und konkrete Original-Shoppreise/Bündelmengen sind nicht veröffentlicht (symbolisch `PT`/`PE`).
+
+- **known – S2, Waffencode `< −89` (`SW-S2`, Code `−114` auf `c = 0`):** Konkrete Kit-Abweichung nativ bestätigt. Im Original regulär kaufbar (`slot[0] = −114`, Abzug inkl. Tausender-Borgen, Rüstung und übrige Figuren unverändert). Kit `f2a77b9` (`original-commerce.ts:24`) wirft eine Exception wegen `purchase.objectCode < -89` statt `< -116`.
+- **known – S1, Einzelzahler + Tausender-Borgen (`SW-S1`, Code `−61` auf `c = 1`):** bestätigt und fachlich bytegleich zum Kit; nur Figur `c = 1` zahlt (`T −= 1`, `E += 1000`), Ablage in den ersten freien Rucksackslot `slot[1] = −61` bei belegtem `slot[0] = 9`.
+- **known – S5, Gold-Ablehnung (`SW-S5`, Startgold = Artikelpreis − 1 bei `c = 0`, ausreichendes Gold bei `c = 1`):** Ablehnung und 0 Fachwrites, bytegleich zum Kit, Gold bei `c = 1` unberührt. **suspected:** Meldungsindex `−21` (Geldmangel-Meldung) ohne Debugger.
+- **known – S4, Stapel-Teilaufnahme nahe Cap (`SW-S4A` Cap 10 Code `−50`; `SW-S4B` Cap 20 Code `−49`):** beide Caps bestätigt und bytegleich zum Kit; voller Bündelpreis abgebucht (inkl. Borgen), Stapelzähler `7638` (`8 → 10`) bzw. `7639` (`17 → 20`) exakt bis Cap gefüllt, Überschuss verworfen, kein neuer Slot belegt.
+- **known – S6 & S7, Voll-Ablehnungen (`SW-S6` voller Stapel `−50` am Cap 10; `SW-S7` Rucksack `slot[0..8]` voll bei freien Handslots `9..10`):** Ablehnungen und 0 Fachwrites, bytegleich zum Kit; Handslots `9/10` werden für Nicht-Stapel nicht genutzt. **suspected:** Meldungsindex `−43` (Rucksack-voll-Meldung) ohne Debugger.
+- **unknown:** bestehender Stapel nur im Handslot `9`/`10` bei vollem Rucksack `0..8`; exakter Nullrest beim Borgen; Figur mit `HP ≤ 0` im Laden; leerer Charakterplatz (`class == 255`); unnormiertes Startgold (`E ≥ 1000`); Browserabnahme im Kit.
 
 ### 5.5 Danach
 
