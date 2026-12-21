@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–73 (§5.4r–§5.4ao) warten auf Codex. Welle 8 (Nachträge 71–73) abgeschlossen, nächste Welle in Planung.
+**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–74 (§5.4r–§5.4ap) warten auf Codex. Laufende Aufträge (Welle 9): Hoth `item-use-stacks-native.md`, Alderaan `item-use-code16-native.md`.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -503,6 +503,17 @@ Bericht: `docs/reconstruction/grok-reports/alderaan/equip-band-redirect-native.m
   - **3a (`−49` mit `T4bbc[10] = 5` auf `s13 = −44`):** `s13` wird `−48`, der Cursor bekommt `−45`, aber `0x4bd4` (`7639 = 0`) und `T4bbc[10] = 5` werden nicht synchronisiert; die Ablage von `−45` bricht in `L_02fdb`–`0x03009` wegen `T4bbc[10] != 0` ab → Cursor bleibt mit `−45` gesperrt (Disk-Menü blockiert, Klicks auf freie Slots klonen `−45`), bis Rücktausch + Ablage von `−49` auf `c1` (`7659 = 5`) den Cursor freigibt. Reload stabil.
   - **3b (`−45` auf `s13 = −48` mit `7639 = 5`):** `s13` wird `−44`, `−49` landet mit `7659 = 0` in `c1` Hand 9, während bei `c0` `7639 = 5` verwaist stehen bleibt. Reload stabil.
 - **known – Kit-Abgleich (`f2a77b9`):** `original-equipment-runtime.ts` deckt nur Slot 12 ab (Band-Umleitung und Slot 13 fehlen). Der Original-Engine-Bug beim Tausch `−49 ↔ −45` auf Slot 13 bestätigt die Empfehlung aus Nachtrag 59/66, `−49` im Kit nicht mit Slot 13 zu vermischen bzw. sauber zu behandeln.
+
+### 5.4ap Nachtrag 74 – Taverne Übernachten/Ausruhen (`TAVERNE.IO` + `MAIN.IO`) (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/taverne-sleep-rest-contract.md`. Statische Analyse gegen Kit `f2a77b9`.
+
+- **known – Einstieg, Preis & Zahler-Regel:** genau eine Übernachten-/Zimmer-Aktion (`odirb(0x12) == 3`, `TAVERNE.IO` `ea315973f218`), keine Tageszeit-Sperre. Preisformel `900 + 80 * t` (`t = odirb(0x0c)`); Überlauf-Quirk bei `0x001cd` (einmaliges `- 1000` liefert bei `t = 14` `(1, 1020)`). Identischer Zwei-Pass-Abzug (`L_00499`–`0x0062b`) wie beim Essen über alle besetzten Slots (`class(c) != -1`, kein `HP > 0`-Gate).
+- **known – Zeitfortschritt & Party-Effekte:** bei `OK` schreibt `TAVERNE.IO` `Save 44 += 7` und `Save 48 = 999` (`0x4fcc - 1`); der erste unpausierte `MAIN.IO`-Tick (`bfab5e917593`, `0x03faa`–`0x03fe3`) zählt `Save 48 → 0`, addiert `Save 44 += 1` (effektiv `+8` Stunden) und wickelt ab `>= 24` auf `Save 46 += 1`, `Save 44 -= 24` um. Regeneration (`L_006a1`, nur `HP(c) > 0`): `Food` (`1326+c`) `+15` Cap `100`; `1321+c` (`0x2eee`) `> 50 → 100`, sonst `+50` Cap `100`; `HP` (`996+2c`) `+ trunc((MaxHP - HP) / 5)`.
+- **known – Nacht-Ereignis (`0x00742`–`0x0091d`):** Auslöser A (`rnd(3) == 0` und `Save 1476+c ∈ {21, 28, 15, 10}`) oder B (alle anderen besetzten Slots haben Affinität `Save 7356 + 5e + f <= -2`): löscht pro anderem Slot den ersten Rucksack-Slot `0..8` mit Code `-56..-20`, entfernt den Deserteur (`1276+d = 1`, `996+2d = 0`, `1476+d = -1`), Meldungs-ID `-29`.
+- **known – Ablehnungen & Write-Reihenfolge:** zu wenig Gold → Meldung `-21` (0 Writes); Dialog `-24` → `exit`/Rechtsklick (0 Writes). Write-Reihenfolge und 6 synthetische Testfälle T1–T6 dokumentiert.
+- **known – Kit-Abgleich (`f2a77b9`):** `original-tavern.ts` deckt bisher nur Essen (`odirb(0x12) == 2`) ab; Übernachten (`900 + 80 * t`, `hour + 7`, `L_006a1`, Nacht-Ereignis) fehlt noch. Alle Save-Offsets sind in `ishar2-save-layout.ts` bereits vorhanden.
+- **suspected (offen):** statische Prüfung von `SAUB.IO` (`clive 0x0031`, Einschlafen/Aufwachen) auf sonstige Save-Writes (Gold/Inventar bereits `0`).
 
 ### 5.5 Danach
 
