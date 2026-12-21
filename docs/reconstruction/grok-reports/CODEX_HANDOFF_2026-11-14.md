@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-21, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–63 (§5.4r–§5.4ae) warten auf Codex. Laufender Auftrag: nur noch Hoth `equip-slots-11-14-native.md`.
+**Kontext (Stand 2026-12-21, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–64 (§5.4r–§5.4af) warten auf Codex. Aktuell keine offenen Aufträge.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -390,6 +390,19 @@ Insgesamt gibt es **26 Nachträge** zuzüglich Grundstock und diesem Handoff.
 - **(b) Summe exakt gleich Preis (known):** `100 + 200 + 280 = 580` (mit Patch) → alle drei Zahler auf 0 (c0 zahlt in Pass 1 alles, c1/c2 decken den Rest in Pass 2). Save/Reload-stabil, bytegleich mit `f2a77b9`.
 - **(c) Preis ≥ 1000 (t ≥ 13):** Auf den Originalkarten nicht vorhanden (known). Ein Scan über alle 7 unmodifizierten Karten CONT1–CONT7 zeigt nur Tavernen mit t = 2..10 (Maximalpreis 900 po, alle auf CONT3); daher bewusst nicht per Kartenpatch erzwungen.
 - Damit sind die offenen Tavernen-Randfälle aus Nachtrag 52 (§5.4t: Preis ≥ 1000, Teilung mit Rest, Summe genau gleich Preis) geschlossen. Abweichungen nur in Uhr (44..49) und EDPLT (2700..7400).
+
+### 5.4af Nachtrag 64 – Slot 11 & Slot 14 nativ inkl. `L_02bb7`-Grenze (Hoth)
+- Bericht: `hoth/equip-slots-11-14-native.md` (Hoth, 2026-12-21), nativ in der Original-EXE, Figur 0, Eingänge **mit Patch** (SW-E11A–E, SW-E14A–B), gegen Nachtrag 59 (§5.4aa) und Kit `f2a77b9`.
+- **Slot 11 (`E11A`–`E11E`, known, Save/Reload-stabil; Reload ändert nur 48/49):**
+  - `E11A`: Anlegen `−65` → gespeichert `−64`, `1336` +5.
+  - `E11B`: Tausch `−69` gegen gespeichertes `−64` → Slot `−68`, Rucksack `−65`, `1336` +4 netto (RAM-Zwischenreihenfolge unknown).
+  - `E11C`: Wert-Gate lehnt `−63` bei `S = 16 < 17` ab: 0 Writes, Item bleibt am Cursor.
+  - `E11D`/`E11E`: beide Flag-Gate-Zweige lehnen ab (`F = 0` mit `−77`, `F = 1` mit `−63` trotz `S = 22`): 0 Writes.
+  - Bestätigt Nachtrag 59. Eine Textbox war bei offenem Charakterblatt nicht sichtbar (unknown); die Meldungsindizes 100/101 sind nativ ohne Debugger nur suspected.
+- **Slot 14 (`E14A`–`E14B`, known, Save/Reload-stabil):** Code `−31` wird als `−30` gespeichert (+1) und als `−31` entnommen, `1336` unverändert.
+  - **Wichtige Klärung zu Nachtrag 59:** `L_02bb7` toggelt `Save[6561 + a]` (0 ↔ 252) bei `Save[4911 + a] == 43` **ausschließlich für `a = 90..109`**. `a = 110` (`Save[5021]`/`Save[6671]`) wird **nicht** beschrieben, ebenso 89 und 111. Damit ist die offene Schleifengrenze aus §5.4aa nativ auf `90..109` geklärt.
+- **Kit-Abgleich (`f2a77b9`):** `placeOriginalEquipmentItem`/`takeOriginalEquipmentItem` liefern erwartungsgemäß `null` (Slots 11/14 noch nicht im Adapter); `originalItemArmour` passt für Slot 11 bereits; `−31` fehlt in `simpleOriginalInventoryCode`.
+- **Offen:** übrige Slot-11-Schwellen und -Codes, Entnahme ohne Tausch, 8-Bit-Wrap, `F ∉ {0, 1}`; Sichtbarkeit der Meldungen 100/101; Slot-14-Tausch (doppeltes `L_02bb7`) und Fremdwerte; Slot 13 und Band-Umleitung; Browserabnahme.
 
 ### 5.5 Danach
 
