@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–79 (§5.4r–§5.4au) warten auf Codex. Welle 10 (Nachträge 77–79) abgeschlossen, nächste Welle in Planung.
+**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–80 (§5.4r–§5.4av) warten auf Codex. Laufende Aufträge (Welle 11): Hoth `taverne-recruit-native.md`, Alderaan `taverne-sleep-edge-cases-native.md`.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -566,6 +566,18 @@ Bericht: `docs/reconstruction/grok-reports/hoth/taverne-sleep-rest-native.md`. A
 - **known – Nacht-Ereignis Auslöser B (`SW-TSL5`, Deserteur `d = 1`):** Meldung `-29`; Rucksack-Diebstahl exakt im Intervall `[-56..-20]` (jeweils erster Treffer pro anderem Slot, Grenzwerte `-56`/`-20` gelöscht, `-57`/`-19` bleiben, Eigenrucksack von `d` unberührt); Regeneration läuft vor der Desertion. **Persistenter Endzustand (Präzisierung zu Nachtrag 74):** `Save 1276+d = -1` (`0xff`) im gespeicherten Spielstand, **nicht** `1`; dazu `998..999 = 0`, `1477 = -1`, `988..989 = 0` (`986+2d`), `7124 = 0`. **suspected:** `TAVERNE.IO` schreibt statisch `1`, der Aufräum-Handler nach Signal `22` an `0x0013` überführt den Slot vor dem Speichern in den Leerzustand; für die Save-Modellierung ist `-1` maßgeblich.
 - **known – Kit-Abgleich (`f2a77b9`):** `original-tavern.ts` enthält nur den Mahlzeit-Pfad; Übernachten (`900 + 80 * t`, `+7`/`+8` Stunden), Regeneration und Nacht-Ereignis inkl. Endzustand `Save 1276+d = -1` fehlen.
 - **unknown (offen):** Preis-Grenzwert `t = 14` (`(1, 1020)`); Auslöser A (stochastisch); tote besetzte Figur direkt in der Taverne. **suspected:** RAM-Zwischenzustand `Save 1276+d = 1` vor Signal `22`; statische Herkunft der Tageswechsel-Nebenbytes.
+
+### 5.4av Nachtrag 80 – Party-Entlassen & Slot-Räumung (`FRISE.IO` + `BUSTE.IO` + `TAVERNE.IO`) (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/party-dismiss-slot-clear-contract.md`. Statische Analyse gegen Kit `f2a77b9`.
+
+- **known – Entlassen mit Abstimmung (`FRISE 0x01140 → L_01a94`):** Guards `d != -1`, `class(d) != -1`, `HP(d) > 0`, `d != odirb(0x13)` (kein Selbst-Rausschmiss). Stimmberechtigt sind alle lebenden Slots außer `d`; `score(a) = 10 - Save[7356 + 5a + d]`; Zählung über `L_019ec` (`-15`/`-14`/`-13`); **`yes >= no`** gewinnt (Unentschieden = Rausschmiss), sonst Meldung `-8`; Endbestätigung `-9`. Bei Annahme erst `L_0194b` (`-10` geklemmt `>= 0`), dann `L_00c12(d)`.
+- **known – Meucheln (`0x01148 → L_01b88`):** gleiche Guards, keine Abstimmung; `Save 996+2d = 0` + `L_05e20`; Sonder-ID `51` setzt auch den Ausführenden auf `HP = 0`.
+- **known – Zweistufige Räumung:** Stufe 1 bei `HP <= 0` (`L_05e20 → L_05f26`) löscht Status/Timer/XP/Formation/Status-Icons, lässt aber `class`, `id`, Gold und Inventar stehen; Stufe 2 (`L_00ae6`) ruft für jeden Slot mit `HP <= 0 && class != -1` `L_00c12(d)` auf. Write-Reihenfolge `L_00c12`: `996+2d = 0` → `1476+d = -1` → `1276+d = -1` → `1006+2d = 0` → `1026+2d = 0`; danach `L_05f26`: `7734+d`, `1206+2d`, `1266+2d`, **`986+2d` (XP)**, `1186+2d`, `1256+2d`, `1491+2d` = `0`, Formations-Gitter `7111` (erster Eintrag `d + 1` → `0`), Status-Icons `7579 + 10d + j` = `0`.
+- **known – Auflösung der `SW-TSL5`-Beobachtung aus Nachtrag 79:** `TAVERNE 0x008ca` setzt `Save 1276+d = 1` **absichtlich** (`!= -1`), damit `FRISE:L_00ae6` die Bedingung `HP(d) <= 0 && class(d) != -1` erfüllt und `L_00c12(d)` den Endzustand `1276+d = -1`, Gold `0`, `986+2d = 0`, `7111` und `7579` nachzieht. Signal `22` an `0x0013` (`BUSTE.IO`, `0x0006a → L_00086`) ist ein reiner Porträt-Redraw mit **0 Save-Writes**. `Save 986+2d` (`0x2d50`) ist das persistente XP-Wort. Damit ist der in Nachtrag 79 als `suspected` markierte Aufräum-Pfad statisch `known`.
+- **known – Nicht verändert:** Inventar und Stapelzähler (kein Boden-Drop), Name/Attribute/MaxHP/Food/Energie, Tavernen-Pool `Save 8239` und NPC-HP `Save 3261+2*id` (keine Rückführung), Affinitäten von `d` außer Malus/Meuchel-Anpassung.
+- **known – Ablehnungen & Kit-Abgleich (`f2a77b9`):** 0 Writes bei Abbruch der Zielwahl, Selbst-/leerem/totem Ziel, `yes < no` (`-8`) und abgelehnter Bestätigung (`-9`); 6 synthetische Testfälle T1–T6. Alle Offsets sind in `ishar2-save-layout.ts` vorhanden; `L_01a94`, `L_00c12` und `L_05f26` fehlen im Kit.
+- **suspected (offen):** paarweise Affinitäts-Zweige beim Meucheln (`FRISE 0x01bee`–`0x01d31`) nur angerissen.
 
 ### 5.5 Danach
 
