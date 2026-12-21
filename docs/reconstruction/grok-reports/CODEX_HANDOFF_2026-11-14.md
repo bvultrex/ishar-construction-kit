@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-21, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–57 (§5.4r–§5.4y) warten auf Codex. Laufender Auftrag: nur noch Hoth `slot12-armour-native.md`.
+**Kontext (Stand 2026-12-21, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–58 (§5.4r–§5.4z) warten auf Codex. Aktuell keine offenen Aufträge (nächste Welle folgt).
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -338,6 +338,16 @@ Insgesamt gibt es **26 Nachträge** zuzüglich Grundstock und diesem Handoff.
   - Mengenbilanz in allen Fällen erhalten (13, 24, 26).
 - 0 Abweichungen außerhalb der Spieluhr (45, 48, 49) und der EDPLT-Akteur-Neuwürfelung beim Laden.
 - Grenzen: nur Hand-zu-Hand auf gleichem Code; `−125`, Effektcode 16 und Shop-Kauf von −49 nicht Teil dieses Pakets. Die Cursor-Restmenge ist nicht speicherbar (Disk-Button gesperrt, `FRISE 0x00982`) und wurde über Bild plus Ablage belegt.
+
+### 5.4z Nachtrag 58 – Slot 12 (Rüstung) nativ (Hoth)
+- Bericht: `hoth/slot12-armour-native.md` (Hoth, 2026-12-21), nativ in der Original-EXE, Eingänge **mit Patch** (SW-S12A–F), Figur 0, gegen den Slot-12-Adapter in Kit `f2a77b9` (`original-equipment-runtime.ts`). Bestätigt Nachtrag 46 (§5.4n) nativ.
+- **Alle 6 Fälle known, im Fachdiff bytegleich mit dem Kit und Save/Reload-stabil (Reload ändert nur Uhr 45/48/49):**
+  - `S12A`: Anlegen `−89` → gespeichert `−88`, `1336` +4.
+  - `S12B`: Ablegen gespeichert `−86` → `−87` am Cursor, `1336` −3.
+  - `S12C`: Tausch `−89` gegen `−86`, `1336`: 10 → 11 (mit Patch).
+  - `S12D`: 8-Bit-Rand `254 + 4 − 3 → 255` (mit Patch): kein Zwischen-Clamping, reine 8-Bit-Modulo-Arithmetik; der RAM-Zwischenstand zwischen `cadd` und `csub` bleibt ohne Debugger unknown.
+  - `S12E`/`S12F`: Nicht-Rüstungscode 9 auf leerem bzw. belegtem Slot 12 wird abgelehnt: 0 Fachwrites, Cursor behält 9 (Kit `null`).
+- **Offen (unknown):** übrige Codes aus `−89..−82`; Unterlauf unter 0; fremde gespeicherte Werte außerhalb `−88..−81`; Ausrüstungsplätze 11/13/14; Figuren `c = 1..4`.
 
 ### 5.5 Danach
 
