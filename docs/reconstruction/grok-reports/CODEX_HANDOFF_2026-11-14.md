@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-21, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–62 (§5.4r–§5.4ad) warten auf Codex. Laufende Aufträge: Hoth `equip-slots-11-14-native.md`, Alderaan `taverne-multipayer-edge-cases-native.md`.
+**Kontext (Stand 2026-12-21, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–63 (§5.4r–§5.4ae) warten auf Codex. Laufender Auftrag: nur noch Hoth `equip-slots-11-14-native.md`.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -383,6 +383,13 @@ Insgesamt gibt es **26 Nachträge** zuzüglich Grundstock und diesem Handoff.
 - **Ausnahmen zur vereinfachten Hitbox-Formel (known):** zwingende `min`/`max`-Normalisierung je Achse bei negativem Extent (Code 16, Form 23: `ez = −26`); Spezial-Versätze (`dz = +44` für 17..22, `+70` für 7/23, `map 4` für 2..6); `cforme` nur bei `depth == 0`; Blickrichtungs-Gate `T50c8 == facing` nur auf `map ≠ 1`; Klick-Gate `x < 256 && y > 72`; Priorität nach Spawn-Reihenfolge, nicht nach Z-Sortierung.
 - **Kit-Abgleich `original-ground-runtime.ts` (`f2a77b9`):** drei kleine Ergänzungen für Code 16 – Z. 12 Hitbox, Z. 22/25 Basis-Sprite 241, Z. 40 Zulassung in `dropOriginalGround`. `pickOriginalGround` passt bereits.
 - **Offen:** unteres HUD-Clipping bei `y_max = 132` (suspected, nicht nativ vermessen); weitere positive Welt-IDs auf `map ≠ 1` außerhalb des Slices.
+
+### 5.4ae Nachtrag 63 – Tavernen-Mehrzahler-Randfälle nativ (Alderaan)
+- Bericht: `alderaan/taverne-multipayer-edge-cases-native.md` (Alderaan, 2026-12-21), nativ in der Original-EXE, Taverne t = 2 (Preis 580), Eingänge **mit Patch** (SW-TME-1..7; c3/c4 als unbelegt markiert, n = 3), gegen `feedOriginalTavernParty(payOriginalTavernMeal(…, 2))` in Kit `f2a77b9`.
+- **(a) Teilung mit Rest (known):** n = 3, Anteil 193, Rest 1 in Pass 2 bei c0 inklusive Tausender-Borrow (mit Patch: c0 1000 → 806, c1 300 → 107, c2 250 → 57; gezahlt 580). Save/Reload-stabil, bytegleich mit `payOriginalTavernMeal` (`f2a77b9`).
+- **(b) Summe exakt gleich Preis (known):** `100 + 200 + 280 = 580` (mit Patch) → alle drei Zahler auf 0 (c0 zahlt in Pass 1 alles, c1/c2 decken den Rest in Pass 2). Save/Reload-stabil, bytegleich mit `f2a77b9`.
+- **(c) Preis ≥ 1000 (t ≥ 13):** Auf den Originalkarten nicht vorhanden (known). Ein Scan über alle 7 unmodifizierten Karten CONT1–CONT7 zeigt nur Tavernen mit t = 2..10 (Maximalpreis 900 po, alle auf CONT3); daher bewusst nicht per Kartenpatch erzwungen.
+- Damit sind die offenen Tavernen-Randfälle aus Nachtrag 52 (§5.4t: Preis ≥ 1000, Teilung mit Rest, Summe genau gleich Preis) geschlossen. Abweichungen nur in Uhr (44..49) und EDPLT (2700..7400).
 
 ### 5.5 Danach
 
