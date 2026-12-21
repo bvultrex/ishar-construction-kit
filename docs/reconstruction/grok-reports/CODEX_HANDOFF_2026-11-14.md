@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-11-16, Europe/Berlin):** Kit-Tip `workbench/playable-slice` `f2a77b9`. Nachträge bis 49 sind integriert. Neu sind die Nachträge 50–52 (§5.4r–§5.4t). Keine laufenden Aufträge.
+**Kontext (Stand 2026-12-21, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–53 (§5.4r–§5.4u) warten auf Codex. Laufende Aufträge: Hoth `code16-reservation-native.md`, Alderaan `death-to-nonpayer-native.md`.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -268,6 +268,22 @@ Insgesamt gibt es **26 Nachträge** zuzüglich Grundstock und diesem Handoff.
 - **Fall 4 (HP ≤ 0) nativ nicht erreichbar:** Der erste Bewegungsschritt wandelt eine belegte Figur mit HP ≤ 0 in einen Nicht-Zahler um (Klasse 255, Gold 0, dazu Writes auf 991/1478/7120/8036); ihr Gold wird nicht verteilt. Auf dem erreichbaren Zustand ist das Kit bytegleich.
 - **Vermutete Abweichung (suspected):** Dem Kit fehlt die Todesumwandlung beim Bewegungsschritt. Sie liegt vor `payOriginalTavernMeal` (kein Fehler der Zahlung) und ist im Browser ungeprüft; ein solcher Spielstand würde im Kit mit n = 5 statt n = 4 zahlen.
 - **Offen (unknown):** Preis ≥ 1000 (t ≥ 13); Teilung mit Rest (n = 3/4); Summe genau gleich Preis; Bedeutung der vier Bytes 991/1478/7120/8036; Reihenfolge der Writes und Null-Writes (kein Debugger).
+
+### 5.4u Nachtrag 53 – Code-16-Vertrag Nicht-Stapel & Zweihandwaffen (Quesh)
+- Bericht: `quesh/code16-twohand-reservation-contract.md` (Quesh, 2026-12-21), statisch: FRISE.IO 27117c124caf gegen Kit `f2a77b9`. Präzisiert D1/D2 aus Nachtrag 50 (§5.4r). Alle Testwerte synthetisch.
+- **D1-Testfälle für Codex (alle known, FRISE):** Startbasis synthetisch Save 10 = 123, Save 12 = 456, Rüstung 1336+c = 20, alle Stapelzähler 0; in allen Fällen bleiben Save 10/12 und die Stapelzähler unverändert.
+  - T1a: Code 9 auf Handfeld 16 → Tausch über `0x03053 → L_0315b`; Cursor 16, Slot = 9.
+  - T1b: Einhandwaffe auf 16 bei belegter Gegenhand → Tausch, Gegenhand unverändert.
+  - T1c: Schild −29..−26 auf 16 → Tausch, Rüstung + armour(S) mod 256 (`0x032d8`), 16 zieht nichts ab.
+  - T2: Zweihandwaffe auf 16, Gegenhand 0 → Reservierung −125 (`0x02ea1`/`0x02eea`) und Tausch.
+  - T3a: Zweihandwaffe auf 16, Gegenhand anders belegt → Abbruch `0x02f0b`, keine Änderung (Kit: `null`, Button aus).
+  - T3b: Zweihandwaffe auf 16, Gegenhand −125 → `L_03b98` löscht, Reservierung neu, Tausch gelingt.
+  - T4 (Defensivfall D2): Stapel −57×3 bzw. −50×2 auf 16 mit Gegenhand −125 → `L_03b98` (0x02e32) setzt die Gegenhand auf 0; −57×3 bucht Save 12 += 30, −50×2 bricht ab (Cursor bleibt).
+- **D2:** „Handfeld = 16, Gegenhand = −125“ ist innerhalb FRISE über alle `0x2d8e`-Schreibstellen statisch nicht regulär erreichbar (known); für das Gesamtspiel (andere Skripte, Ausgangsstände) suspected.
+- **Kit-Anpassungen in `f2a77b9`:**
+  - `original-hand-runtime.ts` Z. 22 auf `old === 16 && incomingStack` einschränken (verhindert das Nullen von Save 10/12; minimale Stufe: Nicht-Stapel liefern dann `null`). Optional die D2-Defensivzeile nach `L_03b98` im Stapelzweig.
+  - Für den vollständigen Originaltausch `old === 16` in `original-hand-runtime.ts` Z. 32 und in `original-inventory-runtime.ts` Z. 47 (nur für `handSlot !== undefined`) zulassen, ohne 16 pauschal transferierbar zu machen. `playtest.tsx` Z. 1305 braucht keine eigene Änderung.
+  - Folgepunkt (unknown): Danach liegt `{id: 16}` am Cursor; das erneute Ablegen bzw. Verwerfen von 16 (`FRISE 0x03a31`, 0x4c38/0x4c3a) ist ungeklärt.
 
 ### 5.5 Danach
 
