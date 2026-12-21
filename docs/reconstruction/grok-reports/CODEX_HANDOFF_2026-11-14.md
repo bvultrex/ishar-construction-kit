@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–72 (§5.4r–§5.4an) warten auf Codex. Laufender Auftrag (Welle 8): Alderaan `equip-band-redirect-native.md`.
+**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–73 (§5.4r–§5.4ao) warten auf Codex. Welle 8 (Nachträge 71–73) abgeschlossen, nächste Welle in Planung.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -492,6 +492,17 @@ Bericht: `docs/reconstruction/grok-reports/hoth/bank-pp3ban-native.md`. Alle Sta
 - **known – Abhebung + Quirk Q2:** Gleichverteilung + Carry (`SW-B7`) und **Q2 (`L_00957`) für `class == -1`** bestätigt: leere Slots `c2`/`c4` werden bei Abhebung auf `0.000` genullt. Kontrolllauf Betreten+Verlassen (`SW-B8`) lässt `c2`/`c4` unberührt und zeigt, dass `c3 (HP = 0)` bereits beim Eintrittsschritt zu `class = -1, Gold = 0` umgewandelt wird. **unknown:** `HP <= 0`-Zweig von Q2 im normalen Ablauf nicht isoliert erreichbar.
 - **known – Kit-Abgleich (`f2a77b9`):** `ishar2-save-layout.ts` kennt alle Bank-Offsets; ein Bank-Modul für `PP3BAN.IO` existiert noch nicht.
 - **unknown (offen):** isolierter `delta`-Deckel `10` ohne `50.000`-Cap; zweiter Q3-Zweig (`party_th == cap_th && party_un < cap_un`); Sonderpfad `Save 88`; Sperr-Ablehnungen (`Bank == 0` / `Party == 0`); Abhebung Betrag `0`. **suspected:** RAM-Write-Reihenfolge.
+
+### 5.4ao Nachtrag 73 – Ausrüstungs-Band-Umleitung (`0x027b3`–`0x02826`) & Slot-13-Tausch `−49 ↔ −45` nativ (Alderaan)
+
+Bericht: `docs/reconstruction/grok-reports/alderaan/equip-band-redirect-native.md`. Alle Startwerte mit Patch, Save/Reload geprüft.
+
+- **known – Band-Umleitung auf Zielslot (`−89` und `−65` auf Slot-13-Band `(232, 52)`):** beide leiten direkt auf den Zielslot um (`−89` → Slot 12 mit `+1`-Write `−88` und Rüstung `1336` `+4` aus dem Rucksack; `−65` → Slot 11 mit `+1`-Write `−64`), Slot 13 bleibt `0`; Reload stabil.
+- **known – Gegenrichtung (`−45` auf Slot-12-Band `(232, 12)`):** leitet direkt auf Slot 13 um (`+1`-Write `−44`), Slot 12 bleibt `0`, Rüstung unverändert (`0`); Reload stabil.
+- **known – Direkter Tausch `−49 ↔ −45` auf Slot 13 (`FRISE L_029ec`–`0x02a66`, Original-Engine-Bug nativ belegt):**
+  - **3a (`−49` mit `T4bbc[10] = 5` auf `s13 = −44`):** `s13` wird `−48`, der Cursor bekommt `−45`, aber `0x4bd4` (`7639 = 0`) und `T4bbc[10] = 5` werden nicht synchronisiert; die Ablage von `−45` bricht in `L_02fdb`–`0x03009` wegen `T4bbc[10] != 0` ab → Cursor bleibt mit `−45` gesperrt (Disk-Menü blockiert, Klicks auf freie Slots klonen `−45`), bis Rücktausch + Ablage von `−49` auf `c1` (`7659 = 5`) den Cursor freigibt. Reload stabil.
+  - **3b (`−45` auf `s13 = −48` mit `7639 = 5`):** `s13` wird `−44`, `−49` landet mit `7659 = 0` in `c1` Hand 9, während bei `c0` `7639 = 5` verwaist stehen bleibt. Reload stabil.
+- **known – Kit-Abgleich (`f2a77b9`):** `original-equipment-runtime.ts` deckt nur Slot 12 ab (Band-Umleitung und Slot 13 fehlen). Der Original-Engine-Bug beim Tausch `−49 ↔ −45` auf Slot 13 bestätigt die Empfehlung aus Nachtrag 59/66, `−49` im Kit nicht mit Slot 13 zu vermischen bzw. sauber zu behandeln.
 
 ### 5.5 Danach
 
