@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-21, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–67 (§5.4r–§5.4ai) warten auf Codex. Welle 6 (Nachträge 65–67) abgeschlossen, nächste Welle in Planung.
+**Kontext (Stand 2026-12-21, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–68 (§5.4r–§5.4aj) warten auf Codex. Laufende Aufträge (Welle 7): Hoth `shop-trade-native.md`, Alderaan `code16-nonstack-swap-native.md`.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -435,6 +435,20 @@ Bericht: `docs/reconstruction/grok-reports/alderaan/code16-ground-discard-native
 - **known – Exakte native Hitbox-Kanten (`CONT1`, Tiefe 0, Mitte; Korrektur zu Nachtrag 62):** Links `x = 120` (`118/119` MISS, `120/121` HIT; 1 px enger als `119`), Rechts `x = 139` (`139` HIT, `140` MISS), Oben `y = 106` (`105` MISS, `106` HIT), Unten `y = 126` (`125..126` HIT, `127..133` MISS; **HUD-Clipping ab `y = 127`**, 6 px kürzer als unbeschnittenes `132`). Geschlossenes Trefferrechteck: `x = 120..139` × `y = 106..126`.
 - **known – Zweistufiges Verwerfen (`FRISE 0x03a31`) bei `Save 10/12 ≠ 0`:** 1. Klick auf Mülleimer `(244, 92)` nullt `Save 10..13` sofort (`11: 11 → 0`, `13: 10 → 0`, persistent nach Zurücklegen in Hand 10 per Byte-Diff belegt), während `{id: 16}` am Cursor bleibt (Sprite wechselt vom gefüllten zum leeren Kessel). 2. Klick auf `(244, 92)` leert den Cursor und verwirft Code `16` (`1057: 16 → 0`), Reload stabil.
 - **known – Kit-Abgleich (`f2a77b9`):** `original-ground-runtime.ts` unterstützt bisher nur Code `9` und Gold `10`; alle relevanten Offsets (`10..13`, `45/48/49`, `352/552/752/8055`, `1036..1037`, `1056..1057`) sind `known`.
+
+### 5.4aj Nachtrag 68 – Scan weiterer `.IO`-Skripte & Bank-Vertrag `PP3BAN.IO` (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/other-trade-service-contract.md`. Statische Analyse gegen Kit `f2a77b9`.
+
+- **known – Scan (alle 142 `.IO`-Skripte außerhalb `MARCHAND.IO`/`TAVERNE.IO`):** kein Verkaufspfad im gesamten Ishar-2-Skriptbestand; kein kostenpflichtiger Tempel-/Heilungs-/Trainings-Dienstleister (`VTEMPLE.IO` `dd2f1d2e7e10` ohne Gold-/Inventar-/HP-Zugriffe; `PP12.IO`, `PP3MN.IO`, `PPECHAP.IO` ohne Gold); einziger weiterer Gold-Dienstleister ist **`PP3BAN.IO`** (`77346579e5ae`, 532 Instruktionen, 100 % dekodiert, geladen über `MAIN.IO 0x0302d` – Bank).
+- **known – Bank-Vertrag `PP3BAN.IO`:**
+  - Regulärer Pfad (`odirb(0x0d) != -54`): Gate `class(c) != -1 && HP(c) > 0`; Einzahlung per Zwei-Pass-Abzug (`L_00729`, Anteilsteilung `L_0097b` + Restaufschlag `0x00808`), Abhebung per Gleichverteilung + Rest `+1` (`L_008f9`).
+  - Sonderpfad `odirb(0x0d) == -54` (`0x00018`–`0x000d0`): setzt `Save 88 (0x519e) = 1` und addiert `+100` auf `goldThousands` (`Save 1006+2c`) des ersten Slots `c ∈ 0..4` mit `HP(c) > 0` (ohne `class`-Prüfung).
+  - Zinsen & Deckel sofort beim Betreten (`0x000f6`–`0x00172`): `delta = min(Save 46 - Save 52, 10)`, bei `delta > 0` je `8 %/Tag`, Deckel `50.000` (`bank_th > 49` → `50.000`), danach immer `Save 52 = Save 46`.
+  - 3 Original-Quirks: **Q1 (`0x008e0`)** Pass-2-Schlussabzug ruft `L_00a78` (`>= 1000`) statt Borrow → `goldRemainder(c)` kann negativ (signed16) bleiben; **Q2 (`L_00957`)** jede Abhebung (auch `0`) nullt `goldRemainder`/`goldThousands` aller toten (`HP <= 0`) oder leeren (`class == -1`) Slots; **Q3 (`0x0025a`)** Einzahlungs-Restplatz-Clamp prüft `oinf` (`<`) statt `osup` (`>`).
+  - Ablehnungen (`TEXTIN.IO`, Meldungs-IDs `-52`, `-50`, `-51`, `12`; 0 Transaktions-Writes außer `Save 52` beim Betreten) und exakte Write-Reihenfolge dokumentiert; 7 synthetische Testfälle T1–T7.
+- **known – Kit-Abgleich (`f2a77b9`):** `ishar2-save-layout.ts` kennt bereits alle benötigten Offsets (`46, 52, 54, 56, 88, 996, 1006, 1026, 1276`); ein eigenes Bank-Modul fehlt noch (`original-tavern.ts` und `original-gold-selection.ts` nicht direkt übertragbar).
+- **suspected (offen):** 16-Bit- vs. 32-Bit-Zwischenbreite von `omul` bei `bank_thousands * 80 * delta > 32767` (`0x00130`).
 
 ### 5.5 Danach
 
