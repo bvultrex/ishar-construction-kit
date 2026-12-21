@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-21, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–70 (§5.4r–§5.4al) warten auf Codex. Welle 7 (Nachträge 68–70) abgeschlossen, nächste Welle in Planung.
+**Kontext (Stand 2026-12-21, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–71 (§5.4r–§5.4am) warten auf Codex. Laufende Aufträge (Welle 8): Hoth `bank-pp3ban-native.md`, Alderaan `equip-band-redirect-native.md`.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -470,6 +470,18 @@ Bericht: `docs/reconstruction/grok-reports/hoth/shop-trade-native.md`. Alle Star
 - **known – S4, Stapel-Teilaufnahme nahe Cap (`SW-S4A` Cap 10 Code `−50`; `SW-S4B` Cap 20 Code `−49`):** beide Caps bestätigt und bytegleich zum Kit; voller Bündelpreis abgebucht (inkl. Borgen), Stapelzähler `7638` (`8 → 10`) bzw. `7639` (`17 → 20`) exakt bis Cap gefüllt, Überschuss verworfen, kein neuer Slot belegt.
 - **known – S6 & S7, Voll-Ablehnungen (`SW-S6` voller Stapel `−50` am Cap 10; `SW-S7` Rucksack `slot[0..8]` voll bei freien Handslots `9..10`):** Ablehnungen und 0 Fachwrites, bytegleich zum Kit; Handslots `9/10` werden für Nicht-Stapel nicht genutzt. **suspected:** Meldungsindex `−43` (Rucksack-voll-Meldung) ohne Debugger.
 - **unknown:** bestehender Stapel nur im Handslot `9`/`10` bei vollem Rucksack `0..8`; exakter Nullrest beim Borgen; Figur mit `HP ≤ 0` im Laden; leerer Charakterplatz (`class == 255`); unnormiertes Startgold (`E ≥ 1000`); Browserabnahme im Kit.
+
+### 5.4am Nachtrag 71 – Item-Benutzung & -Verbrauch im Inventar (`FRISE.IO L_03ccf`) (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/item-use-consume-contract.md`. Statische Analyse gegen Kit `f2a77b9`.
+
+- **known – Einstieg & Trigger:** `OBJET.IO` (`51ec1fdf24be`) hat `0` Verbrauchs-Zugriffe; der gesamte Pfad liegt in `FRISE.IO` (`27117c124caf`) im Handler `L_03ccf..L_03f21` mit genau einem Aufrufer (`0x02ab5`): offenes Inventarpanel (`MAIN[0x2ab7] == 1`, `x ∈ [137..255]`, `y > 82`) → Mund-/Benutzen-Icon (`L_02a9d`, `x ∈ [184..207]`, `y ∈ [99..115]`). Kein Porträt-Drop- und kein Rechtsklick-Konsum; das Item muss vorher am Cursor liegen.
+- **known – Benutzbare Codes (`0x03ce9`, Gate `HP(c) > 0 && class(c) != -1`):**
+  - 3 Stapelcodes (verbrauchen die gesamte Cursor-Menge `q = T4bbc[code+59]`, leeren danach den Cursor): **`-57`** (`HP(c) += q * 5`, geklemmt auf `MaxHP(c)` `Save 1016+2c`), **`-50`** (`Food(c) = min(signed8(Food(c)) + q * 10, 100)`, `Save 1326+c`), **`-51`** (`PendingDmg(c) = q * 10` auf `Save 1266+2c` + `L_01f41(c, 99)` auf `Save 7579+10c+j`).
+  - 1 Nicht-Stapelcode **`16`** (`L_03e06`, Alchemie-Flasche): wertet `(Save 10, Save 12)` in einer `if/else if`-Kette aus (`(1101, 0) → 1321+c = 100`, `(101, 2) → 1326+c = 100`, `(1101, 1) → 1226+2c = 15 + L_01f41(c, 98)`, `(1, 1) → 1186+2c = 1`, `(0, 101) → 7734+c = 1`, sonst bei `(a != 0 || b != 0) → 1266+2c = (a > 0 ? 1 : 5) + L_01f41(c, 99)`), nullt danach immer `Save 10 = 0`, `Save 12 = 0`; **`{id: 16}` bleibt am Cursor**.
+- **known – Ablehnungen & Writes:** 0 Writes bei `HP(c) <= 0`, `class(c) == -1`, leerem Cursor oder Codes außer `-57, -51, -50, 16`. Volle Balken (`HP == MaxHP`, `Food == 100`) lehnen **nicht** ab (Stapel wird trotzdem verbraucht). Inventarslots und Inventar-Stapelzähler bleiben in `L_03ccf` unberührt; 7 synthetische Testfälle T1–T7.
+- **known – Kit-Abgleich (`f2a77b9`):** alle Save-Offsets bereits in `ishar2-save-layout.ts`; es fehlen der `L_03ccf`-Adapter, `L_01f41` (`Save 7579+10c+j`) und der Mund-/Benutzen-Trigger in `playtest.tsx`.
+- **suspected (offen):** nachgelagerte Tick-Auswertung von `0x2e92`, `0x2e62`, `0x2e26` und `0x4c7e` außerhalb von `L_03ccf`.
 
 ### 5.5 Danach
 
