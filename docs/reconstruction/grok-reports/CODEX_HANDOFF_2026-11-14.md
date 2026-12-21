@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–75 (§5.4r–§5.4aq) warten auf Codex. Laufender Auftrag (Welle 9): Alderaan `item-use-code16-native.md`.
+**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–76 (§5.4r–§5.4ar) warten auf Codex. Welle 9 (Nachträge 74–76) abgeschlossen, nächste Welle in Planung.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -525,6 +525,15 @@ Bericht: `docs/reconstruction/grok-reports/hoth/item-use-stacks-native.md`. Alle
 - **known – Ablehnung Fremdcode `9` (`SW-U8`):** Klick auf `(195, 92)` belässt Code `9` am Cursor; nach Rücklage + Reload 0 Fachwrites.
 - **known – Kit-Abgleich (`f2a77b9`):** Offsets und Stapelentnahme vorhanden; Item-Use-Adapter (`L_03ccf`, `L_01f41`) und Mund-/Benutzen-Trigger fehlen in `f2a77b9` vollständig.
 - **unknown (offen):** Code `16` (Alchemie-Flasche, läuft bei Alderaan); Einstiegs-Gate `HP <= 0` / `class == -1` in `L_03ccf`; volle 10-Byte-Statusliste in `L_01f41`; weitere nicht-benutzbare Stapelcodes (`−49`, `−59..−52`); genaue Hauptschleifen-Abbruchbedingung für `Save 1266`.
+
+### 5.4ar Nachtrag 76 – Alchemie-Flasche Code 16 (`FRISE.IO L_03e06`) nativ (Alderaan)
+
+Bericht: `docs/reconstruction/grok-reports/alderaan/item-use-code16-native.md`. Alle 8 Fälle nativ mit Patch auf `c = 0` inkl. Save/Reload geprüft. In allen 8 Fällen bleibt `{id: 16}` als leerer Kessel am Cursor; in allen gefüllten Zweigen werden `Save 10 = 0` und `Save 12 = 0` gesetzt.
+
+- **known – 5 benannte `(Save 10, Save 12)`-Zweige:** `(1101, 0) → Save 1321: 50 → 100`; `(101, 2) → Save 1326: 50 → 100`; `(1101, 1) → Save 1226: 50 → 6` (`15` minus 9 `L_0722b`-Ticks) + `Save 7579: 0 → 98` (läuft nach >15 Ticks auf `0` aus und löscht `98`); `(1, 1) → Save 1186: 50 → 0` (Overwrite auf `1` + 1-Tick-Ablauf über `L_071c7`); `(0, 101) → Save 7734: 0 → 1`.
+- **known – Fallback-Zweig `(a != 0 || b != 0)`:** `(123, 456)` (`a > 0`) → `Save 1266: 0 → 1` + `Save 7579: 0 → 99` (`HP −2` im Tick-Fenster); `(0, 5)` (`a == 0, b != 0`) → `Save 1266: 0 → 5` + `Save 7579: 0 → 99` (`HP −10` im Tick-Fenster).
+- **known – Leerer Kessel `(0, 0)`:** 0 Fachwrites, `Save 10/12 = 0`, `{id: 16}` bleibt am Cursor.
+- **known – Kit-Abgleich (`f2a77b9`):** alle 8 Zweige nativ exakt wie in Nachtrag 71 bestätigt; im Kit `f2a77b9` fehlen `L_03ccf`/`L_03e06`, `L_01f41` (`Save 7579+10c+j`) und der Mund-Icon-Trigger noch komplett.
 
 ### 5.5 Danach
 
