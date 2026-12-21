@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–78 (§5.4r–§5.4at) warten auf Codex. Laufender Auftrag (Welle 10): Hoth `taverne-sleep-rest-native.md`.
+**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–79 (§5.4r–§5.4au) warten auf Codex. Welle 10 (Nachträge 77–79) abgeschlossen, nächste Welle in Planung.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -555,6 +555,17 @@ Bericht: `docs/reconstruction/grok-reports/alderaan/item-use-edge-cases-native.m
 - **known – `L_01f41` Duplikat-Schutz (`SW-IUE-6`):** `−51` bei bereits gesetztem `Save 7579 = 99` wird normal verbraucht (`7637 = 0`, `1266 = 10`), Pass 1 bricht beim Treffer ab → `[99, 0]`, kein zweites `99`; Reload persistent.
 - **known – Kit-Abgleich (`f2a77b9`):** der komplette `L_03ccf`-/`L_01f41`-Adapter fehlt (Ablehnungen, `HP <= 0`-Gate, Mehrfach-Status, Duplikat-Schutz); die Fälle liefern nativ belegte Abnahmekriterien.
 - **unknown (offen):** Gate `class == -1` nativ, volle 10-Byte-Statusliste (`L_01f41` ohne freien Slot).
+
+### 5.4au Nachtrag 79 – Taverne Übernachten/Ausruhen (`TAVERNE.IO` + `MAIN.IO`) nativ (Hoth)
+
+Bericht: `docs/reconstruction/grok-reports/hoth/taverne-sleep-rest-native.md`. Alle Startwerte mit Patch, Taverne `t = 2` (Preis `1060`), Save/Reload je 0 Fachdiffs.
+
+- **known – Standard-Übernachten (`SW-TSL1`):** Preis `900 + 80 * 2 = 1060` im Dialog `-24`; `+8` Stunden (`8 → 16`); Zwei-Pass-Zahlung über 5 Slots (`share = 212`, inkl. Tausender-Borgen) bytegleich zum Vertrag; Regeneration Food `+15`, `1321+c` `+50` (Caps `100`), HP `+ trunc((MaxHP - HP) / 5)`; keine weiteren Party-Writes.
+- **known – Tageswechsel (`SW-TSL2`):** Tag `5`/Stunde `20` → Tag `6`/Stunde `4`; Zahlung mit doppeltem Tausender-Borgen `(2, 0) → (0, 940)`. **suspected:** beim Mitternachts-Überlauf ändern sich zusätzlich `91`, `93` (`1 → 3`) sowie `6850`, `7409` (vermutlich tagesabhängige Welt-/Timer-Felder in `MAIN.IO`, nicht aus `TAVERNE.IO`).
+- **known – Ablehnungen (`SW-TSL3`, `SW-TSL4`):** Gold = Preis − 1 → Meldung `-21` ohne Dialog; `-24 → exit`; je 0 Fachwrites (nur Laufzeit-Uhr `45, 48, 49`).
+- **known – Nacht-Ereignis Auslöser B (`SW-TSL5`, Deserteur `d = 1`):** Meldung `-29`; Rucksack-Diebstahl exakt im Intervall `[-56..-20]` (jeweils erster Treffer pro anderem Slot, Grenzwerte `-56`/`-20` gelöscht, `-57`/`-19` bleiben, Eigenrucksack von `d` unberührt); Regeneration läuft vor der Desertion. **Persistenter Endzustand (Präzisierung zu Nachtrag 74):** `Save 1276+d = -1` (`0xff`) im gespeicherten Spielstand, **nicht** `1`; dazu `998..999 = 0`, `1477 = -1`, `988..989 = 0` (`986+2d`), `7124 = 0`. **suspected:** `TAVERNE.IO` schreibt statisch `1`, der Aufräum-Handler nach Signal `22` an `0x0013` überführt den Slot vor dem Speichern in den Leerzustand; für die Save-Modellierung ist `-1` maßgeblich.
+- **known – Kit-Abgleich (`f2a77b9`):** `original-tavern.ts` enthält nur den Mahlzeit-Pfad; Übernachten (`900 + 80 * t`, `+7`/`+8` Stunden), Regeneration und Nacht-Ereignis inkl. Endzustand `Save 1276+d = -1` fehlen.
+- **unknown (offen):** Preis-Grenzwert `t = 14` (`(1, 1020)`); Auslöser A (stochastisch); tote besetzte Figur direkt in der Taverne. **suspected:** RAM-Zwischenzustand `Save 1276+d = 1` vor Signal `22`; statische Herkunft der Tageswechsel-Nebenbytes.
 
 ### 5.5 Danach
 
