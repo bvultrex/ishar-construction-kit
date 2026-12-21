@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–76 (§5.4r–§5.4ar) warten auf Codex. Welle 9 (Nachträge 74–76) abgeschlossen, nächste Welle in Planung.
+**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–77 (§5.4r–§5.4as) warten auf Codex. Laufende Aufträge (Welle 10): Hoth `taverne-sleep-rest-native.md`, Alderaan `item-use-edge-cases-native.md`.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -534,6 +534,16 @@ Bericht: `docs/reconstruction/grok-reports/alderaan/item-use-code16-native.md`. 
 - **known – Fallback-Zweig `(a != 0 || b != 0)`:** `(123, 456)` (`a > 0`) → `Save 1266: 0 → 1` + `Save 7579: 0 → 99` (`HP −2` im Tick-Fenster); `(0, 5)` (`a == 0, b != 0`) → `Save 1266: 0 → 5` + `Save 7579: 0 → 99` (`HP −10` im Tick-Fenster).
 - **known – Leerer Kessel `(0, 0)`:** 0 Fachwrites, `Save 10/12 = 0`, `{id: 16}` bleibt am Cursor.
 - **known – Kit-Abgleich (`f2a77b9`):** alle 8 Zweige nativ exakt wie in Nachtrag 71 bestätigt; im Kit `f2a77b9` fehlen `L_03ccf`/`L_03e06`, `L_01f41` (`Save 7579+10c+j`) und der Mund-Icon-Trigger noch komplett.
+
+### 5.4as Nachtrag 77 – Taverne Rekrutieren & Abstimmung (`TAVERNE.IO` + `FRISE.IO`) (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/taverne-recruit-contract.md`. Statische Analyse gegen Kit `f2a77b9`.
+
+- **known – Einstieg, Pool, Platz-Prüfung & Kosten:** Aktion `odirb(0x12) == 4` (`TAVERNE.IO` `ea315973f218`, Meldung `-31`) zeigt bis zu 8 Kandidaten aus `Save 8239 + 8*t + p` (`-1` = leer); ein Klick sendet `csend` Signal `24` mit `cand` an `FRISE.IO` (`27117c124caf`, `L_01240`). Komplett kostenlos (kein Party-Gold-Abzug; der Begleiter bringt eigenes NPC-Gold mit). Die Platz-Prüfung zählt lebende Slots (`class != -1 && HP > 0`, ab `>= 5` Ablehnung `-10`); Ziel-Slot `s` ist der erste Slot `0..4` mit `HP(s) == 0` (ein toter besetzter Slot wird überschrieben). Sonder-Guard `cand == 52`: erfordert einen lebenden Slot mit `Save 1476+c == 51`.
+- **known – Abstimmung & Affinität (`FRISE 0x01446`–`0x0152f`):** alle lebenden Slots stimmen ab (`score(b) = MAIN[0x4c42][race(b)-1][race(cand)-1] - 3 * abs(align(b) - align(cand))`; Sonderregel `cand ∈ {51, 52}` → `+10`); `> 0` Ja (`-15`), `== 0` Enthaltung (`-14`), `< 0` Nein (`-13`); **`yes >= no` gewinnt** (Unentschieden wird angenommen), danach Spieler-Bestätigung (`-12`).
+- **known – Save-Writes & Reihenfolge:** 1) `L_02151` Charakterdaten/Inventar-Nullung/7 Talent-Bytes in Slot `s`; 2) `Save 1476+s = cand` + `Save 3261+2*cand = 0`; 3) `L_0194b` `-10` (geklemmt `>= 0`) auf `Save 7356` für jedes Paar `(Nein-Stimmer, Ja-Stimmer)`; 4) symmetrische Affinitäts-Initialisierung für `s`; 5) Formations-Gitter `Save 7111` (rückwärts `row 4..0, col 0..4`: erste `0` → `s + 1`); 6) `TAVERNE 0x00ad8` setzt `Save 8239 + 8*t + p = -1`.
+- **known – Ablehnungen & Kit-Abgleich (`f2a77b9`):** 0 Writes bei leerem Pool-Slot, `exit`/Rechtsklick, `cand == 52` ohne `51` (`13`), Party voll (`-10`), `yes < no` (`-11`, kein `L_0194b`-Malus) und Spieler-Abbruch (`-12`); 6 synthetische Testfälle T1–T6. Alle Save-Offsets sind in `ishar2-save-layout.ts` vorhanden; ein Rekrutierungs-/Abstimmungsmodul fehlt noch komplett.
+- **suspected (offen):** Rassen-Affinitätsmatrix `MAIN 0x4c42` und NPC-Stammdaten (`0x2fc4`, `0x3cbe`–`0x41fc`, `0x4f4c`) liegen nicht vollständig im SAV, sondern werden beim Spielstart über `PARAM.IO` (`d06a65de1362`) initialisiert.
 
 ### 5.5 Danach
 
