@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-21, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–59 (§5.4r–§5.4aa) warten auf Codex. Laufende Aufträge: Hoth `hand-weapons-shields-native.md`, Alderaan `ground-drop-edge-cases-native.md`.
+**Kontext (Stand 2026-12-21, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–60 (§5.4r–§5.4ab) warten auf Codex. Laufender Auftrag: nur noch Alderaan `ground-drop-edge-cases-native.md`.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -357,6 +357,17 @@ Insgesamt gibt es **26 Nachträge** zuzüglich Grundstock und diesem Handoff.
 - **Slot 14** (`1064 + 30c`, Codes `−39..−30`): Rüstung 0, keine Gates. Sondereffekt `L_02bb7` für −31 bei Ablage, Entnahme und Tausch: toggelt `Save[6561+a]` zwischen 0 und −4 für `a = 90..110` mit `Save[4911+a] == 43`.
 - **Kit-Abgleich (`f2a77b9`):** `original-equipment-runtime.ts` unterstützt nur Slot 12; `playtest.tsx:1300` blendet Slots 11/13/14 aus. Slot-11-Codes und -Rüstungswerte sind in `original-inventory-runtime.ts` schon vorhanden, `−48..−40` und `−39..−30` nicht. Empfohlene Reihenfolge: Slot 11 (Gates ergänzen) → Slot 14 (inkl. −31-Toggle) → Slot 13 (zuerst `−48..−40`, −49 bis zur Klärung der Stapel-Überschneidung ausklammern).
 - **Offen:** Band-Umleitung im Kit (Produktentscheidung); Schleifengrenze `a <= 110` bei 110 Save-Bytes `0..109` (suspected, im Kit konservativ bis 109); passive Auslesungen von Slot 13/14 durch andere Routinen (unknown).
+
+### 5.4ab Nachtrag 60 – Waffen & Schilde im Handpanel nativ (Hoth)
+- Bericht: `hoth/hand-weapons-shields-native.md` (Hoth, 2026-12-21), nativ in der Original-EXE, Eingänge **mit Patch** (SW-HWSA–F), gegen Kit `f2a77b9` (`takeOriginalInventoryItem`, `placeOriginalInventoryItem`, `placeOriginalHandItem`).
+- **Alle 6 Teilfälle known, im Fachdiff bytegleich mit dem Kit und Save/Reload-stabil (Reload ändert nur Uhr 45/48/49):**
+  - `HWSA`: Schild `−29` von Figur 1 in die freie Hand von Figur 0 → `1337` −6, `1336` +6.
+  - `HWSB`: Schild `−29` gegen `−27` tauschen → `1336` +4 netto, `−27` am Cursor (danach bei Figur 2 abgelegt, +2); Rüstungssumme konstant.
+  - `HWSC`: Schild `−28` aus der Hand ins Gepäck (Porträtklick) → `1336` −3, Ziel-Rüstung unverändert.
+  - `HWSD`: Zweihandwaffe `−114` auf freie Hand bei belegter Gegenhand (Code 9) → Abbruch, 0 Writes, `−114` bleibt am Cursor (Kit `null`).
+  - `HWSE`: Zweihandwaffe `−114` in Hand 10 → Reservierung `−125` in Hand 9, Cursor leer.
+  - `HWSF`: Einhandwaffe `−116` gegen `−115` tauschen → keine `−125`-Reservierung, Gegenhand bleibt.
+- **Offen (unknown):** Schildcode `−26`; Tausch Schild gegen Nicht-Schild; Code `−25` (Kit: Einzelablage +4, Tausch 0); 8-Bit-Rüstungsrandfälle im Handpanel; Zweihand gegen Zweihand; Entnahme aus Hand 10 mit Freigabe `−125` in Hand 9; übrige Waffencodes `−116..−90`; RAM-Write-Reihenfolge (kein Debugger); Browserabnahme im Kit.
 
 ### 5.5 Danach
 
