@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-21, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–68 (§5.4r–§5.4aj) warten auf Codex. Laufende Aufträge (Welle 7): Hoth `shop-trade-native.md`, Alderaan `code16-nonstack-swap-native.md`.
+**Kontext (Stand 2026-12-21, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–69 (§5.4r–§5.4ak) warten auf Codex. Laufender Auftrag (Welle 7): Hoth `shop-trade-native.md`.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -449,6 +449,16 @@ Bericht: `docs/reconstruction/grok-reports/quesh/other-trade-service-contract.md
   - Ablehnungen (`TEXTIN.IO`, Meldungs-IDs `-52`, `-50`, `-51`, `12`; 0 Transaktions-Writes außer `Save 52` beim Betreten) und exakte Write-Reihenfolge dokumentiert; 7 synthetische Testfälle T1–T7.
 - **known – Kit-Abgleich (`f2a77b9`):** `ishar2-save-layout.ts` kennt bereits alle benötigten Offsets (`46, 52, 54, 56, 88, 996, 1006, 1026, 1276`); ein eigenes Bank-Modul fehlt noch (`original-tavern.ts` und `original-gold-selection.ts` nicht direkt übertragbar).
 - **suspected (offen):** 16-Bit- vs. 32-Bit-Zwischenbreite von `omul` bei `bank_thousands * 80 * delta > 32767` (`0x00130`).
+
+### 5.4ak Nachtrag 69 – Code 16 Abweichungen D1 & D2 (`T1a`–`T4`) nativ (Alderaan)
+
+Bericht: `docs/reconstruction/grok-reports/alderaan/code16-nonstack-swap-native.md`. Alle Startwerte mit kontrolliertem privatem Patch (`Save 10..11 = 123`, `Save 12..13 = 456`, Zweihänder `W2 = −114`), Save/Reload überall stabil.
+
+- **known – `T1a` (Nicht-Stapel `9` auf Hand 9 = `16`, Gegenhand `0`):** Original tauscht regulär (`1055: 16 → 9`, Code `16` an Cursor), `Save 10/12` bleibt `(123, 456)`; Kit `f2a77b9` (`original-hand-runtime.ts:22–30`) schreibt `NaN → 0` nach `Save 10`, löscht Code `9` und lässt `16` im Slot → **Abweichung D1 nativ bestätigt**.
+- **known – `T1b` (Gegenrichtung `16` auf Hand 9 = `9`) & Rucksack-Tausch (`9 ↔ 16`):** Original tauscht regulär (`1055: 9 → 16` bzw. `1041: 16 → 9`), `Save 10/12` bleibt `(123, 456)`; Kit `f2a77b9` (`original-inventory-runtime.ts:47`) lehnt `16` ab.
+- **known – `T2` (`W2 = −114` auf `16`, Gegenhand `0`):** Original setzt Hand 9 = `−114`, Hand 10 = `−125`, Code `16` an Cursor, `Save 10/12` bleibt `(123, 456)`; Kit nullt `Save 12` und löscht `W2` ohne `−125` → **D1 nativ bestätigt**.
+- **known – `T3a` (`W2` auf `16`, Gegenhand `9`):** Original blockiert (`0` Inventar-Diff-Bytes, `Save 10/12` unverändert); Kit nullt `Save 12` und löscht `W2` → **D1 nativ bestätigt**.
+- **known – `T4` / D2 (inkonsistenter Patch-Start `(16, −125)`, Stapel `−57 × 3` auf `16`):** Original löscht Hand 10 `−125 → 0` (`L_03b98`) und schreibt `Save 12 = 486`; Kit rechnet `486` richtig, lässt aber `−125` stehen → **Abweichung D2 nativ bestätigt** (zuvor `suspected`).
 
 ### 5.5 Danach
 
