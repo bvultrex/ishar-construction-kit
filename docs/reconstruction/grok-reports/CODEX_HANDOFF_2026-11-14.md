@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-21, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–53 (§5.4r–§5.4u) warten auf Codex. Laufende Aufträge: Hoth `code16-reservation-native.md`, Alderaan `death-to-nonpayer-native.md`.
+**Kontext (Stand 2026-12-21, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–54 (§5.4r–§5.4v) warten auf Codex. Laufender Auftrag: nur noch Hoth `code16-reservation-native.md`.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -284,6 +284,19 @@ Insgesamt gibt es **26 Nachträge** zuzüglich Grundstock und diesem Handoff.
   - `original-hand-runtime.ts` Z. 22 auf `old === 16 && incomingStack` einschränken (verhindert das Nullen von Save 10/12; minimale Stufe: Nicht-Stapel liefern dann `null`). Optional die D2-Defensivzeile nach `L_03b98` im Stapelzweig.
   - Für den vollständigen Originaltausch `old === 16` in `original-hand-runtime.ts` Z. 32 und in `original-inventory-runtime.ts` Z. 47 (nur für `handSlot !== undefined`) zulassen, ohne 16 pauschal transferierbar zu machen. `playtest.tsx` Z. 1305 braucht keine eigene Änderung.
   - Folgepunkt (unknown): Danach liegt `{id: 16}` am Cursor; das erneute Ablegen bzw. Verwerfen von 16 (`FRISE 0x03a31`, 0x4c38/0x4c3a) ist ungeklärt.
+
+### 5.4v Nachtrag 54 – Todesumwandlung nativ eingegrenzt (Alderaan)
+- Bericht: `alderaan/death-to-nonpayer-native.md` (Alderaan, 2026-12-21), nativ in der Original-EXE, **mit Patch** (HP 0 und Gold ≠ 0 auf Slot 2, SW-DTN-3), gegen Kit `f2a77b9`. Präzisiert Fall 4 aus Nachtrag 52 (§5.4t).
+- **Auslöser (known):** nicht beim Laden, nicht bei Drehung, nicht bei Warten/Zeitablauf (50 s, Stundenwechsel), sondern exakt beim Bewegungsschritt auf ein begehbares Nachbarfeld. Statisch bestätigt in `FRISE.IO @ 0x00a81`: `L_00ae1` (HP ≤ 0 und Klasse ≠ −1) → `L_00c12` + `L_05f26`; der Aufruf erfolgt auch bei Gebäude-Flag `0x4aa0 == 1` (dieser Zweig nativ nicht separat geprüft).
+- **Die vier offenen Bytes aus Nachtrag 52 sind geklärt (known, Save/Reload-stabil):**
+  - `991`: XP Low-Byte → 0 (`L_05f26 @ 0x05fd5`)
+  - `1478`: Charakter-/Porträt-ID → 255 (`L_00c12 @ 0x00c1c`)
+  - `7120`: 5×5-Formationsraster, Eintrag des Slots → 0 (`L_05f26 @ 0x0601e`)
+  - `8036`: Porträt-/Status-Overlay-Flag → 0 (`L_05f26 @ 0x05f30`)
+  - dazu `1278` (Klasse → 255, `0x00c26`) und `1011`/`1031` (Gold → 0, `0x00c30`/`0x00c3a`).
+- **Abgrenzung `7577` (`0x4b81`):** kein Write der Todesumwandlung; positionsabhängig und beim Rückschritt wieder 0 (Abgrenzung known, Semantik innerhalb `0x4b80` suspected).
+- **Kit-Abweichung (jetzt known, bisher suspected):** `original-tavern.ts` trennt Klasse und HP korrekt, aber die automatische Todesumwandlung (`L_00ae1`/`L_00c12`/`L_05f26`) und die Writes auf `991`, `1478`, `7120`, `8036` fehlen im Kit-Runtime `f2a77b9`. Eine Figur mit HP ≤ 0 bleibt im Kit nach Bewegung Zahler, solange Klasse ≠ 255.
+- Grenzen: nur HP = 0 nativ (HP < 0 laut `FRISE 0x00ae6` gleich); weitere von `L_05f26` genullte Felder waren im Basisstand schon 0.
 
 ### 5.5 Danach
 
