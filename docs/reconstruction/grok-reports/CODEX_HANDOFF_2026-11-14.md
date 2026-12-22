@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–90 (§5.4r–§5.4bf) warten auf Codex. Laufender Auftrag (Welle 14): Hoth `gesort-heal-cure-native.md`.
+**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–91 (§5.4r–§5.4bg) warten auf Codex. Welle 14 (Nachträge 89–91) abgeschlossen, nächste Welle in Planung.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -684,6 +684,16 @@ Bericht: `docs/reconstruction/grok-reports/alderaan/gesort-buffs-spellbook-nativ
 - **known – 3-Seiten-Spruchbuch:** Spruch-IDs `Save 1341 + 27c + 9p + s` und Stärken `Save 7899 + 27c + 9p + s` (`p = 0..2`, `s = 0..8`) nativ über alle drei Seiten belegt; Weiterblättern prüft Slot `s = 0` der Folgeseite (`GESORT.IO 0x005e9`). Das Spruchbuch bleibt beim Wirken byte-identisch (Slots werden nicht verbraucht).
 - **known – Kit-Fehler `save-codec.ts:132` nativ widerlegt:** `SPELL_BASE = 7577, SPELL_STRIDE = 12` ist ein Fehl-Mapping – `7577..7578` bleiben `0`, ab `7579` (Stride `10`) liegen die dynamischen Status-Icons. Bestätigt den statischen Befund aus Nachtrag 86.
 - **known – Kit-Abgleich (`f2a77b9`):** kein `GESORT.IO`-Zauber-Adapter (Lücke 1a/1b); Spruchbuch-Mapping falsch (Bug).
+
+### 5.4bg Nachtrag 91 – Native Verifikation Heil-, Entgiftungs- & Wiederbelebungszauber `1, 4, 9, 10, 20` (`GESORT.IO`) (Hoth)
+
+Bericht: `docs/reconstruction/grok-reports/hoth/gesort-heal-cure-native.md`. Native Prüfung (DOSBox, alle Startwerte mit Patch, Byte-Diff über alle 8359 Save-Bytes, Save/Reload je Fall) gegen Nachtrag 86 und Kit `f2a77b9`.
+
+- **known – Spruch `1`:** Heilung im Formelbereich, harter Clamp auf MaxHP. **MP-Pre-Check-Quirk nativ bestätigt:** bei `0 < mp < 3*power` wirkt der Zauber trotzdem, `Save 1321+c` wird auf `max(0, mp - 3*power) = 0` geklemmt.
+- **known – Spruch `4`:** nur bei Stufe-1-Tod (`class != -1 && HP <= 0`): `HP = 1`, `XP = 0`, MP `-3*power`; Signal `32` trägt `t + 1` in die erste `0` **linear ab `Save 7111`** ein. Ablehnung bei lebendem Ziel und bei geräumtem Slot (`class == -1`) mit 0 Fachwrites und 0 MP-Abzug. **Präzisierung:** bei wiederbelebter Magieklasse werden zusätzlich 4 Klassen-Startzauber in `1341+27t`/`7899+27t` neu gesetzt, bei Nicht-Magieklasse 0 Bytes.
+- **known – Sprüche `9`/`10`/`20`:** `1256+2t` bzw. `1266+2t` auf `0`, Signal `33` entfernt Icon `23` bzw. `99` mit Linkskompaktierung (nach Entgiftung keine weiteren Gift-Ticks); Spruch `20` in beiden Richtungen (`0 → 1` ergänzt Icon `20`, `1 → 0` entfernt es mit Kompaktierung).
+- **known – Ablehnung & Unverbrauchtheit:** `Save 1321+c == 0` → 0 Fachwrites; Caster-Spruchbuch `1341`/`7899` bleibt in allen Läufen bytegleich.
+- **known – Kit-Abgleich (`f2a77b9`):** Layout vollständig; `save-codec.ts:132` (`7577`/Stride `12`) erneut als Fehl-Mapping bestätigt; Adapter für die Sprüche `1, 4, 9, 10, 20`, den `> 0`-Pre-Check und die Signale `32`/`33` fehlen.
 
 ### 5.5 Danach
 
