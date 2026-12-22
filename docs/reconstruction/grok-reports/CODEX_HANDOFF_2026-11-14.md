@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–85 (§5.4r–§5.4ba) warten auf Codex. Welle 12 (Nachträge 83–85) abgeschlossen, nächste Welle in Planung.
+**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–86 (§5.4r–§5.4bb) warten auf Codex. Laufende Aufträge (Welle 13): Hoth `ppechap-vtemple-native.md`, Alderaan `status-list-poison-death-native.md`.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -629,6 +629,18 @@ Bericht: `docs/reconstruction/grok-reports/hoth/party-dismiss-native.md`. Alle S
 - **known – Ablehnungen:** `yes < no` (`SW-DIS2`, 1 Ja/2 Nein/1 Enthaltung, Meldung `-8`), Abbruch am Dialog `-9` trotz bestandener Abstimmung (`SW-DIS3`) und Guard aktiver Slot `d == odirb(0x13)` (`SW-DIS4`, kein Dialog) – je exakt 0 Fachwrites, kein Malus.
 - **suspected – Laufzeit-Bytes `Save 8036..8037`:** ändern sich in allen Läufen durch die Aktionsmenü-Interaktion, außerhalb aller fachlichen Bereiche; kein Entlassen-Write.
 - **known – Kit-Abgleich (`f2a77b9`):** Offsets vollständig in `ishar2-save-layout.ts`; Adapter für `L_01a94`, `L_0194b`, `L_00c12` und `L_05f26` fehlen. Bestätigt Nachtrag 80 nativ.
+
+### 5.4bb Nachtrag 86 – Heil-, Entgiftungs- & Wiederbelebungszauber (`GESORT.IO` + `FRISE.IO` Signale `32`/`33`) (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/gesort-heal-cure-contract.md`. Statische Analyse gegen Kit `f2a77b9`, eng begrenzt auf Party-/Heil-/Status-/Wiederbelebungszauber.
+
+- **known – Spruchbuch & Kosten:** Spruch-ID `Save[1341 + 27c + 9*page + slot]`, Stärke/Kostenbasis `Save[7899 + 27c + 9*page + slot]` (je 27 Slots pro Figur); Caster-Gate `HP(c) > 0 && class(c) != -1`. **MP-Pre-Check-Quirk:** geprüft wird nur `Save 1321+c > 0`, **nicht** `>= 3 * power`; der Abzug `max(0, mp - 3 * power)` (`L_00f3b`) erfolgt erst **nach** erfolgreichem Effekt; Spruch-Slots werden nicht verbraucht.
+- **known – Sprüche:** `1` Heilung (`HP(t) > 0`, `Level(c)` × `rnd(2 + 2*power) + 1`, Cap `MaxHP`); **`4` Wiederbelebung** (`class(t) != -1 && HP(t) <= 0` → `HP = 1`, `XP = 0`, Signal `32` → `FRISE L_00d89` trägt `t + 1` in die erste freie Formationszelle `7111` ein); `9` Entlähmung (`1256+2t = 0`, Signal `33` entfernt Icon `23`); `10` Entgiftung (`1266+2t = 0`, Signal `33` entfernt Icon `99`, jeweils mit Linkskompaktierung); `20` Toggle `1206+2t` mit Icon `20`; Buff-Timer `2`/`3` (Einzelziel) und `5`/`6`/`8` (lebende Party) mit `25 + 5*power` bzw. `12 + 5*power` und Icons `2`/`3`/`8`.
+- **known – Spruch `4` nur nach Stufe-1-Tod:** wegen des Gates `class(t) != -1` wirkt die Wiederbelebung nur nach `L_05e20` (Stufe 1, Nachtrag 80/84), nicht mehr nach der endgültigen Räumung `L_00c12` (`class = -1`).
+- **known – Write-Reihenfolge & Ablehnungen:** Effekt immer vor MP-Abzug; 0 Writes (kein MP-Abzug) bei leerer Energie, abgebrochener Zielwahl, Spruch `1` auf toten Slot und Spruch `4` auf lebenden/geräumten Slot. Spruch `9`/`10` ohne passendes Icon setzt den Timer trotzdem auf `0` und zieht MP ab. 6 synthetische Testfälle T1–T6.
+- **known – Konkreter Kit-Fehler in `src/lib/ishar/save-codec.ts:132`:** `SPELL_BASE = 7577; SPELL_STRIDE = 12` ist falsch – bei `Save 7579` (Stride `10`) liegen die Status-Icons, das echte Spruchbuch liegt bei `Save 1341` (IDs) und `Save 7899` (Stärken/Kosten), jeweils Stride `27`. Das erklärt zugleich Präzisierung 2 aus Nachtrag 82: die 4 Nicht-Null-Bytes am Anfang der 27-Byte-Blöcke sind die initialen Sprüche magiebegabter Klassen.
+- **known – Kit-Abgleich (`f2a77b9`):** Offsets in `ishar2-save-layout.ts` vorhanden; `door-mechanics.ts:91` kennt nur Spruch `18`. Adapter für die Sprüche `1, 2, 3, 4, 5, 6, 8, 9, 10, 20`, `L_00f3b` und Signale `32`/`33` fehlen.
+- **suspected (offen):** Zielauswahl-UI `L_01026` (Setzen von `odirb(0x13)`/`odirw(0x38)`); für eine Save-zu-Save-Runtime genügen explizite Parameter `(caster, spellSlot, target)`.
 
 ### 5.5 Danach
 
