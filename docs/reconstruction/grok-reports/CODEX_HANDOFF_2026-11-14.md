@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–87 (§5.4r–§5.4bc) warten auf Codex. Laufender Auftrag (Welle 13): Hoth `ppechap-vtemple-native.md`.
+**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–88 (§5.4r–§5.4bd) warten auf Codex. Welle 13 (Nachträge 86–88) abgeschlossen, nächste Welle in Planung.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -651,6 +651,17 @@ Bericht: `docs/reconstruction/grok-reports/alderaan/status-list-poison-death-nat
 - **known – 1c (`class == -1`-Gate):** UI-geblockt – schon der Charakterblatt-Öffner `FRISE.IO 0x00683` prüft `class != -1` und bricht ab; das Gate in `L_03ccf` ist statisch belegter Doppel-Guard, über die normale UI nicht erreichbar.
 - **known – Gift-Tick-Lebenszyklus:** alle 250 Frames `HP(c) -= Save 1266+2c` für `ID(c) != -1`; **`Save 1266+2c` bleibt als konstanter Schaden pro Tick aktiv** (kein Reset bei `HP >= 0`). Erst bei `HP < 0` Klemmung auf `0` und Reset, danach Stufe 1 (`L_05e20 -> L_05f26`: Icon `99`, XP, Formationszelle geräumt; class/ID/Gold/Inventar bleiben) und nach Zellenwechsel Stufe 2 (`L_00ae6 -> L_00c12`: class/ID `-1`, Gold `0`, Inventar-Slot bleibt unberührt). Save/Reload ohne Fach-Diffs. Deckt sich mit Nachtrag 84.
 - **known – Kit-Abgleich (`f2a77b9`):** Offsets vorhanden, aber keine `L_01f41`-/`L_03ccf`-Logik, keine Gift-Tick-Schleife (`0x00a02`) und kein zweistufiger Todespfad – Lücke in allen vier Prüfpunkten.
+
+### 5.4bd Nachtrag 88 – Native Verifikation `PPECHAP.IO` & `VTEMPLE.IO` (Hoth)
+
+Bericht: `docs/reconstruction/grok-reports/hoth/ppechap-vtemple-native.md`. Native Prüfung (DOSBox, alle Startwerte mit Patch, Byte-Diff über alle 8359 Save-Bytes, Save/Reload je Fall) gegen Nachtrag 83 und Kit `f2a77b9`.
+
+- **known – Auslösung (Präzisierung zu Nachtrag 83):** `PPECHAP.IO` ist kein begehbares Gebäude, sondern wird über `GESORT.IO` Zauber-ID `16` gestartet: `Save 1236 = (MAIN[0x4fcc] / 5) * power` (nativ `200 * power`), danach Signal `0x0011` mit `-61` an `MAIN.IO` → `clive 0x0072`. Die Schleife läuft post-test bis `Save 1236 <= 0`.
+- **known – Regeneration:** pro 10 Ticks `+1` auf HP (`< MaxHP`), `Save 1321+c` und `Save 1326+c` (je `< 100`) für lebende Slots; `power = 1` liefert exakt `+20`, `power = 2` exakt `+40`, Caps greifen hart. Slots mit `HP == 0` bleiben bit-identisch.
+- **known – Unveränderte Felder:** Status-Icons `7579`, PendingDmg `1266` bleiben unberührt; die Spieluhr (`Save 44/46/48`) steht während der `PPECHAP.IO`-Schleife still.
+- **known – Gegenproben:** `power = 0` → `Save 1236: 0 → -1` (genau 1 Tick, post-test-Dekrement bestätigt) mit 0 Party-Writes; volle Balken bei `power = 1` → 0 Party-Writes.
+- **known – `VTEMPLE.IO`:** auf `ishar2-out3` (Zone `20`) rein dekorative Fassade ohne Menü oder Dialog, 0 Fachwrites; die Nachbarzelle führt in das separate Innenraum-Skript `PP3TB.IO`.
+- **known – Kit-Abgleich (`f2a77b9`):** `VTEMPLE` bereits korrekt als Außenwelt-Dekor eingeordnet, Save-Offsets vollständig; Lücke: kein Runtime-Adapter für die `PPECHAP.IO`-Regenerationsschleife und deren Auslösung über Zauber-ID `16`.
 
 ### 5.5 Danach
 
