@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–83 (§5.4r–§5.4ay) warten auf Codex. Laufende Aufträge (Welle 12): Hoth `party-dismiss-native.md`, Alderaan `party-murder-death-native.md`.
+**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–84 (§5.4r–§5.4az) warten auf Codex. Laufender Auftrag (Welle 12): Hoth `party-dismiss-native.md`.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -609,6 +609,16 @@ Bericht: `docs/reconstruction/grok-reports/quesh/vtemple-service-contract.md`. S
 - **known – Vertrag `PPECHAP.IO` (Modul-ID `0x0072`, `MAIN.IO 0x00c8c`/`0x0313b`):** keine Kosten, kein Menü, kein Zeitfortschritt auf `Save 44/46/48`. Tick-Schleife über den persistenten Countdown `Save 1236` (`-= 1` pro Tick); alle 10 Ticks für jeden Slot mit `HP(c) > 0` (kein `class`-Check, keine Wiederbelebung): `HP += 1` bis `MaxHP`, `1321+c += 1` bis `100`, Food `1326+c += 1` bis `100`. Status-Icons `7579` und Pending-Schaden `1266` bleiben unverändert; Ende bei `Save 1236 <= 0`. 5 synthetische Testfälle T1–T5.
 - **known – Kit-Abgleich (`f2a77b9`):** `ishar-auto-import.ts:1112` ordnet `VTEMPLE` bereits korrekt als Dekor-Skript zu; kein Tempel-Adapter nötig (und nicht zu erfinden). Für `PPECHAP.IO`/`DJFONT.IO` fehlt noch eine Runtime; alle Offsets (`996, 1016, 1236, 1321, 1326, 7579`) sind in `ishar2-save-layout.ts` vorhanden.
 - **suspected (offen):** echte Heilung/Entgiftung/Wiederbelebung liegt voraussichtlich im Zaubersystem `GESORT.IO` (einziges Nicht-`FRISE`-Skript mit Zugriffen auf `Save 7579`); als nächster statischer Baustein zu untersuchen.
+
+### 5.4az Nachtrag 84 – Meucheln, zweistufiger Tod, Sonderfall ID `51` & Game Over (`FRISE.IO`) nativ (Alderaan)
+
+Bericht: `docs/reconstruction/grok-reports/alderaan/party-murder-death-native.md`. Alle Testwerte mit Patch (Basiswerte über `SW-PMD-1..5` abstrahiert), Save/Reload je 0 Fachdiffs.
+
+- **known – Meucheln Stufe 1 (`L_01b88` → `L_05e20` → `L_05f26`, `PMDA`):** keine Abstimmung; Opfer `c2` sofort `HP = 0`, `XP` (`986+2d`) `500 → 0`, Status-Icon `7599: 99 → 0`, Formationszelle `→ 0`; `class`, `ID`, Gold `1.234` und Inventar-Slot `-73` bleiben stehen (Schädel-Porträt). Affinitäts-Zweige `0x01bee..0x01d31` symmetrisch zum Täter `c0` exakt: `>50 & <=50` → `+30` (`60 → 90`), `>50 & >50` → `-20` (`60 → 40`), `<=50 & <=50` → `+10` (`40 → 50`).
+- **known – Stufe 2 (`L_00ae6` → `L_00c12`):** erst bei tatsächlichem Positionswechsel (ein geblockter Schritt löst nicht aus): `class = -1`, `ID = -1`, Gold `→ 0.000`, Porträt leer; Inventar-Slot `-73` bleibt im Save stehen. Bestätigt die Zweistufigkeit aus Nachtrag 80.
+- **known – Sonderfall `Save 1476+d == 51` (`0x01bce..0x01bea`, `PMDB`):** der Täter `odirb(0x13)` stirbt im selben Meuchel-Aufruf mit voller Stufe-1-Bereinigung (`HP = 0`, `XP = 0`, Formation `0`); `class`/`ID` beider bleiben bis zum nächsten Schritt; Begleiter `c2` erhält `+10` Affinität.
+- **known – Game-Over-Schwelle (`csend 0, 18`, `PMDC`):** fallen dadurch alle 5 Slots auf `HP <= 0`, erscheint sofort der Game-Over-Bildschirm; Speichern ist danach nicht mehr möglich.
+- **known – Kit-Abgleich (`f2a77b9`):** Offsets bekannt, aber Meuchel-/Stufe-1-/Affinitätslogik, verzögerte Slot-Räumung bei Bewegung, ID-`51`-Sonderregel und Game-Over-Prüfung fehlen.
 
 ### 5.5 Danach
 
