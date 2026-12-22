@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–92 (§5.4r–§5.4bh) warten auf Codex. Laufende Aufträge (Welle 15): Hoth `alchemy-brew-native.md`, Alderaan `alchemy-world-recipes-native.md`.
+**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–93 (§5.4r–§5.4bi) warten auf Codex. Laufender Auftrag (Welle 15): Alderaan `alchemy-world-recipes-native.md`.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -705,6 +705,17 @@ Bericht: `docs/reconstruction/grok-reports/quesh/portrait-drop-transfer-contract
 - **known – Sonderfälle:** Code `16` darf per Porträt übergeben werden (`Save 10/12` unverändert); Porträt-Drop löst **nie** Alchemie aus. Zweihandwaffen landen ohne `-125`-Reservierung im Rucksack. Keine Klassen-/Level-/Attribut-Gates, keine Writes auf Ausrüstung/Rüstungswert.
 - **known – Kit-Abgleich (`f2a77b9`):** `original-stack-runtime.ts` stimmt exakt (nur redundanter, byte-identischer Slot-Write). **Abweichung:** `transferableOriginalInventoryCode` blockiert Code `16` (und Codes außerhalb der Whitelist) in `original-inventory-runtime.ts`; `playtest.tsx` erbt diese Sperre. Direktklick-Ablage auf Rucksack-Slots `0..8` fehlt.
 - **suspected (Nebenbefund):** `L_03580` prüft eine nicht neu gesetzte Lokalvariable (`olocw(0x0100) == 16`); nur nach fremder Aufnahme ohne `L_02c0f` relevant, kein nachzubildendes Feature.
+
+### 5.4bi Nachtrag 93 – Native Verifikation Alchemie / Trank-Brauen `Save 10..13` (Code `16`, Rucksack & Hände, `signed16`-Überlauf, Porträt-Drop) (Hoth)
+
+Bericht: `docs/reconstruction/grok-reports/hoth/alchemy-brew-native.md`. Native Prüfung (DOSBox, 12 Läufe `SW-ALC1..12`, alle Startwerte mit Patch, Save/Reload je Lauf mit 0 Fachwrites) gegen Nachtrag 89 und Kit `f2a77b9`.
+
+- **known – Zutaten-Zugabe:** `-59..-56` addieren `q * {1000, 100, 10, 1}` exakt auf `Save 12`, `-55..-52` auf `Save 10`; der jeweils andere Akkumulator bleibt unberührt, Code `16` bleibt im Slot, Stapelzähler und Cursor werden geleert. Funktioniert **identisch in Rucksack-Slots `0..8` und in Hand `9`/`10`**.
+- **known – `-51`:** überschreibt `Save 10 = -1` unabhängig von `q`, `Save 12` unverändert (Rucksack und Hand).
+- **known – `-50`/`-49`:** Abbruch ohne jeden Fachwrite, Zutat bleibt am Cursor.
+- **known – keine Deckelung:** beide Akkumulatoren laufen nativ im 16-Bit-Zweierkomplement über (`32000 + 2000 -> -31536`, kein Clamp).
+- **known – Porträt-Drop (`L_03bef`):** löst nie Brauen aus – bei freiem Rucksack-Slot wird die Zutat regulär abgelegt, bei vollem Rucksack abgelehnt (Zutat bleibt am Cursor); `Save 10/12` jeweils unverändert. Bestätigt Nachtrag 89 und 92.
+- **known – Kit-Abgleich (`f2a77b9`):** Hand-Pfad `9/10` in `original-hand-runtime.ts` bytegleich (inkl. `-51`, `-49`-Abbruch, `setInt16`-Überlauf). Lücken: Rucksack-Zugabe `0..8`, Code-`16`-/Porträt-Pfade in `original-inventory-runtime.ts`. **Bug D1** (Nicht-Stapel auf `16` → `NaN` → `Save 10 = 0`, Cursor-Verlust) bestätigt.
 
 ### 5.5 Danach
 
