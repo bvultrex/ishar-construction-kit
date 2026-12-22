@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–89 (§5.4r–§5.4be) warten auf Codex. Laufende Aufträge (Welle 14): Hoth `gesort-heal-cure-native.md`, Alderaan `gesort-buffs-spellbook-native.md`.
+**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–90 (§5.4r–§5.4bf) warten auf Codex. Laufender Auftrag (Welle 14): Hoth `gesort-heal-cure-native.md`.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -674,6 +674,16 @@ Bericht: `docs/reconstruction/grok-reports/quesh/alchemy-brew-contract.md`. Stat
 - **known – Welt & Lebenszyklus:** zwei Spezialrezepte in `SOURIS.IO` auf Entitätstyp `41`/`25` leeren die Flasche und senden Signal `34`; zweistufiges Wegwerfen (`L_03a01`: erst ausgießen, dann verwerfen); Boden-Drop lässt `Save 10..13` unverändert.
 - **known – Kit-Abgleich (`f2a77b9`):** Layout passt. **Bug D1:** `original-hand-runtime.ts` (Z. 22–31) fängt bei `old === 16` jeden gehaltenen Code ab; Nicht-Stapel ohne `quantity` erzeugen `NaN` und überschreiben `Save 10`/`12` mit `0`. Lücken: Rucksack-Zugabe, Entnahme/Tausch von `16`, Boden-Drop/Welt-Rezepte, Konsum- und Wegwerf-Adapter. Grenzfall D2 (`suspected`) zur `-125`-Gegenhand.
 - **suspected (offen):** nachgelagerte Szenen-Reaktion auf Signal `34` in den Welt-Entitäten.
+
+### 5.4bf Nachtrag 90 – Native Verifikation Schutz-/Buff-Sprüche `2, 3, 5, 6, 8` & 3-Seiten-Spruchbuch (`GESORT.IO`) (Alderaan)
+
+Bericht: `docs/reconstruction/grok-reports/alderaan/gesort-buffs-spellbook-native.md`. Native Prüfung (DOSBox-X, Save-Patches, Basiswerte über `SW-GBS-1..4` abstrahiert) gegen Nachtrag 86 und Kit `f2a77b9`.
+
+- **known – Einzelziel `2`/`3`:** `Save 1216+2t` bzw. `1246+2t = 25 + 5*power`, Icons `2`/`3`; MP-Abzug exakt `3*power` je Spruch. Timer laufen live ab und räumen ihre Icons.
+- **known – Party-Buffs `5`/`6`/`8`:** nur lebende Slots (`HP > 0 && class != -1`) erhalten `12 + 5*power` (`5`/`6`) bzw. `25 + 5*power` (`8`) mit Icons `3`/`2`/`8`; tote (`class != -1`) und leere Slots bleiben unverändert. Save/Reload stabil.
+- **known – 3-Seiten-Spruchbuch:** Spruch-IDs `Save 1341 + 27c + 9p + s` und Stärken `Save 7899 + 27c + 9p + s` (`p = 0..2`, `s = 0..8`) nativ über alle drei Seiten belegt; Weiterblättern prüft Slot `s = 0` der Folgeseite (`GESORT.IO 0x005e9`). Das Spruchbuch bleibt beim Wirken byte-identisch (Slots werden nicht verbraucht).
+- **known – Kit-Fehler `save-codec.ts:132` nativ widerlegt:** `SPELL_BASE = 7577, SPELL_STRIDE = 12` ist ein Fehl-Mapping – `7577..7578` bleiben `0`, ab `7579` (Stride `10`) liegen die dynamischen Status-Icons. Bestätigt den statischen Befund aus Nachtrag 86.
+- **known – Kit-Abgleich (`f2a77b9`):** kein `GESORT.IO`-Zauber-Adapter (Lücke 1a/1b); Spruchbuch-Mapping falsch (Bug).
 
 ### 5.5 Danach
 
