@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–97 (§5.4r–§5.4bm) warten auf Codex. Welle 16 (Nachträge 95–97) abgeschlossen, nächste Welle in Planung.
+**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–98 (§5.4r–§5.4bn) warten auf Codex. Laufende Aufträge (Welle 17): Alderaan `formation-grid-native.md`, Hoth `ground-drop-pickup-native.md`.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -755,6 +755,17 @@ Bericht: `docs/reconstruction/grok-reports/hoth/portrait-drop-transfer-native.md
 - **known – Stapel:** Pass 1 merged in `0..10` (auch in Hand `9` bei vollem Rucksack), Pass 2 legt neu nur in `0..8` ab; Caps `10`/`20` mit Teil-Überlauf ohne zweiten Slot und exakter Restmenge am Cursor; voller Stapel → 0 Änderungen. Code `16` im Ziel-Rucksack löst nie Alchemie aus.
 - **known – Randfälle:** eigenes Porträt (bei geschlossenem Handpanel) folgt derselben `L_03bef`-Logik; Stufe-1-tote (`HP == 0`, `class != -1`) und ausgeschiedene Porträts (`class == -1`) werden am Gate `0x007c9` ohne Writes abgewiesen.
 - **known – Kit-Abgleich (`f2a77b9`):** `original-stack-runtime.ts` stimmt in allen 6 Stapel-Läufen bytegleich; `original-inventory-runtime.ts` passt für reguläre Nicht-Stapel und Ablehnungen. **Abweichung/Bug:** die Whitelist `transferableOriginalInventoryCode` blockiert Code `16` (nativ widerlegt durch `SW-PDR2`) und weitere Codes; keine Direktklick-Ablage in `0..8`. Bestätigt Nachtrag 92 vollständig.
+
+### 5.4bn Nachtrag 98 – `SOURIS.IO` Item-auf-Welt-Interaktionen (`L_00a1f`, positive Übergaben, Szenenmodus `L_00c3e`) (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/world-item-use-contract.md`. Statische Analyse `SOURIS.IO` plus gezielter Empfänger-Skripte gegen Kit `f2a77b9`; alle Beispielwerte synthetisch.
+
+- **known – Dispatch:** bei belegtem Cursor drei disjunkte Zweige – positive Codes (`0x007b0`), negative Codes `< -9` (`L_00a1f`), Szenenmodus `0x4aa0 == 1` (`L_00c3e`); Codes `-9..-1` im Normalmodus → 0 Writes.
+- **known – 7 feste Trigger in `L_00a1f`:** Schlüssel `-17`/`-21`/`-22` auf Form `66`/`67`/`68` setzen `Save 7389`/`7410`/`7411 = 1` (`-22` nur bei `Save 80 == 1`), **Schlüssel bleiben am Cursor**; `-18` bzw. `-27..-29` auf `T3d2e == 30` → Signal `34`/`99` → `Save 76 = 1`/`2` (Wert `2` *suspected*); `-19`/`-20` auf `cellB == 71`/`89` mit `facing == 4`/`2` (`-19` setzt `Save 7442 = 1`); `-14` bei `Save 18 == 9 && Save 36 == -1` → `Save 36 = 1`. Trigger 4–7 verbrauchen das Item. Stapelcodes lösen keinen Trigger aus.
+- **known – Randfall Cursor-Verlust:** trifft ein **anderer** negativer Code `< -9` (z. B. `-57`, `-90`) eine Entität mit `T3d2e == 30`, wird der Gegenstand ohne Signal und ohne Save-Write zerstört (`0x00b6a`).
+- **known – positive Codes:** keine Schlüssel-/Truhen-Übergaben; nur Code `16` (Welt-Rezepte), Podest `cmatent == 69` (`2..6` → erster freier Slot in `Save 106..110` + Boden-Drop auf aktueller Zelle; sonst/voll 0 Writes) und Nische `17..22` auf `cellA ∈ {78, 79}` (`Save 7431 + |cellB| - 10 = 1` + Drop).
+- **known – Szenenmodus `L_00c3e`:** Code `9` auf `cmatent == 100` → `Save 20 = 3`; `-15` auf `101` → `Save 32 = 1`; sonst 0 Writes.
+- **known – Kit-Abgleich (`f2a77b9`):** `door-mechanics.ts` bildet Trigger 1–3 und die Nische exakt ab; Layout vollständig. Es fehlen Trigger 4–7 (inkl. Cursor-Verlust-Randfall), die Podest-Ablage und der Szenenmodus.
 
 ### 5.5 Danach
 
