@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–94 (§5.4r–§5.4bj) warten auf Codex. Welle 15 (Nachträge 92–94) abgeschlossen, nächste Welle in Planung.
+**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–95 (§5.4r–§5.4bk) warten auf Codex. Welle 16 läuft.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -726,6 +726,16 @@ Bericht: `docs/reconstruction/grok-reports/alderaan/alchemy-world-recipes-native
 - **known – Gegenprobe:** unpassendes Paar auf `T3d2e == 25` → 0 Signal-`34`-Writes, `Save 10/12` und Flag unverändert, reload-stabil.
 - **Rezept 1:** statisch `known` (`ENT2.IO 0x00024 -> 0x001b1`), nativ **`unknown`** – der reine `map = 1`-SAV-Teleport traf die Hitbox nicht (Klick ergab normalen Boden-Drop, keine Writes).
 - **known – Kit-Abgleich (`f2a77b9`):** keine `SOURIS.IO`-Welt-Alchemie, kein Signal `34`, keine Handler für `0x50a9`/`0x4fc3` – Lücke in allen drei Prüfpunkten.
+
+### 5.4bk Nachtrag 95 – Boden-Ablegen & -Aufheben (`SOURIS.IO` / `OBJET.IO` / `AFFOBJ.IO`) (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/ground-drop-pickup-contract.md`. Statische Analyse gegen Kit `f2a77b9`; alle Beispielwerte synthetisch.
+
+- **known – Boden-Tabelle:** vier 200-Byte-Blöcke direkt über die positive Objekt-ID: `Save 336+id` (row), `536+id` (col), `736+id` (map, `0` = nicht am Boden), `8039+id` (facing). Keine Freiliste, keine Kompaktierung; Ablegen überschreibt Index `id` ohne Belegungsprüfung. `AFFOBJ.IO` zeigt nur `id = 0..110` an.
+- **known – Ablegen:** nur positive Codes (`0x2d16 > 0`); **Stapel und alle negativen Codes sind vom Boden-Drop ausgeschlossen** (`L_00a1f` enthält nur feste Quest-Trigger, sonst 0 Writes). Code `16` auf passender Entität → Welt-Rezept/Signal `34` (Nachtrag 94), sonst normaler Drop mit unverändertem `Save 10..13`. Gate `ctstform(512, 0) == -1`; Zielzelle bei `map == 1` die Frontzelle nach Blickrichtung, sonst die aktuelle Zelle. Write-Reihenfolge `736 → 336 → 536 → 8039`.
+- **known – Aufheben:** nur bei leerem Cursor, ohne Party-`HP > 0`-Gate; klickbar nur in nächster Tiefe (`distance == 1`). Writes `736 → 336 → 536 = 0`; **`8039+id` bleibt als Restwert stehen**.
+- **known – `OBJET.IO`-Konvertierung beim Aufheben:** bestimmte positive Welt-IDs werden zu Stapel-/Negativcodes (z. B. `25..29 → -57`, `61..80` zufällig `-90` oder `-49` mit `8..17`) und können danach nicht mehr auf den Boden gelegt werden. Code `16` bleibt `16`.
+- **known – Kit-Abgleich (`f2a77b9`):** Layout und Pickup-Nullung (`8039` bleibt) stimmen exakt. Lücken/Abweichungen: Whitelist `[9, 10]` (Code `16` und weitere IDs fehlen), keine `OBJET.IO`-Konvertierungen, Drop auf `map != 1` abgelehnt statt aktueller Zelle, Entitäten-Sonderpfad fehlt; Fail-Closed-Guard bei belegtem Eintrag statt blindem Überschreiben (sinnvoller Duplikatschutz); Code-`16`-Sperre in `original-inventory-runtime.ts`.
 
 ### 5.5 Danach
 
