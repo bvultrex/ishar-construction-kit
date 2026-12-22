@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–88 (§5.4r–§5.4bd) warten auf Codex. Welle 13 (Nachträge 86–88) abgeschlossen, nächste Welle in Planung.
+**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–89 (§5.4r–§5.4be) warten auf Codex. Laufende Aufträge (Welle 14): Hoth `gesort-heal-cure-native.md`, Alderaan `gesort-buffs-spellbook-native.md`.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -662,6 +662,18 @@ Bericht: `docs/reconstruction/grok-reports/hoth/ppechap-vtemple-native.md`. Nati
 - **known – Gegenproben:** `power = 0` → `Save 1236: 0 → -1` (genau 1 Tick, post-test-Dekrement bestätigt) mit 0 Party-Writes; volle Balken bei `power = 1` → 0 Party-Writes.
 - **known – `VTEMPLE.IO`:** auf `ishar2-out3` (Zone `20`) rein dekorative Fassade ohne Menü oder Dialog, 0 Fachwrites; die Nachbarzelle führt in das separate Innenraum-Skript `PP3TB.IO`.
 - **known – Kit-Abgleich (`f2a77b9`):** `VTEMPLE` bereits korrekt als Außenwelt-Dekor eingeordnet, Save-Offsets vollständig; Lücke: kein Runtime-Adapter für die `PPECHAP.IO`-Regenerationsschleife und deren Auslösung über Zauber-ID `16`.
+
+### 5.4be Nachtrag 89 – Alchemie / Trank-Brauen & `Save 10..13` (Code-`16`-Flasche) (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/alchemy-brew-contract.md`. Statische Analyse aller 142 `.IO`-Skripte gegen Kit `f2a77b9`; alle Beispielwerte synthetisch.
+
+- **known – Layout:** `Save 10` (Akkumulator A, `-55..-52`) und `Save 12` (Akkumulator B, `-59..-56`) sind je BE16 `signed16`; keine Einzelbyte-Zugriffe auf `11`/`13`. Genau 5 Skripte greifen zu: `FRISE.IO` (Kern), `SOURIS.IO` (Welt-Anwendung), `OBJET.IO` (nur Sprite voll/leer), `IO.IO` (Persistenz), `PARAM.IO` (Init).
+- **known – Kein Kessel-Menü:** Brauen erfolgt im Inventar über Code `16` als einziges globales Gefäß (Singleton, nur Spielstart-Init). Zutaten-Zugabe (`L_02e20`) funktioniert in **allen Slots `0..10`**, nicht nur in den Händen; Menge `q` stammt aus dem transienten Cursor-Zähler.
+- **known – Akkumulation:** Zutaten addieren `q * 1000/100/10/1` dezimal kodiert ohne Deckelung (`int16`-Wrap); `-51` **überschreibt** `Save 10 = -1`. `-50`/`-49` auf `16` werden abgelehnt (0 Writes), Nicht-Stapel-Codes tauschen regulär.
+- **known – Trinken (`L_03ccf → L_03e06`):** Gate nur `HP > 0 && class != -1`; strikte Rezeptkette auf `(a, b)` mit fünf Effekt-Rezepten (MP `100`, Food `100`, Ausweich-Timer `1226` + Icon `98`, Schlaf-Timer `1186`, permanentes Schutz-Flag `7734`), sonst Fehlgebräu `1266 = (a > 0 ? 1 : 5)` + Icon `99`; danach stets `Save 10 = 0`, `Save 12 = 0`, Flasche bleibt am Cursor.
+- **known – Welt & Lebenszyklus:** zwei Spezialrezepte in `SOURIS.IO` auf Entitätstyp `41`/`25` leeren die Flasche und senden Signal `34`; zweistufiges Wegwerfen (`L_03a01`: erst ausgießen, dann verwerfen); Boden-Drop lässt `Save 10..13` unverändert.
+- **known – Kit-Abgleich (`f2a77b9`):** Layout passt. **Bug D1:** `original-hand-runtime.ts` (Z. 22–31) fängt bei `old === 16` jeden gehaltenen Code ab; Nicht-Stapel ohne `quantity` erzeugen `NaN` und überschreiben `Save 10`/`12` mit `0`. Lücken: Rucksack-Zugabe, Entnahme/Tausch von `16`, Boden-Drop/Welt-Rezepte, Konsum- und Wegwerf-Adapter. Grenzfall D2 (`suspected`) zur `-125`-Gegenhand.
+- **suspected (offen):** nachgelagerte Szenen-Reaktion auf Signal `34` in den Welt-Entitäten.
 
 ### 5.5 Danach
 
