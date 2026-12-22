@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–95 (§5.4r–§5.4bk) warten auf Codex. Welle 16 läuft.
+**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–96 (§5.4r–§5.4bl) warten auf Codex. Laufender Auftrag (Welle 16): Hoth `portrait-drop-transfer-native.md`.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -736,6 +736,16 @@ Bericht: `docs/reconstruction/grok-reports/quesh/ground-drop-pickup-contract.md`
 - **known – Aufheben:** nur bei leerem Cursor, ohne Party-`HP > 0`-Gate; klickbar nur in nächster Tiefe (`distance == 1`). Writes `736 → 336 → 536 = 0`; **`8039+id` bleibt als Restwert stehen**.
 - **known – `OBJET.IO`-Konvertierung beim Aufheben:** bestimmte positive Welt-IDs werden zu Stapel-/Negativcodes (z. B. `25..29 → -57`, `61..80` zufällig `-90` oder `-49` mit `8..17`) und können danach nicht mehr auf den Boden gelegt werden. Code `16` bleibt `16`.
 - **known – Kit-Abgleich (`f2a77b9`):** Layout und Pickup-Nullung (`8039` bleibt) stimmen exakt. Lücken/Abweichungen: Whitelist `[9, 10]` (Code `16` und weitere IDs fehlen), keine `OBJET.IO`-Konvertierungen, Drop auf `map != 1` abgelehnt statt aktueller Zelle, Entitäten-Sonderpfad fehlt; Fail-Closed-Guard bei belegtem Eintrag statt blindem Überschreiben (sinnvoller Duplikatschutz); Code-`16`-Sperre in `original-inventory-runtime.ts`.
+
+### 5.4bl Nachtrag 96 – Native Verifikation Rucksack-Slots `0..8` (Klick, Tausch, Stapel-Merge & Caps) (Alderaan)
+
+Bericht: `docs/reconstruction/grok-reports/alderaan/backpack-slots-native.md`. Native Prüfung (DOSBox-X, synthetische Save-Patches, Basiswerte über `SW-BPK-1..4` abstrahiert, Save/Reload je Lauf ohne Fachwrites) gegen Kit `f2a77b9`.
+
+- **known – Gittergeometrie:** `col = (x - 136) / 24`, `row = (y_up - 116) / 28`, `slot = col * 3 + row` (`FRISE.IO L_02610`).
+- **known – Einzel-Items:** Aufheben, zielgenaues Ablegen in leere Slots und Tausch zweier Items funktionieren direkt in `0..8`, inkl. Code `16`; eine Nicht-Zutat auf Code `16` tauscht ohne Alchemie (`Save 10/12` unverändert).
+- **known – Stapel:** Linksklick hebt genau 1 Einheit an `T4bbc`, Vollstapel per Tausch; Merge auf passenden Stapel bis Cap `10` (`-59..-50`) bzw. `20` (`-49`), der Rest bleibt am Cursor. Tausch Stapel gegen Einzel-Item bzw. gegen anderen Stapel verlustfrei. Sonderfall: besitzt der Träger den Cursor-Stapelcode bereits in einem anderen Slot, führt `L_03580` die Einheit dorthin zurück.
+- **known – Kernpfad:** `0..8` teilen `L_02c0f`/`L_02e20`/`L_03580` mit den Händen `9..10` – ohne Hand-Rüstungsbonus und ohne Zweihand-`-125`-Sperre.
+- **known – Kit-Abgleich (`f2a77b9`):** Stapel-Entnahme `0..10` vorhanden; Lücken: Code `16` per Whitelist ausgeschlossen, kein direkter Klick-Drop/Tausch/Merge in `0..8` (`placeOriginalInventoryItem` und `placeOriginalHandItem` nur `9 | 10`, `receiveOriginalStackItem` nur Porträt-Drop), in `playtest.tsx` nicht verdrahtet.
 
 ### 5.5 Danach
 
