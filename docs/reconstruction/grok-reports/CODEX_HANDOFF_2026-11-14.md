@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–80 (§5.4r–§5.4av) warten auf Codex. Laufende Aufträge (Welle 11): Hoth `taverne-recruit-native.md`, Alderaan `taverne-sleep-edge-cases-native.md`.
+**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–81 (§5.4r–§5.4aw) warten auf Codex. Laufender Auftrag (Welle 11): Hoth `taverne-recruit-native.md`.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -578,6 +578,15 @@ Bericht: `docs/reconstruction/grok-reports/quesh/party-dismiss-slot-clear-contra
 - **known – Nicht verändert:** Inventar und Stapelzähler (kein Boden-Drop), Name/Attribute/MaxHP/Food/Energie, Tavernen-Pool `Save 8239` und NPC-HP `Save 3261+2*id` (keine Rückführung), Affinitäten von `d` außer Malus/Meuchel-Anpassung.
 - **known – Ablehnungen & Kit-Abgleich (`f2a77b9`):** 0 Writes bei Abbruch der Zielwahl, Selbst-/leerem/totem Ziel, `yes < no` (`-8`) und abgelehnter Bestätigung (`-9`); 6 synthetische Testfälle T1–T6. Alle Offsets sind in `ishar2-save-layout.ts` vorhanden; `L_01a94`, `L_00c12` und `L_05f26` fehlen im Kit.
 - **suspected (offen):** paarweise Affinitäts-Zweige beim Meucheln (`FRISE 0x01bee`–`0x01d31`) nur angerissen.
+
+### 5.4aw Nachtrag 81 – Taverne Übernachten/Ausruhen, Randfälle nativ (Alderaan)
+
+Bericht: `docs/reconstruction/grok-reports/alderaan/taverne-sleep-edge-cases-native.md`. Alle Startwerte mit Patch, Save/Reload je 0 Fachdiffs.
+
+- **known – Toter Zahler & Regen-Gate (`SW-TSE-2`, `t = 2`, Preis `1060`):** ein toter besetzter Slot `c1` (`HP = 0`) wird beim Betreten der Taverne **bereits vor `TAVERNE.IO`** geräumt (`cls = -1`, `id = -1`, Gold `0`, `988..989 = 0`, `7124 = 0`) – bestätigt nativ `FRISE:L_00ae6 → L_00c12` aus Nachtrag 80. `TAVERNE.IO` bucht `1060` daher von den `N = 2` lebenden Slots ab; Regenerationsformeln, Regen-Gate und `+8h` bestätigt. **unknown:** der isolierte Zustand „toter besetzter Slot im offenen Tavernen-Menü“ ist per reinem SAV-Patch nicht erreichbar (kein Disk-Menü in `TAVERNE.IO`).
+- **unknown (nativ) – Preis-Quirk `t = 14`:** `MAIN.IO 0x03229`–`0x03280` ist der einzige Aufrufer; die unveränderten Karten `CONT1`–`CONT7` enthalten nur Tavernen mit `t = 2..10`, `t = 14` ist ohne Karten-Modifikation nicht anfahrbar (statisch `known` bei `0x001cd`).
+- **known – Affinitäts-Schwelle des Nacht-Ereignisses (Auslöser B):** `aff = −2` zu allen anderen Slots (`SW-TSE-3`) löst die Desertion `-29` deterministisch aus (Zahlung + Regeneration, dann Rucksack-Diebstahl `−30 → 0` bei `c0`/`c2` und persistente Räumung von `c1`: `1277 = −1`, `998..999 = 0`, `1477 = −1`, `988..989 = 0`, Gold `0`, `7124 = 0`, `7111 = 0`); `aff = −1` zu einem Slot (`SW-TSE-4`) verhindert sie. Exakte Schwelle `<= −2` vs. `>= −1` nativ bestätigt; der Endzustand stimmt mit `SW-TSL5` (Nachtrag 79) und der Räumung über `FRISE:L_00ae6 → L_00c12` (Nachtrag 80) überein, Signal `22` an `BUSTE.IO` ist dabei nur Porträt-Redraw.
+- **known – Kit-Abgleich (`f2a77b9`):** `original-tavern.ts` deckt nur Mahlzeiten ab; Übernachten, Regeneration, Nacht-Ereignis und Slot-Räumung fehlen.
 
 ### 5.5 Danach
 
