@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–84 (§5.4r–§5.4az) warten auf Codex. Laufender Auftrag (Welle 12): Hoth `party-dismiss-native.md`.
+**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–85 (§5.4r–§5.4ba) warten auf Codex. Welle 12 (Nachträge 83–85) abgeschlossen, nächste Welle in Planung.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -619,6 +619,16 @@ Bericht: `docs/reconstruction/grok-reports/alderaan/party-murder-death-native.md
 - **known – Sonderfall `Save 1476+d == 51` (`0x01bce..0x01bea`, `PMDB`):** der Täter `odirb(0x13)` stirbt im selben Meuchel-Aufruf mit voller Stufe-1-Bereinigung (`HP = 0`, `XP = 0`, Formation `0`); `class`/`ID` beider bleiben bis zum nächsten Schritt; Begleiter `c2` erhält `+10` Affinität.
 - **known – Game-Over-Schwelle (`csend 0, 18`, `PMDC`):** fallen dadurch alle 5 Slots auf `HP <= 0`, erscheint sofort der Game-Over-Bildschirm; Speichern ist danach nicht mehr möglich.
 - **known – Kit-Abgleich (`f2a77b9`):** Offsets bekannt, aber Meuchel-/Stufe-1-/Affinitätslogik, verzögerte Slot-Räumung bei Bewegung, ID-`51`-Sonderregel und Game-Over-Prüfung fehlen.
+
+### 5.4ba Nachtrag 85 – Party-Entlassen & Slot-Räumung (`FRISE.IO`) nativ (Hoth)
+
+Bericht: `docs/reconstruction/grok-reports/hoth/party-dismiss-native.md`. Alle Startwerte mit Patch (`SW-DIS1`–`SW-DIS5`, voller Byte-Diff über 8359 Bytes), Save/Reload je 0 Fachdiffs.
+
+- **known – Regulärer Rausschmiss `d = 2` (`SW-DIS1`):** Abstimmung `score = 10 - aff(a, d)` mit Unentschieden `2 == 2` als Zustimmung → Dialog `-9`. `L_0194b`-Malus `-10` exakt auf den 8 symmetrischen Nein-/Ja-Einträgen (`25 → 15`, `12 → 2`, Klemmung `6 → 0` und `10 → 0`); Gleichstimmer und Einträge zum Ziel unverändert. `L_00c12(2)` + `L_05f26(2)` räumen exakt die Felder aus Nachtrag 80: HP `→ 0`, ID/Klasse `→ -1`, Gold `→ 0`, `7734+d`, `1206/1266/986(XP)/1186/1256/1491+2d → 0`, Formationszelle `7111 + 14: 3 → 0`, 10 Status-Icons `→ 0` (33 Fachbytes).
+- **known – Unverändert:** Inventar `1096..1125` und Stapelzähler `7669..7688` von `d` bleiben im Slot, Tavernen-Pool `8239..8358` ohne Rückführung, `MaxHP`/Food/Energie/Attribute/Name unverändert. Kontrolllauf ohne Timer/Status (`SW-DIS5`): exakt 17 Fachbytes.
+- **known – Ablehnungen:** `yes < no` (`SW-DIS2`, 1 Ja/2 Nein/1 Enthaltung, Meldung `-8`), Abbruch am Dialog `-9` trotz bestandener Abstimmung (`SW-DIS3`) und Guard aktiver Slot `d == odirb(0x13)` (`SW-DIS4`, kein Dialog) – je exakt 0 Fachwrites, kein Malus.
+- **suspected – Laufzeit-Bytes `Save 8036..8037`:** ändern sich in allen Läufen durch die Aktionsmenü-Interaktion, außerhalb aller fachlichen Bereiche; kein Entlassen-Write.
+- **known – Kit-Abgleich (`f2a77b9`):** Offsets vollständig in `ishar2-save-layout.ts`; Adapter für `L_01a94`, `L_0194b`, `L_00c12` und `L_05f26` fehlen. Bestätigt Nachtrag 80 nativ.
 
 ### 5.5 Danach
 
