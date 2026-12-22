@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–81 (§5.4r–§5.4aw) warten auf Codex. Laufender Auftrag (Welle 11): Hoth `taverne-recruit-native.md`.
+**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–82 (§5.4r–§5.4ax) warten auf Codex. Welle 11 (Nachträge 80–82) abgeschlossen, nächste Welle in Planung.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -587,6 +587,18 @@ Bericht: `docs/reconstruction/grok-reports/alderaan/taverne-sleep-edge-cases-nat
 - **unknown (nativ) – Preis-Quirk `t = 14`:** `MAIN.IO 0x03229`–`0x03280` ist der einzige Aufrufer; die unveränderten Karten `CONT1`–`CONT7` enthalten nur Tavernen mit `t = 2..10`, `t = 14` ist ohne Karten-Modifikation nicht anfahrbar (statisch `known` bei `0x001cd`).
 - **known – Affinitäts-Schwelle des Nacht-Ereignisses (Auslöser B):** `aff = −2` zu allen anderen Slots (`SW-TSE-3`) löst die Desertion `-29` deterministisch aus (Zahlung + Regeneration, dann Rucksack-Diebstahl `−30 → 0` bei `c0`/`c2` und persistente Räumung von `c1`: `1277 = −1`, `998..999 = 0`, `1477 = −1`, `988..989 = 0`, Gold `0`, `7124 = 0`, `7111 = 0`); `aff = −1` zu einem Slot (`SW-TSE-4`) verhindert sie. Exakte Schwelle `<= −2` vs. `>= −1` nativ bestätigt; der Endzustand stimmt mit `SW-TSL5` (Nachtrag 79) und der Räumung über `FRISE:L_00ae6 → L_00c12` (Nachtrag 80) überein, Signal `22` an `BUSTE.IO` ist dabei nur Porträt-Redraw.
 - **known – Kit-Abgleich (`f2a77b9`):** `original-tavern.ts` deckt nur Mahlzeiten ab; Übernachten, Regeneration, Nacht-Ereignis und Slot-Räumung fehlen.
+
+### 5.4ax Nachtrag 82 – Taverne Rekrutieren (`TAVERNE.IO` + `FRISE.IO`) nativ (Hoth)
+
+Bericht: `docs/reconstruction/grok-reports/hoth/taverne-recruit-native.md`. Alle Startwerte mit Patch (Taverne `t = 2`, `SW-TRC1`–`SW-TRC8`), Save/Reload je 0 Fachdiffs. Originale NPC-Stammdaten (Klasse, HP, Startgold) und von der Rassenmatrix abhängige Affinitätswerte sind im Bericht verallgemeinert.
+
+- **known – Standard-Aufnahme (`SW-TRC1`):** kostenlos (Gold `c0..c3` bytegleich), Ziel-Slot übernimmt das NPC-eigene Startgold; Unentschieden `2 == 2` gilt als bestanden; `L_0194b`-Malus `-10` symmetrisch nur für Ja-/Nein-Paare (inkl. Klemmung `6 → 0`), Gleichstimmer unverändert; Start-Affinität des Neuzugangs formelgemäß (vorzeichenbehaftet, ohne Klemmung); Pool-Slot `Save 8255 → -1`, `1476+s = cand`, `3261+2*cand → 0`; Charakterfelder, `Food`/`Energie = 100`, Inventar-Nullung und Talent-Bytes persistent.
+- **known – Ziel-Slot = erster `HP == 0` (`SW-TRC2`):** toter besetzter `c1` zählt nicht zu `live_count`, stimmt nicht ab und wird als `s = 1` vollständig mit `cand = 45` überschrieben.
+- **known – Ablehnungen (`SW-TRC3`–`SW-TRC6`):** Party voll (`-10`), `yes < no` (`-11`, kein Malus), Abbruch am Dialog `-12` trotz Unentschieden, `cand == 52` ohne lebenden `51` (`13`, schon vor dem Werte-Dialog) – je exakt 0 Fachwrites.
+- **known – Gegenprobe `cand == 52` mit lebendem `51` (`SW-TRC7`):** `+10`-Override in der Abstimmung bestätigt (beide Ja trotz extremer Ausrichtung), Aufnahme in `s = 2`; die persistente Start-Affinität nutzt **nicht** den Override, sondern die reguläre Formel (wie Nachtrag 77 §2 vs. §3.4).
+- **known – Präzisierung 1 zu Nachtrag 77 (Formations-Gitter `Save 7111`):** Scan-Reihenfolge ist äußere Spalten-Schleife `col = 4..0` rückwärts, innere Zeilen-Schleife `row = 0..4` vorwärts (Offset-Folge `4, 9, 14, 19, 24, 3, …`), **nicht** `row = 4..0, col = 0..4`: `SW-TRC1` schreibt `5` in `7111 + 4` (nicht `+ 22`), `SW-TRC8` (`(r0,c4)`, `(r1,c4)` belegt) schreibt `3` in `7111 + 14`.
+- **Präzisierung 2 zu Nachtrag 77 (27-Byte-Blöcke `1341+27s` & `7899+27s`):** **known** Endzustand – bei magiebegabten Klassen je 4 Nicht-Null-Bytes am Blockanfang statt reiner Nullung; **suspected** Ursache – Spruch-/Klasseninitialisierung im Anschluss an die Nullung in `L_02151`.
+- **known – Kit-Abgleich (`f2a77b9`):** `original-tavern.ts` enthält nur den Mahlzeit-Pfad; Rekrutierung (`L_0091e`, Signal `24`, Abstimmung/`L_0194b`, `L_02151`, `7111`, Pool `8239`) fehlt und muss beide Präzisierungen berücksichtigen.
 
 ### 5.5 Danach
 
