@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–93 (§5.4r–§5.4bi) warten auf Codex. Laufender Auftrag (Welle 15): Alderaan `alchemy-world-recipes-native.md`.
+**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–94 (§5.4r–§5.4bj) warten auf Codex. Welle 15 (Nachträge 92–94) abgeschlossen, nächste Welle in Planung.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -716,6 +716,16 @@ Bericht: `docs/reconstruction/grok-reports/hoth/alchemy-brew-native.md`. Native 
 - **known – keine Deckelung:** beide Akkumulatoren laufen nativ im 16-Bit-Zweierkomplement über (`32000 + 2000 -> -31536`, kein Clamp).
 - **known – Porträt-Drop (`L_03bef`):** löst nie Brauen aus – bei freiem Rucksack-Slot wird die Zutat regulär abgelegt, bei vollem Rucksack abgelehnt (Zutat bleibt am Cursor); `Save 10/12` jeweils unverändert. Bestätigt Nachtrag 89 und 92.
 - **known – Kit-Abgleich (`f2a77b9`):** Hand-Pfad `9/10` in `original-hand-runtime.ts` bytegleich (inkl. `-51`, `-49`-Abbruch, `setInt16`-Überlauf). Lücken: Rucksack-Zugabe `0..8`, Code-`16`-/Porträt-Pfade in `original-inventory-runtime.ts`. **Bug D1** (Nicht-Stapel auf `16` → `NaN` → `Save 10 = 0`, Cursor-Verlust) bestätigt.
+
+### 5.4bj Nachtrag 94 – Alchemie-Welt-Rezepte (`SOURIS.IO`) & Signal `34` (Alderaan)
+
+Bericht: `docs/reconstruction/grok-reports/alderaan/alchemy-world-recipes-native.md`. Statischer Scan aller 142 `.IO`-Listings plus native Prüfung (DOSBox-X, Save-Patches, Basiswerte über `SW-AWR-1..5` abstrahiert) gegen Nachtrag 89 und Kit `f2a77b9`. Klärt den offenen `suspected`-Punkt aus Nachtrag 89.
+
+- **known – Signal-`34`-Empfänger:** genau zwei Skripte. Rezept 1 `(2100, 1000)` auf `T3d2e == 41` (Akteur `75`, `scene = 55`) → `ENT2.IO` setzt `MAIN 0x50a9 = 1` (**`Save 78..79`**); Rezept 2 `(11, 10)` auf `T3d2e == 25` (Akteur `70`, `scene = 27`) → `BOB4.IO` setzt `MAIN 0x4fc3 = 1` (**`Save 38..39`**, später von `MAP.IO` gelesen).
+- **known – Rezept 2 nativ:** `Save 10/12 -> 0`, `Save 38..39: 0 -> 1`, Code `16` bleibt am Cursor; Save/Reload ohne Fach-Diffs.
+- **known – Gegenprobe:** unpassendes Paar auf `T3d2e == 25` → 0 Signal-`34`-Writes, `Save 10/12` und Flag unverändert, reload-stabil.
+- **Rezept 1:** statisch `known` (`ENT2.IO 0x00024 -> 0x001b1`), nativ **`unknown`** – der reine `map = 1`-SAV-Teleport traf die Hitbox nicht (Klick ergab normalen Boden-Drop, keine Writes).
+- **known – Kit-Abgleich (`f2a77b9`):** keine `SOURIS.IO`-Welt-Alchemie, kein Signal `34`, keine Handler für `0x50a9`/`0x4fc3` – Lücke in allen drei Prüfpunkten.
 
 ### 5.5 Danach
 
