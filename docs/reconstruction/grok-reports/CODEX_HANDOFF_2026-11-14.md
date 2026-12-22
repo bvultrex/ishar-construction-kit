@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–82 (§5.4r–§5.4ax) warten auf Codex. Welle 11 (Nachträge 80–82) abgeschlossen, nächste Welle in Planung.
+**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–83 (§5.4r–§5.4ay) warten auf Codex. Laufende Aufträge (Welle 12): Hoth `party-dismiss-native.md`, Alderaan `party-murder-death-native.md`.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -599,6 +599,16 @@ Bericht: `docs/reconstruction/grok-reports/hoth/taverne-recruit-native.md`. Alle
 - **known – Präzisierung 1 zu Nachtrag 77 (Formations-Gitter `Save 7111`):** Scan-Reihenfolge ist äußere Spalten-Schleife `col = 4..0` rückwärts, innere Zeilen-Schleife `row = 0..4` vorwärts (Offset-Folge `4, 9, 14, 19, 24, 3, …`), **nicht** `row = 4..0, col = 0..4`: `SW-TRC1` schreibt `5` in `7111 + 4` (nicht `+ 22`), `SW-TRC8` (`(r0,c4)`, `(r1,c4)` belegt) schreibt `3` in `7111 + 14`.
 - **Präzisierung 2 zu Nachtrag 77 (27-Byte-Blöcke `1341+27s` & `7899+27s`):** **known** Endzustand – bei magiebegabten Klassen je 4 Nicht-Null-Bytes am Blockanfang statt reiner Nullung; **suspected** Ursache – Spruch-/Klasseninitialisierung im Anschluss an die Nullung in `L_02151`.
 - **known – Kit-Abgleich (`f2a77b9`):** `original-tavern.ts` enthält nur den Mahlzeit-Pfad; Rekrutierung (`L_0091e`, Signal `24`, Abstimmung/`L_0194b`, `L_02151`, `7111`, Pool `8239`) fehlt und muss beide Präzisierungen berücksichtigen.
+
+### 5.4ay Nachtrag 83 – `VTEMPLE.IO`, Heildienst-Scan & Regenerations-Skript `PPECHAP.IO` (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/vtemple-service-contract.md`. Statische Analyse gegen Kit `f2a77b9`.
+
+- **known – `VTEMPLE.IO` (`dd2f1d2e7e10`) ist kein Tempel-Dienst:** reines 3D-Außenwelt-Fassaden-/Dekor-Skript für `ishar2-out3`/`VILLE` (geladen über `MAIN.IO 0x01bcf`, `clive 0x0241c`, `cunload 0x02709`); zeichnet je Blickrichtung Fassaden-Sprites für Zellen mit `MAIN[0x0080][x][y] == 1`; kein Menü, keine Heilung/Wiederbelebung/Entgiftung, keine Signale, **0 Save-Writes**.
+- **known – Scan aller 142 `.IO`-Skripte:** kein `TEMPLE.IO` und kein Tempel-Dienstleister (weder kostenpflichtig noch kostenlos). Heilung/Entgiftung/Regeneration verteilen sich auf `GESORT.IO` (`71f842f2a804`, Zaubersystem), `FRISE.IO` (`L_03ccf`, Item-Benutzung), `TAVERNE.IO` (`L_006a1`, Übernachten), `PPECHAP.IO` (`8d1c67dcccb1`, kostenlose Rast) und `DJFONT.IO` (`e6c4cbd38e0c`, Dungeon-Brunnen `HP += 1` bis `MaxHP`, ohne Gold).
+- **known – Vertrag `PPECHAP.IO` (Modul-ID `0x0072`, `MAIN.IO 0x00c8c`/`0x0313b`):** keine Kosten, kein Menü, kein Zeitfortschritt auf `Save 44/46/48`. Tick-Schleife über den persistenten Countdown `Save 1236` (`-= 1` pro Tick); alle 10 Ticks für jeden Slot mit `HP(c) > 0` (kein `class`-Check, keine Wiederbelebung): `HP += 1` bis `MaxHP`, `1321+c += 1` bis `100`, Food `1326+c += 1` bis `100`. Status-Icons `7579` und Pending-Schaden `1266` bleiben unverändert; Ende bei `Save 1236 <= 0`. 5 synthetische Testfälle T1–T5.
+- **known – Kit-Abgleich (`f2a77b9`):** `ishar-auto-import.ts:1112` ordnet `VTEMPLE` bereits korrekt als Dekor-Skript zu; kein Tempel-Adapter nötig (und nicht zu erfinden). Für `PPECHAP.IO`/`DJFONT.IO` fehlt noch eine Runtime; alle Offsets (`996, 1016, 1236, 1321, 1326, 7579`) sind in `ishar2-save-layout.ts` vorhanden.
+- **suspected (offen):** echte Heilung/Entgiftung/Wiederbelebung liegt voraussichtlich im Zaubersystem `GESORT.IO` (einziges Nicht-`FRISE`-Skript mit Zugriffen auf `Save 7579`); als nächster statischer Baustein zu untersuchen.
 
 ### 5.5 Danach
 
