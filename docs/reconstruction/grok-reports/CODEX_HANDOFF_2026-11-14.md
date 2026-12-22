@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–91 (§5.4r–§5.4bg) warten auf Codex. Welle 14 (Nachträge 89–91) abgeschlossen, nächste Welle in Planung.
+**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–92 (§5.4r–§5.4bh) warten auf Codex. Laufende Aufträge (Welle 15): Hoth `alchemy-brew-native.md`, Alderaan `alchemy-world-recipes-native.md`.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -694,6 +694,17 @@ Bericht: `docs/reconstruction/grok-reports/hoth/gesort-heal-cure-native.md`. Nat
 - **known – Sprüche `9`/`10`/`20`:** `1256+2t` bzw. `1266+2t` auf `0`, Signal `33` entfernt Icon `23` bzw. `99` mit Linkskompaktierung (nach Entgiftung keine weiteren Gift-Ticks); Spruch `20` in beiden Richtungen (`0 → 1` ergänzt Icon `20`, `1 → 0` entfernt es mit Kompaktierung).
 - **known – Ablehnung & Unverbrauchtheit:** `Save 1321+c == 0` → 0 Fachwrites; Caster-Spruchbuch `1341`/`7899` bleibt in allen Läufen bytegleich.
 - **known – Kit-Abgleich (`f2a77b9`):** Layout vollständig; `save-codec.ts:132` (`7577`/Stride `12`) erneut als Fehl-Mapping bestätigt; Adapter für die Sprüche `1, 4, 9, 10, 20`, den `> 0`-Pre-Check und die Signale `32`/`33` fehlen.
+
+### 5.4bh Nachtrag 92 – Porträt-Drop & Charakter-zu-Charakter Item-Transfer (`FRISE.IO L_03bef`) (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/portrait-drop-transfer-contract.md`. Statische Analyse `FRISE.IO` gegen Kit `f2a77b9`; alle Beispielwerte synthetisch.
+
+- **known – Porträt-Dispatch:** strenge Zonenreihenfolge – Gold (`abs(0x2d16) == 10`, `y < 75`) umgeht Handpanel und `L_03bef`; Mini-Icons und Namenszeile (`class != -1`, auch bei `HP <= 0`) ohne Item-Transfer; Porträt-Fläche mit zentralem Gate `HP(c) > 0 && class(c) != -1` (`0x007c9`). `L_03bef` nur bei `(held < -14 || held > 0) && T4f0a[c] != 1`; einziger Aufrufer `0x00804`. Aktiver vs. anderer Charakter unterscheiden sich nur im UI-Refresh.
+- **known – Suchreihenfolge:** Pass 1 (nur Stapel `-59..-49`) sucht passenden Stapel in **`0..10` inkl. Hände**; Pass 2 sucht ersten freien Slot **nur in `0..8`**. Cursor wird nur geleert, wenn alle `T4bbc[0..19] == 0`.
+- **known – Stapel:** Cap `20` für `-49`, sonst `10`; Teil-Überlauf belegt keinen zweiten Slot, der Rest bleibt am Cursor; voller Stapel → effektiv 0 Byte-Änderungen. Merge in Hand-Stapel greift auch bei vollem Rucksack.
+- **known – Sonderfälle:** Code `16` darf per Porträt übergeben werden (`Save 10/12` unverändert); Porträt-Drop löst **nie** Alchemie aus. Zweihandwaffen landen ohne `-125`-Reservierung im Rucksack. Keine Klassen-/Level-/Attribut-Gates, keine Writes auf Ausrüstung/Rüstungswert.
+- **known – Kit-Abgleich (`f2a77b9`):** `original-stack-runtime.ts` stimmt exakt (nur redundanter, byte-identischer Slot-Write). **Abweichung:** `transferableOriginalInventoryCode` blockiert Code `16` (und Codes außerhalb der Whitelist) in `original-inventory-runtime.ts`; `playtest.tsx` erbt diese Sperre. Direktklick-Ablage auf Rucksack-Slots `0..8` fehlt.
+- **suspected (Nebenbefund):** `L_03580` prüft eine nicht neu gesetzte Lokalvariable (`olocw(0x0100) == 16`); nur nach fremder Aufnahme ohne `L_02c0f` relevant, kein nachzubildendes Feature.
 
 ### 5.5 Danach
 
