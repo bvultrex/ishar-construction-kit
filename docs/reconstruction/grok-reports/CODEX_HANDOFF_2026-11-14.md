@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–86 (§5.4r–§5.4bb) warten auf Codex. Laufende Aufträge (Welle 13): Hoth `ppechap-vtemple-native.md`, Alderaan `status-list-poison-death-native.md`.
+**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–87 (§5.4r–§5.4bc) warten auf Codex. Laufender Auftrag (Welle 13): Hoth `ppechap-vtemple-native.md`.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -641,6 +641,16 @@ Bericht: `docs/reconstruction/grok-reports/quesh/gesort-heal-cure-contract.md`. 
 - **known – Konkreter Kit-Fehler in `src/lib/ishar/save-codec.ts:132`:** `SPELL_BASE = 7577; SPELL_STRIDE = 12` ist falsch – bei `Save 7579` (Stride `10`) liegen die Status-Icons, das echte Spruchbuch liegt bei `Save 1341` (IDs) und `Save 7899` (Stärken/Kosten), jeweils Stride `27`. Das erklärt zugleich Präzisierung 2 aus Nachtrag 82: die 4 Nicht-Null-Bytes am Anfang der 27-Byte-Blöcke sind die initialen Sprüche magiebegabter Klassen.
 - **known – Kit-Abgleich (`f2a77b9`):** Offsets in `ishar2-save-layout.ts` vorhanden; `door-mechanics.ts:91` kennt nur Spruch `18`. Adapter für die Sprüche `1, 2, 3, 4, 5, 6, 8, 9, 10, 20`, `L_00f3b` und Signale `32`/`33` fehlen.
 - **suspected (offen):** Zielauswahl-UI `L_01026` (Setzen von `odirb(0x13)`/`odirw(0x38)`); für eine Save-zu-Save-Runtime genügen explizite Parameter `(caster, spellSlot, target)`.
+
+### 5.4bc Nachtrag 87 – Native Verifikation 10-Byte-Statusliste (`L_01f41`), `class == -1`-Gate (`L_03ccf`) und Gift-Tick-Tod (`Save 1266`) (Alderaan)
+
+Bericht: `docs/reconstruction/grok-reports/alderaan/status-list-poison-death-native.md`. Native Prüfung (DOSBox-X, Save-Patches, Basiswerte über `SW-SPD-1..5` abstrahiert) gegen Kit `f2a77b9`.
+
+- **known – 1a (9 belegte Slots):** `-51` trägt Status `99` exakt in Index `9` (`Save 7588`) ein; `7579..7587` und Nachbarbyte `7589` unverändert; Save/Reload stabil.
+- **known – 1b (10 volle Slots):** `L_01f41` (Schleife `j <= 9`) verwirft den 11. Status sauber mit 0 Writes, kein Überlauf in `7589`; `-51` wird **trotzdem verbraucht** und `Save 1266 = 10` gesetzt – der Gift-Tick läuft unabhängig vom verworfenen Icon.
+- **known – 1c (`class == -1`-Gate):** UI-geblockt – schon der Charakterblatt-Öffner `FRISE.IO 0x00683` prüft `class != -1` und bricht ab; das Gate in `L_03ccf` ist statisch belegter Doppel-Guard, über die normale UI nicht erreichbar.
+- **known – Gift-Tick-Lebenszyklus:** alle 250 Frames `HP(c) -= Save 1266+2c` für `ID(c) != -1`; **`Save 1266+2c` bleibt als konstanter Schaden pro Tick aktiv** (kein Reset bei `HP >= 0`). Erst bei `HP < 0` Klemmung auf `0` und Reset, danach Stufe 1 (`L_05e20 -> L_05f26`: Icon `99`, XP, Formationszelle geräumt; class/ID/Gold/Inventar bleiben) und nach Zellenwechsel Stufe 2 (`L_00ae6 -> L_00c12`: class/ID `-1`, Gold `0`, Inventar-Slot bleibt unberührt). Save/Reload ohne Fach-Diffs. Deckt sich mit Nachtrag 84.
+- **known – Kit-Abgleich (`f2a77b9`):** Offsets vorhanden, aber keine `L_01f41`-/`L_03ccf`-Logik, keine Gift-Tick-Schleife (`0x00a02`) und kein zweistufiger Todespfad – Lücke in allen vier Prüfpunkten.
 
 ### 5.5 Danach
 
