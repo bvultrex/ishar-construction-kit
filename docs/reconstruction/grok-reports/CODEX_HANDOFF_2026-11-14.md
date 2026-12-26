@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-26, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–100 (§5.4r–§5.4bp) warten auf Codex. Welle 17 (Nachträge 98–100) abgeschlossen, nächste Welle in Planung.
+**Kontext (Stand 2026-12-26, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–101 (§5.4r–§5.4bq) warten auf Codex. Laufende Aufträge (Welle 18): Alderaan `party-gold-transfer-native.md`, Hoth `world-item-use-native.md`.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -787,6 +787,20 @@ Bericht: `docs/reconstruction/grok-reports/hoth/ground-drop-pickup-native.md`. N
 - **known – Code `16`:** vollständiger Zyklus Boden-Drop → Save → Reload → Pickup → Inventar ohne Verlust von `Save 10..13`; beim Aufheben bleibt auch `8039+16` stehen. Nebenbefund: der Schließklick des Charakterblatts `(244, 108)` liegt im Viewport und löst den Boden-Drop direkt aus.
 - **known – Kit-Abgleich (`f2a77b9`):** Frontzelle bei `map == 1` und Ablehnung negativer Codes stimmen. Abweichungen: Whitelist `[9, 10]` blockiert Code `16`, `map != 1` liefert `null` statt aktueller Zelle, kein Entitäts-Sonderpfad, Fail-Closed-Guard statt Überschreiben (bewusster Duplikatschutz); Code-`16`-Sperre in `original-inventory-runtime.ts`. Bestätigt Nachtrag 95.
 - **unknown (nativ):** die sieben negativen Quest-Trigger `L_00a1f` und die Entitäts-Sonderpfade für Code `16` waren nicht Teil der nativen Prüfung (statisch in Nachtrag 95/98 beschrieben).
+
+### 5.4bq Nachtrag 101 – Party-Bewegungsschritt, Uhr, Hunger & Passiv-Regeneration (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/movement-clock-hunger-contract.md`. Statische Analyse `MAIN.IO`, `GERDEP.IO`, `FRISE.IO` (Save-Abbildung `IO.IO`) gegen Kit `f2a77b9`; alle Beispielwerte synthetisch.
+
+- **known – Position:** `row`/`col`/`facing`/`map`/Szene als Nutzbytes `Save 3/5/7/9/19`; Vorwärts-/Rückwärts-/Seitwärtsrichtung je `facing`; Grenzen `col 0..59`, `row 0..323`. Vorab-Gate `L_0055e` blockiert bei offenem Charakterblatt, belegtem Cursor oder Sondermodi – ein so abgewiesener Translationsbefehl zählt trotzdem für den Hunger.
+- **known – Drehen & Schritt:** Drehen schreibt `Save 7` und führt `L_013af` aus, ohne Hunger-Zähler. Translation nur bei `dirb(0x16) == 1`: Positionsbyte ±1, Hilfsbyte `Save 67`/`69 = 0`, dann `L_013af` (`Save 7576..7578 = 0`, Türen `5/9/17 = 0`).
+- **known – Kollisionsgates `L_00b72`:** Beweglichkeit (mind. ein lebender Slot mit `Save 1186+2c == 0`), Kartenschutz (`map == 4`, Ebene B `> 87`, `Save 7734+c`), Entitäten auf Karte `1` bzw. gerichtete Entitäten, Ebene A/B-Codes, negative Ebene A, Türkanten nur `map > 4`. Sonderfall `L_012ce` kann HP eines lebenden Mitglieds auf `0` setzen. Lähmung und Überladung sind kein Schritt-Gate.
+- **known – Uhr:** Tick `+1` nur bei geschlossenem Blatt; Überlauf bei Schwelle `600`/`1000` → Stunde `+1`; Stunde `>= 24` → Tag `+1`; Tagesphase aus der Stunde. Ein Schritt schreibt die Uhr nicht. Periodischer Aufruf `suspected`.
+- **known – Hunger:** jeder 5. Translationsbefehl (auch blockiert) erhöht den Zähler; je Slot mit Klasse `!= -1` bei passendem Teiler `Save 1301+c`: `Food -= 1`, sonst bei `HP > 0` `HP -= 1`. Keine passive MP- oder HP-Regeneration im Schritt-/Uhrpfad.
+- **known – Gift & Timer:** alle 250 Durchläufe `HP -= PendingDmg` (konstant, Reset erst bei `HP < 0`); Zustandstimer `1186/1216/1226/1246/1256/1481 + 2c` laufen alle 10 Durchläufe ab und räumen ihre Icons.
+- **known – Stufe-2-Tod:** `L_00ae6 → L_00c12` nur bei geänderter Parteiposition oder Sondermodus, nicht durch Drehen oder blockierten Schritt; Reihenfolge HP `0`, ID `-1`, Klasse `-1`, Gold `0/0`, `L_05f26`.
+- **known – Kit-Abgleich (`f2a77b9`):** Position lesen passt; `canStep` teilweise. Fehlen: Seitwärtsschritt, Schlaf-Gate, Kartenschutz, Entitätssperren, Hunger/Verhungern, Gift-Tick, Stufe 2. Drehen schreibt `Save 7` nicht; Uhr-Laufzeit fehlt (`hourTick` nicht aufgerufen).
+- **unknown:** reale Zeitbasis eines Uhr-Ticks, negative Nahrung, Modulo bei `Save 1301+c == 0`, Aufrufhäufigkeit des Timerblocks, eigene Wasser-Kennung.
 
 ### 5.5 Danach
 
