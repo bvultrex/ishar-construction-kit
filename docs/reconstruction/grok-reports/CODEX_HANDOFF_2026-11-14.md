@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–99 (§5.4r–§5.4bo) warten auf Codex. Laufender Auftrag (Welle 17): Hoth `ground-drop-pickup-native.md`.
+**Kontext (Stand 2026-12-26, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–100 (§5.4r–§5.4bp) warten auf Codex. Welle 17 (Nachträge 98–100) abgeschlossen, nächste Welle in Planung.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -776,6 +776,17 @@ Bericht: `docs/reconstruction/grok-reports/alderaan/formation-grid-native.md`. S
 - **known – Verschieben & Tausch:** lebender Charakter auf leeres Feld und Tausch zweier lebender Charaktere nativ bestätigt, reload-stabil; `class` (`1276..1280`) und `ID` (`1476..1480`) bleiben unverändert, auch beim Verschieben von Slot `c0`.
 - **known – Randfälle:** Klick auf leeres Feld mit leerem Cursor → 0 Gitterwrites. Steht der Marker eines Slots mit `HP == 0` noch im Gitter (synthetischer Fall), lässt er sich wie ein lebender verschieben; das natürliche Löschen des Markers erfolgt erst im Todesablauf `L_05f26` (`0x0601e`, statisch).
 - **known – Kit-Abgleich (`f2a77b9`):** Bytes nur über das generische Save-Layout erreichbar, ohne Gitterbedeutung; keine Formationsbedienung (Verschieben, Tausch, Randfälle) – Lücke.
+
+### 5.4bp Nachtrag 100 – Native Verifikation Boden-Ablegen & -Aufheben (`SOURIS.IO` / `OBJET.IO`) (Hoth)
+
+Bericht: `docs/reconstruction/grok-reports/hoth/ground-drop-pickup-native.md`. Native Prüfung (DOSBox-X, Läufe `SW-GND1..7` inkl. `4A/4B`, alle Startwerte mit Patch, Ortsangaben relativ zur Partyposition `(r, c)`, Save/Reload je Lauf ohne Fachwrites) gegen Nachtrag 95 und Kit `f2a77b9`.
+
+- **known – Ablegen:** positiver Code `9` landet auf `map == 1` auf der Frontzelle `(r + dr, c + dc)`, auf `map != 1` auf der aktuellen Zelle `(r, c)`; jeweils 4-Feld-Write `736 → 336 → 536 → 8039 + id` und Cursor-Reset.
+- **known – Ablehnungen:** liegt bereits ein Boden-Objekt unter der Maus (`ctstform(512, 0) != -1`), wird der Drop ohne Writes blockiert. Stapelcodes (`-55`) und negative Nicht-Stapel (`-89`) werden komplett abgelehnt (0 Fachwrites, Cursor bleibt).
+- **known – Aufheben:** exakt 3 Felder `736/336/536 + id` werden genullt; **`Save 8039+id` bleibt als Restwert stehen**. Welt-ID `25` wird beim Aufheben durch `OBJET.IO` zu `-57` (`q = 1`) konvertiert und ist danach nicht mehr ablegbar.
+- **known – Code `16`:** vollständiger Zyklus Boden-Drop → Save → Reload → Pickup → Inventar ohne Verlust von `Save 10..13`; beim Aufheben bleibt auch `8039+16` stehen. Nebenbefund: der Schließklick des Charakterblatts `(244, 108)` liegt im Viewport und löst den Boden-Drop direkt aus.
+- **known – Kit-Abgleich (`f2a77b9`):** Frontzelle bei `map == 1` und Ablehnung negativer Codes stimmen. Abweichungen: Whitelist `[9, 10]` blockiert Code `16`, `map != 1` liefert `null` statt aktueller Zelle, kein Entitäts-Sonderpfad, Fail-Closed-Guard statt Überschreiben (bewusster Duplikatschutz); Code-`16`-Sperre in `original-inventory-runtime.ts`. Bestätigt Nachtrag 95.
+- **unknown (nativ):** die sieben negativen Quest-Trigger `L_00a1f` und die Entitäts-Sonderpfade für Code `16` waren nicht Teil der nativen Prüfung (statisch in Nachtrag 95/98 beschrieben).
 
 ### 5.5 Danach
 
