@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–98 (§5.4r–§5.4bn) warten auf Codex. Laufende Aufträge (Welle 17): Alderaan `formation-grid-native.md`, Hoth `ground-drop-pickup-native.md`.
+**Kontext (Stand 2026-12-22, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–99 (§5.4r–§5.4bo) warten auf Codex. Laufender Auftrag (Welle 17): Hoth `ground-drop-pickup-native.md`.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -766,6 +766,16 @@ Bericht: `docs/reconstruction/grok-reports/quesh/world-item-use-contract.md`. St
 - **known – positive Codes:** keine Schlüssel-/Truhen-Übergaben; nur Code `16` (Welt-Rezepte), Podest `cmatent == 69` (`2..6` → erster freier Slot in `Save 106..110` + Boden-Drop auf aktueller Zelle; sonst/voll 0 Writes) und Nische `17..22` auf `cellA ∈ {78, 79}` (`Save 7431 + |cellB| - 10 = 1` + Drop).
 - **known – Szenenmodus `L_00c3e`:** Code `9` auf `cmatent == 100` → `Save 20 = 3`; `-15` auf `101` → `Save 32 = 1`; sonst 0 Writes.
 - **known – Kit-Abgleich (`f2a77b9`):** `door-mechanics.ts` bildet Trigger 1–3 und die Nische exakt ab; Layout vollständig. Es fehlen Trigger 4–7 (inkl. Cursor-Verlust-Randfall), die Podest-Ablage und der Szenenmodus.
+
+### 5.4bo Nachtrag 99 – 5×5-Formationsgitter `Save 7111..7135` (Alderaan)
+
+Bericht: `docs/reconstruction/grok-reports/alderaan/formation-grid-native.md`. Statische Analyse `FRISE.IO L_0595d` plus native Prüfung (DOSBox-X, synthetische Save-Patches `SW-FMG-1..4`, Save/Reload je Lauf ohne Fachwrites) gegen Kit `f2a77b9`.
+
+- **known – Layout:** 25 Bytes, `0` = leer, `c+1` = Party-Slot `c`; Offset `Save 7111 + 5*dirb(0x10) + dirb(0x11)`. Horizontale Achse links → rechts, vertikale Achse unten → oben (`dirb(0x11) = 4` ist die obere Anzeigezeile); Klicks außerhalb `0..4` werden verworfen.
+- **known – Bedienung:** kein Ziehen – Klick mit leerem Cursor auf belegte Zelle nimmt den Marker auf (Zelle sofort `0`, Cursor `MAIN 0x2d16 = -(Wert)`); Ablegen auf leere Zelle; Klick auf belegte Zelle tauscht.
+- **known – Verschieben & Tausch:** lebender Charakter auf leeres Feld und Tausch zweier lebender Charaktere nativ bestätigt, reload-stabil; `class` (`1276..1280`) und `ID` (`1476..1480`) bleiben unverändert, auch beim Verschieben von Slot `c0`.
+- **known – Randfälle:** Klick auf leeres Feld mit leerem Cursor → 0 Gitterwrites. Steht der Marker eines Slots mit `HP == 0` noch im Gitter (synthetischer Fall), lässt er sich wie ein lebender verschieben; das natürliche Löschen des Markers erfolgt erst im Todesablauf `L_05f26` (`0x0601e`, statisch).
+- **known – Kit-Abgleich (`f2a77b9`):** Bytes nur über das generische Save-Layout erreichbar, ohne Gitterbedeutung; keine Formationsbedienung (Verschieben, Tausch, Randfälle) – Lücke.
 
 ### 5.5 Danach
 
