@@ -12,6 +12,7 @@ import { takeOriginalInventoryItem, placeOriginalInventoryItem, transferableOrig
 import {readOriginalWeaponProfile,type OriginalWeaponProfile} from "@/lib/ishar/original-weapon-profile";
 import {placeOriginalHandItem,placeOriginalInventorySlotItem} from "@/lib/ishar/original-hand-runtime";
 import {takeOriginalEquipmentItem,placeOriginalEquipmentItem} from "@/lib/ishar/original-equipment-runtime";
+import {readOriginalFormation,takeOriginalFormationMarker,placeOriginalFormationMarker} from "@/lib/ishar/original-formation";
 import { readOriginalCarrier,receiveOriginalPurchase,type OriginalPurchase } from "@/lib/ishar/original-commerce";
 import { readOriginalMerchants,readOriginalItemResources,type OriginalMerchant } from "@/lib/ishar/original-merchants";
 import { originalShopEntry } from "@/lib/ishar/original-shop-entry";
@@ -313,15 +314,16 @@ function renderDiscoveredItemAtDepth(
   </g>;
 }
 
-function HeldGroundItemCursor({ item, pack, position }: {
+function HeldGroundItemCursor({ item, pack, position, symbolOnly=false }: {
   item: AuthoredGame["items"][number] | undefined;
   pack: LoadedAssetPack | null;
   position: { x: number; y: number };
+  symbolOnly?: boolean;
 }) {
   const [pointer,setPointer]=useState(position);
   const assetId=semanticItemAssetId(pack,item,0);
   const discovered=pack?.discoveredAssets?.find((asset)=>asset.id===assetId);
-  const imageUrl=discovered?.url ?? assetFor(pack,"item",undefined,undefined,item?.id)?.url;
+  const imageUrl=symbolOnly?undefined:discovered?.url ?? assetFor(pack,"item",undefined,undefined,item?.id)?.url;
 
   useEffect(()=>{
     document.body.classList.add("holding-ground-item");
@@ -843,6 +845,9 @@ function PlaytestPage() {
   const [originalSave,setOriginalSave]=useState<Uint8Array|null>(null);
   const [originalWeapons,setOriginalWeapons]=useState<OriginalWeaponProfile|null>(null);
   const [originalHeld,setOriginalHeld]=useState<{id:number;before:Uint8Array;quantity?:number}|null>(null);
+  // FRISE uses negative party markers in the same transient cursor as items.
+  const originalFormationMarker=originalHeld&&originalHeld.id>=-5&&originalHeld.id<=-1?-originalHeld.id:null;
+  const originalFormation=originalSave?readOriginalFormation(originalSave):null;
   // FRISE T4f0a is transient: do not serialize this presentation state to SAV.
   const [originalHandPanels,setOriginalHandPanels]=useState<boolean[]>([false,false,false,false,false]);
   const [originalStatus,setOriginalStatus]=useState("");
@@ -960,20 +965,20 @@ function PlaytestPage() {
     setOriginalStatus(`Objekt ${result.id} aus Charakter ${carrier+1}, Platz ${slot+1} aufgenommen. Empfänger oder Inventarplatz wählen.`);
   }
   function giveOriginalEquipment(carrier:number){
-    if(!originalHeld||!originalSave||originalHeld.quantity!==undefined)return;
+    if(!originalHeld||!originalSave||originalHeld.quantity!==undefined||originalFormationMarker!==null)return;
     const result=placeOriginalEquipmentItem(originalSave,originalHeld.id,carrier,12);if(!result){setOriginalStatus("Dieser Ausrüstungsplatz kann den Gegenstand nicht übernehmen.");return;}
     setOriginalSave(result.bytes);setOriginalHeld(result.held===null?null:{id:result.held,before:result.bytes});
     setOriginalStatus(result.held===null?`Objekt ${originalHeld.id} ausgerüstet.`:`Ausrüstung getauscht. Objekt ${result.held} bleibt am Cursor.`);
   }
   function giveOriginalBackpack(carrier:number,slot:number){
-    if(!originalHeld||!originalSave||shopHeld||originalTavern||shopSelector!==null||!Number.isInteger(slot)||slot<0||slot>8)return;
+    if(!originalHeld||!originalSave||originalFormationMarker!==null||shopHeld||originalTavern||shopSelector!==null||!Number.isInteger(slot)||slot<0||slot>8)return;
     const result=placeOriginalInventorySlotItem(originalSave,originalHeld,carrier,slot);
     if(!result){setOriginalStatus("Dieser Rucksackplatz kann den Gegenstand nicht übernehmen.");return;}
     setOriginalSave(result.bytes);setOriginalHeld(result.held?{...result.held,before:result.bytes}:null);
     setOriginalStatus(`${result.accepted?`${result.accepted} Stück übernommen. `:''}${result.swapped?'Rucksackgegenstände getauscht. ':''}${result.held?`Objekt ${result.held.id}${result.held.quantity!==undefined?` · ${result.held.quantity} Stück`:''} bleibt am Cursor.`:'Gegenstand übernommen.'}`);
   }
   function giveOriginalGround(carrier:number,handSlot?:9|10){
-    if(!originalHeld || !originalSave)return;
+    if(!originalHeld || !originalSave||originalFormationMarker!==null)return;
     if(handSlot!==undefined&&originalHeld.id!==10){
       const result=placeOriginalHandItem(originalSave,originalHeld,carrier,handSlot,originalWeapons??undefined);
       if(!result){setOriginalStatus("Dieser Handplatz kann den Gegenstand nicht übernehmen.");return;}
@@ -996,6 +1001,13 @@ function PlaytestPage() {
     if(!result){setOriginalStatus("Dieser Originalcharakter kann den Gegenstand nicht aufnehmen (nicht vorhanden, nicht handlungsfähig, Gepäck voll oder ungeklärter Tausch).");return;}
     setOriginalSave(result.bytes);setOriginalHeld(result.held===null?null:{id:result.held,before:result.bytes});
     setOriginalStatus(result.held!==null ? `Gegenstände getauscht. Objekt ${result.held} bleibt am Cursor.` : originalHeld.id===10 ? `Goldfund an Charakter ${carrier+1} übertragen.` : `Originalobjekt ${originalHeld.id} liegt ${handSlot===undefined?'im Gepäck':`in Handplatz ${handSlot}`} von Charakter ${carrier+1}.`);
+  }
+  function changeOriginalFormation(col:number,row:number,position:{x:number;y:number}){
+    if(!originalSave||shopHeld||originalTavern||shopSelector!==null||selectedGroundItemId||originalHeld&&originalFormationMarker===null)return;
+    const result=originalFormationMarker===null?takeOriginalFormationMarker(originalSave,col,row):placeOriginalFormationMarker(originalSave,originalFormationMarker,col,row);
+    if(!result)return;
+    setOriginalSave(result.bytes);setOriginalHeld(result.marker===null?null:{id:-result.marker,before:result.bytes});setHeldItemStart(position);
+    setOriginalStatus(result.marker===null?'Formation geändert.':`Formationsmarker für Charakter ${result.marker} am Cursor. Zielfeld wählen.`);
   }
   async function loadOriginalGround(file:File){
     if(shopHeld)return;
@@ -1296,6 +1308,13 @@ function PlaytestPage() {
     {originalStatus && <p role="status">{originalStatus}</p>}
     {originalSave && <div className="toolbar"><button disabled={!!originalHeld || !!shopHeld || !!originalTavern || !originalView || level?.grid?.game!=="ishar2"} onClick={exportOriginalSave}>Geänderten Spielstand exportieren</button><button disabled={!!originalHeld || !!shopHeld || !!originalTavern} onClick={()=>{setOriginalSave(null);setOriginalStatus("");}}>Originalspielstand schließen</button></div>}
     {originalHeld && [9,10].includes(originalHeld.id) && <button onClick={returnOriginalGround}>Gehaltenes Originalobjekt vor der Gruppe ablegen</button>}
+    {originalSave&&originalFormation&&<section className="stone-card" aria-label="Originalformation">
+      <h2>Formation</h2><p>Belegtes Feld anklicken, dann ein Zielfeld wählen. Ein belegtes Ziel tauscht die Marker.</p>
+      {originalFormationMarker!==null&&<p role="status">Formationsmarker Charakter {originalFormationMarker} wird gehalten.</p>}
+      <div style={{display:"grid",gridTemplateColumns:"repeat(5, minmax(0, 1fr))",gap:6,maxWidth:360}}>
+        {[4,3,2,1,0].flatMap(row=>[0,1,2,3,4].map(col=>{const marker=originalFormation[col*5+row]!;return <button key={`${col}-${row}`} aria-label={`Formation Spalte ${col} Reihe ${row}: ${marker===0?'leer':`Charakter ${marker}`}`} disabled={!!shopHeld||!!originalTavern||shopSelector!==null||!!selectedGroundItemId||!!originalHeld&&originalFormationMarker===null} onClick={event=>changeOriginalFormation(col,row,{x:event.clientX,y:event.clientY})}>{marker===0?'·':`C ${marker}`}</button>;}))}
+      </div>
+    </section>}
     {originalSave && <section className="stone-card" aria-label="Originalinventar aller Charaktere">
       <h2>Originalinventar</h2><p>Gepäck aus dem geladenen Ishar-2-Spielstand. Diese Plätze sind unabhängig von der Demo-Party.</p>
       <label className="file-button">Waffenprofile laden (PARAM.IO)<input type="file" accept=".io" hidden onChange={e=>{const file=e.target.files?.[0];if(file)void file.arrayBuffer().then(buffer=>{const profile=readOriginalWeaponProfile(new Uint8Array(buffer));setOriginalWeapons(profile);setOriginalStatus("Waffenprofile geladen. Zweihandwaffen reservieren die zweite Hand.");}).catch(error=>setOriginalStatus(error instanceof Error?error.message:String(error)));e.target.value="";}}/></label>
@@ -1308,12 +1327,12 @@ function PlaytestPage() {
             return <li key={index}>
             {index===9||index===10?`Handplatz ${index}: `:index===12?'Ausrüstungsplatz 12: ':''}{code===0?'leer':code===-125?'für Zweihandwaffe reserviert':`Objekt ${shown}${index!==12&&code>=-59&&code<=-49?` · ${person.stacks[code+59]} Stück`:''}`}
             {index<=10&&(transferableOriginalInventoryCode(code)||originalStackCode(code)) && <button disabled={!!originalHeld||!!shopHeld||!!originalTavern||!!selectedGroundItemId||shopSelector!==null} onClick={event=>takeOriginalInventory(carrier,index,{x:event.clientX,y:event.clientY},originalStackCode(code))}>Charakter {carrier+1}, Platz {index+1}: {originalStackCode(code)?'Ein Stück':'Objekt'} {code} aufnehmen</button>}
-            {originalHeld&&originalHeld.id!==10&&index<=8&&<button disabled={!!shopHeld||!!originalTavern||shopSelector!==null||!placeOriginalInventorySlotItem(originalSave,originalHeld,carrier,index)} onClick={()=>giveOriginalBackpack(carrier,index)}>Charakter {carrier+1}: Rucksackplatz {index} {code===0?'übernehmen':originalHeld.quantity!==undefined?'übergeben':'tauschen'}</button>}
+            {originalHeld&&originalFormationMarker===null&&originalHeld.id!==10&&index<=8&&<button disabled={!!shopHeld||!!originalTavern||shopSelector!==null||!placeOriginalInventorySlotItem(originalSave,originalHeld,carrier,index)} onClick={()=>giveOriginalBackpack(carrier,index)}>Charakter {carrier+1}: Rucksackplatz {index} {code===0?'übernehmen':originalHeld.quantity!==undefined?'übergeben':'tauschen'}</button>}
             {code!==0&&index===12&&<button disabled={!!originalHeld||!!shopHeld||!!originalTavern||!!selectedGroundItemId||shopSelector!==null} onClick={event=>takeOriginalInventory(carrier,index,{x:event.clientX,y:event.clientY})}>Charakter {carrier+1}: Ausrüstung {shown} ablegen</button>}
-            {originalHeld&&(index===9||index===10)&&<button disabled={(originalHeld.id!==10&&!placeOriginalHandItem(originalSave,originalHeld,carrier,index,originalWeapons??undefined))||person.hp<=0} onClick={()=>giveOriginalGround(carrier,index)}>Charakter {carrier+1}: Handplatz {index} {code===0||originalHeld.id===10?'übernehmen':originalHeld.quantity!==undefined?'übergeben':'tauschen'}</button>}
-            {originalHeld&&index===12&&<button disabled={originalHeld.quantity!==undefined||!placeOriginalEquipmentItem(originalSave,originalHeld.id,carrier,12)} onClick={()=>giveOriginalEquipment(carrier)}>Charakter {carrier+1}: Ausrüstungsplatz 12 {code===0?'übernehmen':'tauschen'}</button>}
+            {originalHeld&&originalFormationMarker===null&&(index===9||index===10)&&<button disabled={(originalHeld.id!==10&&!placeOriginalHandItem(originalSave,originalHeld,carrier,index,originalWeapons??undefined))||person.hp<=0} onClick={()=>giveOriginalGround(carrier,index)}>Charakter {carrier+1}: Handplatz {index} {code===0||originalHeld.id===10?'übernehmen':originalHeld.quantity!==undefined?'übergeben':'tauschen'}</button>}
+            {originalHeld&&originalFormationMarker===null&&index===12&&<button disabled={originalHeld.quantity!==undefined||!placeOriginalEquipmentItem(originalSave,originalHeld.id,carrier,12)} onClick={()=>giveOriginalEquipment(carrier)}>Charakter {carrier+1}: Ausrüstungsplatz 12 {code===0?'übernehmen':'tauschen'}</button>}
           </li>})}</ol></>}
-          {originalHeld && <button disabled={!person.present||person.hp<=0} onClick={()=>giveOriginalGround(carrier)}>Charakter {carrier+1}: {originalPortraitItemDestination(originalHeld.id,originalHandPanels[carrier]??false)==='hand-panel'?'Handplatz wählen':'Originalobjekt übernehmen'}</button>}
+          {originalHeld && originalFormationMarker===null && <button disabled={!person.present||person.hp<=0} onClick={()=>giveOriginalGround(carrier)}>Charakter {carrier+1}: {originalPortraitItemDestination(originalHeld.id,originalHandPanels[carrier]??false)==='hand-panel'?'Handplatz wählen':'Originalobjekt übernehmen'}</button>}
           {shopHeld && <button disabled={!person.present} onClick={()=>giveShopPurchase(carrier)}>Charakter {carrier+1}: Ware übernehmen</button>}
         </article>;
       })}</div>
@@ -1385,14 +1404,14 @@ function PlaytestPage() {
           const ratio=member ? Math.max(0,Math.min(100,Math.round(currentHp/maxHp*100))) : 0;
           return <article className={member ? `ishar-party-card ${selectedPartyIndex===index ? "selected" : ""}` : "ishar-party-card empty"} key={member?.id ?? `empty-${index}`}>
             <button className={`ishar-action-tab ${originalActionBar ? "original-hud-sprite" : ""}`} disabled={!member} aria-label={`${member?.name ?? `Slot ${index+1}`} Aktionen`} onClick={()=>{setSelectedPartyIndex(index);toggleHud("actions");}}>{originalActionBar ? <img src={originalActionBar} alt=""/> : member ? "ACTION" : "—"}</button>
-            <button className={`ishar-portrait${(selectedGroundItemId || shopHeld) && member && currentHp>0 ? " pickup-target" : ""}`} disabled={(originalHeld || shopHeld) && originalSave ? (!readOriginalCarrier(originalSave,index).present || (!!originalHeld&&readOriginalCarrier(originalSave,index).hp<=0)) : !member || (!!selectedGroundItemId && currentHp<=0)} aria-label={shopHeld ? `Charakter ${index+1}: Ware übernehmen` : selectedGroundItemId && member ? `${member.name}: Gegenstand aufnehmen` : `${member?.name ?? `Slot ${index+1}`} Gepäck ansehen`} onClick={()=>{setSelectedPartyIndex(index);if(shopHeld){giveShopPurchase(index);}else if(originalHeld){giveOriginalGround(index);}else if(selectedGroundItemId){takeItem(selectedGroundItemId,member?.id);}else{setSelectedItemId(null);setHudPanel("inventory");}}}>{member ? member.name.slice(0,1).toUpperCase() : ""}</button>
+            <button className={`ishar-portrait${(selectedGroundItemId || shopHeld) && member && currentHp>0 ? " pickup-target" : ""}`} disabled={originalFormationMarker!==null || ((originalHeld || shopHeld) && originalSave ? (!readOriginalCarrier(originalSave,index).present || (!!originalHeld&&readOriginalCarrier(originalSave,index).hp<=0)) : !member || (!!selectedGroundItemId && currentHp<=0))} aria-label={shopHeld ? `Charakter ${index+1}: Ware übernehmen` : selectedGroundItemId && member ? `${member.name}: Gegenstand aufnehmen` : `${member?.name ?? `Slot ${index+1}`} Gepäck ansehen`} onClick={()=>{setSelectedPartyIndex(index);if(shopHeld){giveShopPurchase(index);}else if(originalHeld){giveOriginalGround(index);}else if(selectedGroundItemId){takeItem(selectedGroundItemId,member?.id);}else{setSelectedItemId(null);setHudPanel("inventory");}}}>{member ? member.name.slice(0,1).toUpperCase() : ""}</button>
             <button className="ishar-party-name" disabled={!member} onClick={()=>{setSelectedPartyIndex(index);setSelectedItemId(null);setHudPanel("character");}}>{member?.name ?? `Slot ${index+1}`}</button>
             <div className={`ishar-life-row ${originalLifeBar ? "original-life-sprite" : ""}`}>{originalLifeBar ? <img src={originalLifeBar} alt="Leben"/> : <span>LIFE</span>}<div className="ishar-life-track"><i style={{width:`${ratio}%`}}/></div></div>
           </article>;
         })}
       </div>
 
-      {originalHeld && <HeldGroundItemCursor item={{id:`original-${originalHeld.id}`,name:`Originalobjekt ${originalHeld.id}${originalHeld.quantity!==undefined?` · ${originalHeld.quantity} Stück`:''}`,description:"Originales Bodenobjekt",assetId:originalAsset(originalHeld.id===9?115:originalHeld.id===10?90:shopResources[originalHeld.id]??-1)?.id}} pack={pack} position={heldItemStart}/>}
+      {originalHeld && <HeldGroundItemCursor symbolOnly={originalFormationMarker!==null} item={{id:`original-${originalHeld.id}`,name:originalFormationMarker!==null?`Formationsmarker Charakter ${originalFormationMarker}`:`Originalobjekt ${originalHeld.id}${originalHeld.quantity!==undefined?` · ${originalHeld.quantity} Stück`:''}`,description:"Originales Bodenobjekt",assetId:originalFormationMarker!==null?undefined:originalAsset(originalHeld.id===9?115:originalHeld.id===10?90:shopResources[originalHeld.id]??-1)?.id}} pack={pack} position={heldItemStart}/>}
       {shopHeld && <HeldGroundItemCursor item={{id:`purchase-${shopHeld.objectCode}`,name:`Objekt ${shopHeld.objectCode}`,description:'Ware',assetId:shopResources[shopHeld.objectCode]===undefined?undefined:originalAsset(shopResources[shopHeld.objectCode]!)?.id}} pack={pack} position={heldItemStart}/>}
       {selectedGroundItemId && <HeldGroundItemCursor key={selectedGroundItemId} item={heldItem} pack={pack} position={heldItemStart}/>}
 

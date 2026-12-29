@@ -112,7 +112,10 @@
     "test:ishar1-inventory-contract-local": "node scripts/check-ishar1-inventory-contract-local.mjs",
     "test:original-backpack-slot": "node scripts/check-original-backpack-slot.mjs",
     "test:original-backpack-slot-local": "node scripts/check-original-backpack-slot-local.mjs",
-    "test:original-backpack-browser": "node scripts/check-original-backpack-browser.mjs"
+    "test:original-backpack-browser": "node scripts/check-original-backpack-browser.mjs",
+    "test:original-formation": "node scripts/check-original-formation.mjs",
+    "test:original-formation-local": "node scripts/check-original-formation-local.mjs",
+    "test:original-formation-browser": "node scripts/check-original-formation-browser.mjs"
   },
   "dependencies": {
     "@tanstack/react-router": "^1.170.0",
