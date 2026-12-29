@@ -38,6 +38,7 @@ jobs:
           npm run test:original-stack-transfer
           npm run test:original-stack-hand
           npm run test:original-code16-adapter
+          npm run test:original-backpack-slot
           npm run test:original-equipment-transfer
           npm run test:original-tavern-food
           npm run test:original-tavern-payment

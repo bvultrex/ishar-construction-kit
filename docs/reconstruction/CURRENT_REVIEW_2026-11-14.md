@@ -239,3 +239,12 @@ Der D1/D2-Bericht beschreibt noch f2a77b9. Remote workbench/playable-slice per l
 
 
 Ishar1-Nachtrag103 lokal gezielt gebunden: drei vollständige Modulprofile MAIN/FRISE/PARAM stimmen; acht abgeleitete Save-Felder,13-Slot-Initialisierung, sieben Zweihandcodes, beide Reservierungs-/Freigabehände, Code+5-Ausrüstung und5/20/10-Stapeldeckel geprüft. Neuer optionaler Befehl test:ishar1-inventory-contract-local mit ISHAR1_DIR. Lokaler Lauf bestanden, Quellen bytegleich, keine SAV gelesen/geschrieben und keine Produktfreigabe. Opaque-Block-Endianness und native Inventarbedienung bleiben offen. Details: [Ishar1-Vertragsabgleich](ISHAR1_INVENTORY_CONTRACT_REVIEW.md).
+
+
+## Rucksack-Direktklick U10 umgesetzt und browsergeprüft
+
+Gemeinsamer FRISE-Slotadapter für0..10; alter Handaufruf bleibt Wrapper. Gezielte Rucksackablage/Tausch/Merge und Code16-Konversion sind im Playtest verdrahtet. Waffen im Gepäck benötigen kein PARAM; Gegenhände/Rüstung werden im Rucksack nie verändert.2700 neue vollständige Byte-/Cursor-/Mengenfälle,880 Handfälle,270 Code16-Fälle und825 bestehende Transferpfade bestanden. Lokale FRISE-Gates trennen Hand-/Rucksackzweige direkt am Original. Typecheck und Produktionsbuild grün; neuer quellenfreier Test in CI.
+
+Browser4189: U10-Tausch9↔16, genaue Zielablage16, Einzelentnahme/Merge9→10, erneuter Drop auf vollen Stapel mit Cursorrest1 und Ablage in anderem konkreten Slot. Export/Reload vollständig bytegleich zur unabhängigen Erwartung b4f848022bb175055e5d20b15bdeba0713603e0f19f539f40461f03f7c491150. Hände/Reservierung, Rüstung und Effektwörter erhalten. Details und Grenzen: [Rucksackslots](ORIGINAL_BACKPACK_SLOTS.md). Konservative HP-/Klassengates und unterstützte Codebereiche bleiben bestehen; kein vollständiges Originalcharakterblatt behauptet.
+
+Hoth-Status erneut geprüft: Im Berichtsbranch weiterhin kein neuer Abschluss nach cf3123d. Cuperos zuletzt gelesene Rückmeldung bestätigt laufende Weltprüfung und anschließende hashgleiche Tavernenexport-Prüfung; zwei beobachtete Hoth-Instanzen sollten von Hoth auf Doppellauf geprüft werden. Neue Status-/Teilberichtsanfrage an Cupero gesendet und im Transkript beobachtet. Keine neue Übernahme-/Abschlussquittung in dieser Etappe gelesen. Nach Benutzeraktivität und minimiertem Fenster keine weitere UI-Eingabe. Die hier selektiv übernommenen Hoth-/Alderaan-Rucksack-/Zutatenberichte stammen aus dem bereits vorhandenen Prüfbestand, nicht aus einer neuen Hoth-Lieferung.

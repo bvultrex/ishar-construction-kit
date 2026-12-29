@@ -10,7 +10,7 @@ import { patchOriginalSaveView } from "@/lib/ishar/original-save-view";
 import {takeOriginalStackItem,receiveOriginalStackItem,originalStackCode} from "@/lib/ishar/original-stack-runtime";
 import { takeOriginalInventoryItem, placeOriginalInventoryItem, transferableOriginalInventoryCode, originalPortraitItemDestination } from "@/lib/ishar/original-inventory-runtime";
 import {readOriginalWeaponProfile,type OriginalWeaponProfile} from "@/lib/ishar/original-weapon-profile";
-import {placeOriginalHandItem} from "@/lib/ishar/original-hand-runtime";
+import {placeOriginalHandItem,placeOriginalInventorySlotItem} from "@/lib/ishar/original-hand-runtime";
 import {takeOriginalEquipmentItem,placeOriginalEquipmentItem} from "@/lib/ishar/original-equipment-runtime";
 import { readOriginalCarrier,receiveOriginalPurchase,type OriginalPurchase } from "@/lib/ishar/original-commerce";
 import { readOriginalMerchants,readOriginalItemResources,type OriginalMerchant } from "@/lib/ishar/original-merchants";
@@ -957,13 +957,20 @@ function PlaytestPage() {
     const code=readOriginalCarrier(originalSave,carrier).slots[slot]!;
     const result=slot===12?takeOriginalEquipmentItem(originalSave,carrier,slot):originalStackCode(code)?takeOriginalStackItem(originalSave,carrier,slot,single):takeOriginalInventoryItem(originalSave,carrier,slot);if(!result)return;
     setOriginalHeld({id:result.id,before:originalSave,quantity:'quantity' in result&&typeof result.quantity==='number'?result.quantity:undefined});setOriginalSave(result.bytes);setHeldItemStart(position);
-    setOriginalStatus(`Objekt ${result.id} aus Charakter ${carrier+1}, Platz ${slot+1} aufgenommen. Empfänger oder freien Handplatz wählen.`);
+    setOriginalStatus(`Objekt ${result.id} aus Charakter ${carrier+1}, Platz ${slot+1} aufgenommen. Empfänger oder Inventarplatz wählen.`);
   }
   function giveOriginalEquipment(carrier:number){
     if(!originalHeld||!originalSave||originalHeld.quantity!==undefined)return;
     const result=placeOriginalEquipmentItem(originalSave,originalHeld.id,carrier,12);if(!result){setOriginalStatus("Dieser Ausrüstungsplatz kann den Gegenstand nicht übernehmen.");return;}
     setOriginalSave(result.bytes);setOriginalHeld(result.held===null?null:{id:result.held,before:result.bytes});
     setOriginalStatus(result.held===null?`Objekt ${originalHeld.id} ausgerüstet.`:`Ausrüstung getauscht. Objekt ${result.held} bleibt am Cursor.`);
+  }
+  function giveOriginalBackpack(carrier:number,slot:number){
+    if(!originalHeld||!originalSave||shopHeld||originalTavern||shopSelector!==null||!Number.isInteger(slot)||slot<0||slot>8)return;
+    const result=placeOriginalInventorySlotItem(originalSave,originalHeld,carrier,slot);
+    if(!result){setOriginalStatus("Dieser Rucksackplatz kann den Gegenstand nicht übernehmen.");return;}
+    setOriginalSave(result.bytes);setOriginalHeld(result.held?{...result.held,before:result.bytes}:null);
+    setOriginalStatus(`${result.accepted?`${result.accepted} Stück übernommen. `:''}${result.swapped?'Rucksackgegenstände getauscht. ':''}${result.held?`Objekt ${result.held.id}${result.held.quantity!==undefined?` · ${result.held.quantity} Stück`:''} bleibt am Cursor.`:'Gegenstand übernommen.'}`);
   }
   function giveOriginalGround(carrier:number,handSlot?:9|10){
     if(!originalHeld || !originalSave)return;
@@ -1301,6 +1308,7 @@ function PlaytestPage() {
             return <li key={index}>
             {index===9||index===10?`Handplatz ${index}: `:index===12?'Ausrüstungsplatz 12: ':''}{code===0?'leer':code===-125?'für Zweihandwaffe reserviert':`Objekt ${shown}${index!==12&&code>=-59&&code<=-49?` · ${person.stacks[code+59]} Stück`:''}`}
             {index<=10&&(transferableOriginalInventoryCode(code)||originalStackCode(code)) && <button disabled={!!originalHeld||!!shopHeld||!!originalTavern||!!selectedGroundItemId||shopSelector!==null} onClick={event=>takeOriginalInventory(carrier,index,{x:event.clientX,y:event.clientY},originalStackCode(code))}>Charakter {carrier+1}, Platz {index+1}: {originalStackCode(code)?'Ein Stück':'Objekt'} {code} aufnehmen</button>}
+            {originalHeld&&originalHeld.id!==10&&index<=8&&<button disabled={!!shopHeld||!!originalTavern||shopSelector!==null||!placeOriginalInventorySlotItem(originalSave,originalHeld,carrier,index)} onClick={()=>giveOriginalBackpack(carrier,index)}>Charakter {carrier+1}: Rucksackplatz {index} {code===0?'übernehmen':originalHeld.quantity!==undefined?'übergeben':'tauschen'}</button>}
             {code!==0&&index===12&&<button disabled={!!originalHeld||!!shopHeld||!!originalTavern||!!selectedGroundItemId||shopSelector!==null} onClick={event=>takeOriginalInventory(carrier,index,{x:event.clientX,y:event.clientY})}>Charakter {carrier+1}: Ausrüstung {shown} ablegen</button>}
             {originalHeld&&(index===9||index===10)&&<button disabled={(originalHeld.id!==10&&!placeOriginalHandItem(originalSave,originalHeld,carrier,index,originalWeapons??undefined))||person.hp<=0} onClick={()=>giveOriginalGround(carrier,index)}>Charakter {carrier+1}: Handplatz {index} {code===0||originalHeld.id===10?'übernehmen':originalHeld.quantity!==undefined?'übergeben':'tauschen'}</button>}
             {originalHeld&&index===12&&<button disabled={originalHeld.quantity!==undefined||!placeOriginalEquipmentItem(originalSave,originalHeld.id,carrier,12)} onClick={()=>giveOriginalEquipment(carrier)}>Charakter {carrier+1}: Ausrüstungsplatz 12 {code===0?'übernehmen':'tauschen'}</button>}

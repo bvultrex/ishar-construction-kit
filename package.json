@@ -109,7 +109,10 @@
     "test:reference-dos-palette-transition": "node scripts/check-reference-dos-palette-transition.mjs",
     "test:original-code16-adapter": "node scripts/check-original-code16-adapter.mjs",
     "test:original-code16-browser": "node scripts/check-original-code16-browser.mjs",
-    "test:ishar1-inventory-contract-local": "node scripts/check-ishar1-inventory-contract-local.mjs"
+    "test:ishar1-inventory-contract-local": "node scripts/check-ishar1-inventory-contract-local.mjs",
+    "test:original-backpack-slot": "node scripts/check-original-backpack-slot.mjs",
+    "test:original-backpack-slot-local": "node scripts/check-original-backpack-slot-local.mjs",
+    "test:original-backpack-browser": "node scripts/check-original-backpack-browser.mjs"
   },
   "dependencies": {
     "@tanstack/react-router": "^1.170.0",

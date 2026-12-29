@@ -37,3 +37,6 @@ Die zusätzlichen U3-/U11-Varianten sind nun über beide Hände und alle fünf F
 Der lokale Prüfer leitet zusätzlich die IO-Save-Abbildung für Effektwörter10/12, Inventar1036/150B, Zähler7629/100B und Rüstung1336/5B aus vollständiger hashgebundener Reader-/Writerfolge ab. Cursor-Code2d16, Cursor-Mengen4bbc und Cursor-Entity2fc0 liegen außerhalb aller gespeicherten MAIN-Bereiche.
 
 U10 (Direktklick-Tausch im Rucksack) bleibt eine Produktlücke. Die vorhandene Porträtablage sucht freien Platz und ist kein Ersatz dafür. Dieser Bericht schließt weder U10 noch Code16-Boden-/Weltinteraktionen oder weitere Original-UI-Abläufe.
+
+
+Nachtrag U10: Der zuvor offene Rucksack-Direkttausch ist inzwischen im gemeinsamen Slotadapter und Browser angebunden; [ORIGINAL_BACKPACK_SLOTS.md](ORIGINAL_BACKPACK_SLOTS.md) dokumentiert2700 Fälle, lokale Originalgates und bytegleiche Browserpersistenz. Die frühere U10-Offenmarkierung oben ist damit historisch. Weltbenutzung und vollständige Originalgates bleiben offen.
