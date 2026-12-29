@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–148 (§5.4r–§5.4dl) warten auf Codex. **Welle 18–20 abgeschlossen; Welle 22–23 (`D10/D11/E15/E16`, `C13-B/A13-B/A8-neg/T8/T3-UI`) für Alderaan abgeschlossen.** Laufend: Hoth `objet-pickup-native-3.md` (nativ); native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–149 (§5.4r–§5.4dm) warten auf Codex. **Welle 18–21 abgeschlossen (Welle 21 Hoth: `P1/P2/P5/P8/P12/PD7` & Sentinel `2a/2b`); Welle 22–23 (`D10/D11/E15/E16`, `C13-B/A13-B/A8-neg/T8/T3-UI`) für Alderaan abgeschlossen.** Native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -1319,6 +1319,17 @@ Bericht: `docs/reconstruction/grok-reports/quesh/ishar2-kit-acceptance-spec.md`.
   - **`DEV-N17` (`T3-UI`, ersetzt `DEV-S01`):** `Save 1006+2c` als `signed16` (`getInt16`) lesen; Charakterblatt-UI blendet bei `T <= 0` (inkl. `0x8000`) Tausenderstelle und Vorzeichen aus und zeigt nur `E_1` (`0` Save-Writes).
   - **`DEV-N05`:** Durch `C13-B`, `A13-B` und `A8-neg` aus N147 nativ bestätigt (volle Deckung mit `FRISE.IO`).
 - **known – Wichtiger Hinweis zu `DEV-N04` (`D11`):** Markiert als `policy: "conscious-deviation-original-overwrite"` (stilles Überschreiben wie im Original); bestehende Kit-Tests auf `d4fa015`, die `null` bei belegten Bodenslots erwarten, müssen bei der Umstellung explizit angepasst werden.
+
+### 5.4dm Nachtrag 149 – Ishar 2: Native Verifikation `OBJET.IO`-Pickup-Bündel N140 (`P1/P2/P5/P8/P12/PD7`) & Zweihand-Sentinel `2a/2b` (Hoth, Welle 21)
+
+Bericht: `docs/reconstruction/grok-reports/hoth/objet-pickup-native-3.md`. **Ishar 2 nativ (DOSBox-X, alle Läufe mit Patch, alle `N -> R`-Reloads mit `0` Fachwrites, `311/311` Originaldateien unverändert)** gegen statischen Kit-Abgleich `d4fa01598c68` (keine native Kit-Abnahme). **Schließt `P1`, `P2`, `P5`, `P8`, `P12` aus N132 (`§5.4cv`) sowie `PD7` aus N139 (`§5.4dc`) nativ auf `known` ab (`G07` vollständig nativ geschlossen) und bestätigt `DEV-N01`, `DEV-N03` sowie `DEV-S03` (`id === 10`) aus N144 (`§5.4dh`) nativ:**
+
+- **known nativ – N140-Bündel (`SW-OBJ20/22/24/30/31`):** `P1` (`1 -> -59, q=1`, `Save 7629: 0 -> 1`), `P2` (`7 -> -107`, mittig-erhöhte Sprite-Hitbox), `P5` (`11 -> -58, q=1`, `Save 7630: 0 -> 1`), `P8` (`23 -> -108`, mittig-erhöhte Sprite-Hitbox), `P12` (`35 -> -10`, `Save 14..17 = (10, 0)`) und `PD7` (Porträt-Drop `-10` auf `c1` mit vollem Rucksack schreibt `+(10, 0)` in `Save 1008..1009/1028..1029`, `Save 14..17 -> (0, 0)`, Rucksack unverändert). Alle Pickups löschen exakt `336/536/736+id -> 0` bei unverändertem `8039+id`. **`G07` ist damit vollständig nativ abgeschlossen.**
+- **known nativ – Zweihand-Sentinel-Fälle `2a/2b` (`SW-OBJ25–29`):** Nicht-Stapel `-90` auf Sentinel `h10 = -125` (`SW-OBJ25`) oder gespiegelt `h9 = -125` (`SW-OBJ28`) wird sauber mit `0` Writes ohne Phantom-Write abgelehnt. Stapel `-49 ×16` auf gespiegeltem Sentinel `h9 = -125` (`SW-OBJ26`) zeigt exakt denselben symmetrischen Engine-Quirk wie `SW-OBJ10` (`Save 7639: 0 -> 16`, Menge-`0`-Cursor, Porträt-Drop auf `c1` akzeptiert). Handtausch auf Waffenhand `h10 = -114` bei `h9 = -125` (`SW-OBJ27`/`SW-OBJ29`) räumt `h9` symmetrisch auf `0`.
+- **Kit-Abgleich `d4fa01598c68` (statisch) & N144-Bestätigung:**
+  - **`DEV-N01` bestätigt:** `original-ground-runtime.ts` weiter auf `[9, 10]` beschränkt; alle fünf Konvertierungen (`1/7/11/23/35`) sowie erhöhte Sprite-Hitboxen (`id = 7, 23`) fehlen.
+  - **`DEV-S03` nun nativ bestätigt:** `originalPortraitItemDestination` und `receiveOriginalGround` prüfen `id === 10` statt `Math.abs(id) === 10` (blockiert `-10` aus Welt-ID `35`).
+  - **`DEV-N03` bestätigt:** `quantity < 1`-Ablehnung blockiert nach dem symmetrischen `-49`-Quirk (`SW-OBJ26`) den Porträt-Drop mit `quantity === 0`; Sentinel-Ablehnung für `-90` und gespiegelter Handtausch (`h9 <-> h10`) passen statisch.
 
 ### 5.5 Danach
 
