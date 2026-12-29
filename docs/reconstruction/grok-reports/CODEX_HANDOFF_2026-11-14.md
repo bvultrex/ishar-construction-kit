@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–131 (§5.4r–§5.4cu) warten auf Codex. **Welle 18 abgeschlossen; Welle 19 und Welle 20 für Alderaan abgeschlossen.** Laufend: Quesh `objet-pickup-test-contract.md`, Hoth `objet-pickup-native-2.md` (nativ), Alderaan `world-trigger-followup-native.md` (nativ); native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–132 (§5.4r–§5.4cv) warten auf Codex. **Welle 18 abgeschlossen; Welle 19 und Welle 20 für Alderaan abgeschlossen.** Laufend: Quesh `world-trigger-test-contract.md`, Hoth `objet-pickup-native-2.md` (nativ), Alderaan `world-trigger-followup-native.md` (nativ); native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -1128,6 +1128,16 @@ Bericht: `docs/reconstruction/grok-reports/alderaan/door-forms-armor-wrap-native
   - T3: `-22` auf `mat 68` (`PCAVE.IO`) → `Save 7411: 0 -> 1` **nur bei `Save 80..81 == 1`**; `Save 80..81` wird nur gelesen (bleibt `1`), Item bleibt am Cursor; bei `Save 80..81 == 0` oder falschem Item = 0 Writes.
 - **known – Rüstungs-Wrap mod 256 (`Save 1336+c`):** Synthetische Startwerte `254` (`c0`) und `1` (`c1`) mit Item `-29` in Hand 9/10 belegen nativ echten **8-Bit-Wrap `mod 256` ohne Clamp** in beide Richtungen (Überlauf über `255`, Unterlauf unter `0`, exakter Rück-Wrap).
 - **known – Statischer Kit-Abgleich (`d4fa01598c68`):** Rüstungs-Wrap (`& 255` in `original-inventory-runtime.ts:31,60`) passt. **Kit-Lücke:** Die T1–T3-Fachregeln in `src/lib/ishar/door-mechanics.ts:92–103` (`useOnDoorForm`) passen zwar, aber `useOnDoorForm` ist im Stand `d4fa01598c68` **nicht an Runtime oder UI verdrahtet** und schreibt noch nicht in `Save 7389`/`7410`/`7411` (inkl. `Save 80..81`-Kopplung).
+
+### 5.4cv Nachtrag 132 – Ishar 2: Codex-Testvertrag für `OBJET.IO`-Pickup-Konvertierung (`P1–P26`, Kit-Lücke „Pickup nur `[9, 10]`“) (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/objet-pickup-test-contract.md`. **Ishar 2, rein statischer Codex-Testvertrag** (Synthese aus N105, N102, N127 und Hoth-Vornachweisen gegen Kit `d4fa015` per `git show`; vollständig synthetische Testwerte; alle noch nicht nativ geprüften Bereiche als `pending` markiert):
+
+- **known – 26 synthetische Testfälle (`P1–P26`):** `12` nativ belegt (`P3`, `P4`, `P7`, `P10` aus früheren Hoth-Läufen sowie `P14–P17`, `P22–P25` aus N127 `SW-OBJ1..8`), `14` statisch aus N105 / nativ `pending` (`P1`, `P2`, `P5`, `P6`, `P8`, `P9`, `P11–P13`, `P18–P21`, `P26`, da `objet-pickup-native-2.md` noch aussteht). Inklusive deterministischer `oprnd`-Referenz für `61..80` und exakter Write-Reihenfolge (`Save 736/336/536+id -> 0`, `Save 8039+id` unverändert, `0x2d16` / `T4bbc` / `Save 14..17`).
+- **known – Exakte Kit-Lücke „Pickup nur `[9, 10]`“ (`d4fa015`):**
+  - `src/lib/ishar/original-ground-runtime.ts`: `originalGroundPickupBounds` (Z. 8–13), `originalGroundSprites` (Z. 18–27, harter Filter `![9, 10].includes(item.id)` und `view.map !== 1`), `pickOriginalGround` (Z. 28–34, keine `OBJET.IO`-Konvertierung / kein `T4bbc` / kein `Save 14/16`), `dropOriginalGround` (Z. 39–49) und `receiveOriginalGround` (Z. 51–74).
+  - `src/routes/playtest.tsx`: `originalGroundLayer`/`select` (Z. 1025–1038, setzt `setOriginalHeld({ id: sprite.id, ... })` ohne Konvertierung und ohne `quantity`), Porträt-/Hand-Ablage (Z. 1000, Sonderpfad nur für `id === 10`), Ablege-Button (Z. 1310, `[9, 10]`).
+  - Nachgelagerte Module (`save-world-items.ts`, `original-stack-runtime.ts`, `original-hand-runtime.ts`) decken `-49` (Cap `20`, Teil-Transfer, Hand-Swap) und `-90` laut N127 bereits ab; Codex kann die Lücke direkt an den obigen Stellen schließen.
 
 ### 5.5 Danach
 
