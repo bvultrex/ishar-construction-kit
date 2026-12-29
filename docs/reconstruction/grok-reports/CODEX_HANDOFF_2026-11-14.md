@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–122 (§5.4r–§5.4cl) warten auf Codex. **Welle 18 abgeschlossen.** Laufende Aufträge (Welle 19): Alderaan `two-hand-release-native.md` (nativ, `-125`-Freigabe / Zweihand-Reservierung), Hoth `objet-pickup-native.md` (nativ), Quesh `ishar1-typed-codec-contract.md` (statisch).
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–123 (§5.4r–§5.4cm) warten auf Codex. **Welle 18 abgeschlossen; Welle 19 für Alderaan abgeschlossen.** Laufend: Hoth `objet-pickup-native.md` (nativ), Quesh `ishar1-typed-codec-contract.md` (statisch), Alderaan Welle 20 `door-forms-armor-wrap-native.md` (nativ).
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -1037,6 +1037,16 @@ Bericht: `docs/reconstruction/grok-reports/quesh/ishar1-area-saveload-contract.m
 - **known – Speichern/Laden (`MAIN.IO` / `SOS*.IO`) & Post-Load-Guard:** Roh-Save **`5216` Bytes** (`107` Felder: `17` `BE16`-Skalare + `90` Rohblöcke) **ohne Header, Version oder Prüfsumme**; freier DOS-Dateiname `<1..8 Zeichen>.SAV` ohne feste Slot-Nummern (`Save 0..1` unbenutzt). Direkt nach `cfclose` synchronisiert `MAIN.IO` `0x422e = 0x41e6` und `0x422f = 0x3eac` (**Post-Load-Guard**, verhindert sofortigen `DPLT`-Pool-Respawn) und baut die Zone via `L_030b7` neu auf.
 - **known – Neues Spiel (`PARAM.IO`):** Feste 5-Phasen-Initialisierungsreihenfolge (Vor-Belegung → systematische Nullung aller 5 Slots inkl. Timer, Matrix, Alchemie-Flags, Stapel/Zauber/Icons → globale Skalare → Startfigur Slot `0` → statische Tabellen).
 - **known – Kit-Abgleich (`d4fa015`):** `ishar1-save-layout.ts` stimmt im Rohlayout (`107` Felder, `5216` B, Offsets/Breiten/BE16-Skalare) zu **100 %** überein; alle `90` Block-Felder sind jedoch noch als `opaque` modelliert (typisierter High-Level-Codec sowie Zonenwechsel-/Neuspiel-/Post-Load-Laufzeit fehlen). Synthetische Testfälle TF-01..TF-05.
+
+### 5.4cm Nachtrag 123 – Ishar 2: Zweihand-Reservierung, `-125`-Freigabe, Schildrüstung & U11 nativ (Alderaan, Welle 19 für Alderaan abgeschlossen)
+
+Bericht: `docs/reconstruction/grok-reports/alderaan/two-hand-release-native.md`. **Ishar 2, native Abnahme** unter DOSBox-X (mit Patch, synthetische Testwerte, `THRK`–`THRN`, alle 9 gültigen Ergebnis-Saves mit `N -> R` nach Neustart = **0 Fachwrites**; alle 311 Originaldateien unverändert). Statischer Code-Abgleich gegen Kit-Commit **`d4fa01598c68`** (**keine native Kit-Abnahme**).
+
+- **known (nativ) – `-125`-Freigabe `L_03b98` & Entnahme `0x02c6d` (bestätigt D2):** Tausch auf Hand 9 oder Hand 10 (`THRK → THRKA`) leert die jeweils andere Hand (`-125 → 0`); Zweihand-auf-Zweihand-Tausch reserviert die Gegenhand erneut mit `-125`; Entnahme mit leerem Cursor (`0x02c6d`) leert Zielhand und `-125` in der Gegenhand.
+- **known (nativ) – Reservierungs-Ablehnung `0x02f0b`:** Ablage einer Zweihandwaffe (`-114`) bei belegter Gegenhand (`!= 0 && != -125`) wird in beiden Richtungen mit `0` Handwrites abgelehnt, Cursor bleibt `-114` (Positivkontrolle auf `(0, 0)` reserviert `-125`).
+- **known (nativ) – Schildrüstung Hand vs. Rucksack (`Save 1336 + c`):** Schild `-29` ändert `Save 1336 + c` beim Rucksack-Rucksack-Verschieben nicht (`±0`), erhöht bei Ablage in Hand 9 oder Hand 10 um `+A_shield` und senkt bei Entnahme zurück in den Rucksack wieder um `-A_shield`.
+- **known (nativ) – U11 bestätigt:** Gehaltenes Code `16` auf eine Zweihandwaffe (`-114`) mit `-125` in der Gegenhand löst in beiden Richtungen keinen Code-16-Effekt aus, leert die Gegenhand (`-125 → 0`), legt `16` in die Zielhand und `-114` an den Cursor; `Save 10/12` und Rüstung bleiben unverändert.
+- **known – Statischer Kit-Abgleich (`d4fa01598c68`):** Alle vier Prüfpunkte stimmen statisch mit `original-hand-runtime.ts`, `original-inventory-runtime.ts`, `original-weapon-profile.ts` und `playtest.tsx` überein (**statische Übereinstimmung, keine native Kit-Abnahme**). Offen (`unknown`): übrige 10 Zweihand-Codes, übrige Schildcodes `-28..-26`, Rüstungs-Wrap mod `256` nahe `0`/`255`.
 
 ### 5.5 Danach
 
