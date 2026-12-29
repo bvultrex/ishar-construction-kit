@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–107 (§5.4r–§5.4bw) warten auf Codex. Laufender Auftrag (Welle 18): Hoth `world-item-use-native.md` (Teilbericht liegt vor); danach Hoth Hash-Prüfung des Tavernen-Exports (`0b05b0c`). Laufende Aufträge (Welle 19): Alderaan `two-hand-release-native.md` (nativ, `-125`-Freigabe / Zweihand-Reservierung), Quesh `ishar1-transfer-stack-contract.md` (statisch).
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–108 (§5.4r–§5.4bx) warten auf Codex. Laufender Auftrag (Welle 18): Hoth `world-item-use-native.md` (Teilbericht liegt vor); danach Hoth Hash-Prüfung des Tavernen-Exports (`0b05b0c`). Laufende Aufträge (Welle 19): Alderaan `two-hand-release-native.md` (nativ, `-125`-Freigabe / Zweihand-Reservierung), Quesh `ishar1-merchant-contract.md` (statisch).
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -874,6 +874,19 @@ Bericht: `docs/reconstruction/grok-reports/quesh/ishar1-item-use-contract.md`. *
 - **known – Unterschiede zu Ishar 2 (`L_03ccf`):** Ishar 2 verbraucht `-57`, `-51`, `-50` und `16`; dort heilt `-57` `HP += q * 5`, und der Behälter ist Code `16`. Der Porträt-Drop ist in Ishar 2 eine Ablage.
 - **known – Kit-Abgleich (`d4fa015`):** `ishar1-save-layout.ts` vorhanden, aber keine Ishar-1-Funktion für Benutzen oder Verbrauchen. Testfälle U1–U13 (synthetisch).
 - **suspected / offen:** Gold-Vormerkung für Code `20` auf anderen Wegen als `110` (`suspected`); Bedeutung einzelner Flagbytes nicht weiter gedeutet; native Prüfung offen wegen SAV-Schreibsperre.
+
+### 5.4bx Nachtrag 108 – Ishar 1: Porträt-Transfer & Stapel-Merge (`FRISE.IO L_04fc7`, `L_049e0`) (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/ishar1-transfer-stack-contract.md`. **Ishar 1, rein statische Analyse**; die SAV-Schreibsperre wurde eingehalten (keine Ishar-1-Save-Datei geschrieben). Kit-Abgleich rein statisch gegen **`d4fa015`**.
+
+- **known – Vorrang Goldpfad:** Linksklick bei `y < 75` mit Cursor `20` oder `41..71` nimmt immer den Goldpfad und legt nichts in einen Slot, auch wenn das HP-/Klassen-Gate scheitert.
+- **known – Rucksack-Ablage `L_04fc7`:** vier Bedingungen – `HP > 0`, Klasse `!= -1`, Cursor `< -19` oder `> 0`, Handpanel der Figur nicht offen (bei `y < 62`); eigene und andere Figur laufen gleich ab.
+- **known – Suche & Stapel `-66..-57`:** Stapel werden zuerst in `0..10` (inkl. Hände) zusammengeführt; sonst erster freier Slot nur in `0..8`. Caps `5` (`-57`), `20` (`-58`), `10` (`-66..-59`); bei Überlauf bleibt der Rest am Cursor, kein zweiter Slot. Code `31` landet im ersten freien Rucksack-Slot, `Save 10/12` bleiben unverändert.
+- **known – Entnahme:** Klick im Teilbereich nimmt den ganzen Stapel, sonst 1 Einheit.
+- **known – Direktklick (`L_04220`):** ruft zuerst `L_049e0` und bucht einen gehaltenen Stapel in den Zähler der Zielfigur (außer Ziel `31`). Tausch eines belegten Slots nur, wenn alle Cursormengen `0` sind; Ziel `-125` → 0 Writes; `-66..-59` auf Ziel `31` mischt in `Save 10/12`.
+- **known – `-125`:** keine Abweichung zu Nachtrag 103 (Zweihand-Codes, Freigabe über `L_04f70`); Porträt-Drop setzt kein `-125`.
+- **known – Unterschiede zu Ishar 2:** gleicher Suchablauf (`0..10` Merge, `0..8` neu), andere Stapelcodes und Caps, anderer vorgeschalteter Goldpfad, Behälter Code `31` statt `16`.
+- **known – Kit-Abgleich (`d4fa015`):** `original-stack-runtime.ts` und `original-inventory-runtime.ts` sind Ishar-2-Pfade; eine Ishar-1-Abbildung für Transfer und Stapel fehlt. Testfälle T1–T13 (synthetisch). Native Prüfung offen wegen SAV-Schreibsperre.
 
 ### 5.5 Danach
 
