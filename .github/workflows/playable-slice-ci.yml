@@ -88,5 +88,6 @@ jobs:
             scripts/serve-build.mjs
             README_TEST_BUILD.txt
             TEST_BUILD_CHANGES.md
+            TEST_BUILD_VALIDATION.md
           if-no-files-found: error
           retention-days: 14

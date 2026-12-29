@@ -1,44 +1,34 @@
-# Teststand: Originalitems und Inventar
+# Feste Testlieferung: zusammengeführte Abläufe
 
-- Steinwächter verwendet bei lokal geladenen Ishar2-Assets GOLEM1.IO Composite38 (127×91).
-- Originalinventar aller fünf Figuren mit Rucksack und Handplätzen9/10.
-- Objekt9: vom Boden aufnehmen, zwischen Figuren und freien Händen weitergeben, wieder ablegen und als SAV-Kopie exportieren/laden.
-- Handpanel schaltet den Empfängerklick um. Geprüfte Nichtstapelcodes9, -89..-60 und -29..-25 lassen sich aus Rucksack/Händen aufnehmen und in belegten unterstützten Handfeldern tauschen. Die unterschiedlichen Original-Rüstungsregeln bleiben erhalten.
-- Stapel im Gepäck geben bei leerem Cursor wie das Original ein Stück ab. Ein ganzer Stapel gelangt über den Tausch mit einem gehaltenen Nichtstapel an den Cursor; Überschüsse am Zieldeckel bleiben dort erhalten. Teilübergabe, Tausch und SAV-Reload sind im Browser geprüft.
-- Stapel lassen sich nun auch in den Handplätzen ergänzen oder tauschen. Teilmengen bis zum Deckel und der verbleibende Cursorrest sowie der alte Stapel beim Tausch werden originalgetreu erhalten; Export und Reload sind bytegenau geprüft.
-- Der stat-unabhängige Ausrüstungsplatz12 unterstützt die belegten Codes -89..-82 einschließlich Rüstungswert, Tausch, Entnahme und Rückgabe. Zwei Export-/Reload-Rundläufe sind bytegenau geprüft.
-- Waffen -116..-90 lassen sich im Gepäck weitergeben. Für Handablage im Originalinventar die eigene Ishar2-PARAM.IO laden: Zweihandwaffen reservieren die Gegenhand; Entnahme und Handtausch lösen die alte Reservierung. Eine belegte Gegenhand verhindert die Ablage. Browserprüfung mit Zweihandwaffe, Export/Reload und Rückgabe bestanden.
-- Objekt10: Gold gutschreiben, Übertrag berücksichtigen und gehaltenen Beutelbetrag löschen; kein Inventareintrag.
-- Originale Tavernenfelder öffnen einen getrennten Mahlzeitablauf: Preis500+40·t, Geldmangel ohne Änderung, Bestätigung, Nachrichtenphase, Zwei-Pass-Zahlung über belegte Figuren, Nahrung und DOS-Zeitfortschreibung.
-- SAV-Export übernimmt die aktuelle Originalposition, Blickrichtung und Szene.
-- Separater hashgeprüfter Ishar1-MAIN/SAV-Feldeditor mit Undo/Redo. Alte unbestätigte Kandidatenmap bleibt schreibgesperrt.
+Enthalten sind die bisherigen Ishar-2-Teilpfade für Rucksack und Hände, Stapel/Restmengen, Zweihandreservierungen, Ausrüstungsplatz12, Code16-Effektwörter, Formation, Party-Gold, Händlerkauf und Taverne (Essen/Lauschen). Save-Export und erneutes Laden erhalten die jeweils unterstützten Originalfelder. Der getrennte Ishar-1-Rohfeldeditor bleibt enthalten; die alte unbestätigte Charaktermap bleibt gesperrt.
 
-## Begutachten
+## Starten
 
-1. Eigene Projekte vor Tests über den Projektexport sichern. Die Demo-Party ersetzt beim Laden die aktuelle Party.
-2. Eigene Originalarchive im Asset Lab laden. Originaldateien sind im Paket nicht enthalten.
-3. Im Playtest eine eigene Ishar2-SAV-Arbeitskopie laden. Die passende CONT-Karte und Position müssen im Projekt vorhanden sein.
-4. Für ein vorhandenes Objekt9 auf CONT1: aufnehmen, Empfänger wählen, im Originalinventar erneut aufnehmen, an einen freien Handplatz einer anderen Figur geben und wieder ins Gepäck übernehmen.
-5. SAV-Kopie exportieren und erneut laden. Ausgangsslot muss leer, Zielslot belegt sein. Mit Objekt am Cursor sind Export, Neustart und Laden gesperrt.
-6. Für den Rohfeldeditor im Character Lab Spielprofil wählen, eigene MAIN.IO (Ishar1) beziehungsweise IO.IO (Ishar2) prüfen und eine SAV-Kopie öffnen. Einzelne Feldänderung, Undo/Redo, Export und Reload prüfen.
-7. Für Waffen im Originalinventar „Waffenprofile laden (PARAM.IO)“ verwenden. Eine vorhandene Waffe aufnehmen, Handpanel der Zielfigur öffnen und einen verfügbaren Handplatz wählen. Bei Zweihandwaffen zeigt der andere Platz die Reservierung. Export/Reload prüfen; danach die Waffe entnehmen und ins Gepäck zurückgeben. Bei voller Gegenhand bleibt die entsprechende Ablage gesperrt.
-8. Für Stapel einen Stapel aus dem Gepäck auf einen belegten Handstapel legen. Bei Erreichen des Deckels muss der Rest am Cursor bleiben. Ein anderer unterstützter Gegenstand tauscht gegen den vollständigen alten Handstapel samt Menge.
-9. Für Ausrüstung das Hand-/Ausrüstungspanel öffnen. Einen Code -89..-82 aus dem Rucksack auf Platz12 übernehmen oder gegen vorhandene Ausrüstung tauschen; Rüstungswert, Export/Reload und anschließende Rückgabe prüfen.
-10. Auf einer importierten Ishar2-Karte einen Tavernen-Ereigniseingang betreten. „Essen“ wählen, die getrennte Nachricht schließen und danach die Taverne verlassen. Gold, Nahrung und Zeit im Originalinventar beziehungsweise nach SAV-Reload vergleichen. Bei zu wenig Gesamtgold darf sich der Save nicht ändern.
+Anleitung in README_TEST_BUILD.txt. Die genaue Quellrevision und alle ausgelieferten Dateihashes stehen in BUILD_MANIFEST.json. Frühere Pakete werden nicht überschrieben. Nach Start zeigt die Übersichtsseite die Buildkennung; bei Versionsvergleich die Seite neu laden.
 
-## Lokale Originalhändler
+Originalarchive, Spielstände, Skriptlistings und private Testbilder sind nicht enthalten. Eigene Projekte vor Tests exportieren. Originaldateien werden nur eingelesen; Bearbeitungen als neue Kopien exportieren.
 
-Der Händlerpfad benötigt zusätzlich die lokal erzeugten Skriptlistings. In PowerShell vor dem Serverstart setzen:
+## Zusammenhängend prüfen
 
-```powershell
-$env:ISHAR_MERCHANT_LISTING='D:\eigene-listings\ishar2\MARCHAND.IO.asm'
-node scripts/serve-build.mjs
-```
+1. Eigene passende CONT-Karte und SAV-Arbeitskopie im Projekt/Playtest laden, Originalgrafiken über Asset Lab importieren.
+2. Einen Gegenstand aufnehmen, einen konkreten Rucksackplatz wählen, dort tauschen und den alten Gegenstand an eine andere Figur geben. Einen Stapel bis zum Deckel ergänzen; Rest am Cursor an einen anderen passenden Platz geben.
+3. Handpanel öffnen. Nichtstapel gegen Handstapel tauschen und den vollständigen alten Stapel weitergeben. Waffenprofile aus eigener PARAM.IO laden; Zweihandablage, reservierte Gegenhand, Entnahme und Rückgabe prüfen.
+4. Einen unterstützten Code -89..-82 an Ausrüstungsplatz12 tauschen, das alte Teil einer anderen Figur anlegen. Rüstungswerte und anschließend Export/Reload vergleichen.
+5. Code16 gegen einen Nichtstapel tauschen: beide Gegenstände bleiben erhalten, die Effektwörter ändern sich nicht. Bei den belegten Zutaten -59..-51 gilt hingegen die ursprüngliche Konversion mit Wortüberlauf; -50/-49 verbleiben am Cursor.
+6. Im Formationsgitter einen Marker versetzen und zwei Marker tauschen. Während ein Marker gehalten wird, sind Export/Laden/Bewegen und Itemübergaben gesperrt. Umgekehrt sperrt ein gehaltenes Item das Gitter.
+7. Party-Gold auswählen (+1/-1 oder Alles), an den Cursor übernehmen und einen Empfänger wählen. Bis zur erfolgreichen Übergabe bleibt der Bestand unverändert. Selbstübergabe und Abbrechen ändern den Bestand nicht. Tote/ausgeschiedene Ziele nehmen kein Gold an.
+8. Eine originale Taverne betreten: Lauschen schließen, Essen bestätigen, die getrennte Essensnachricht schließen, danach verlassen. Zahlung/Nahrung/Zeit und Export/Reload vergleichen. Während der Nachrichtenphase bleiben andere Aktionen gesperrt.
+9. Beim Originalhändler Ware auswählen und einer Figur übergeben. Stapeldeckel, Geldmangel und Rückgabe der gehaltenen Ware prüfen. Das Originalsortiment ist nur Kaufen, kein Verkaufspfad.
+10. Auf CONT1 die unterstützten Bodenobjekte9/10 aufnehmen/übergeben;9 kann wieder vor die Gruppe gelegt werden. Gold10 wird gutgeschrieben und der Beutelbetrag geleert. Nach jeder abgeschlossenen Teilfolge einen Export und Reload prüfen.
 
-Die zugehörigen OBJET.IO.asm-, IO.IO.asm-, EAFF.IO.asm-, MAIN.IO.asm- und Figurenskriptlistings müssen daneben liegen. Dieser optionale Zugang funktioniert ausschließlich über127.0.0.1. Die Quellen werden nicht ins Paket kopiert.
+Die automatische Gesamtprüfung und ihre Abgrenzung stehen in TEST_BUILD_VALIDATION.md. Ein daneben ausgelieferter Abnahmebericht nennt die tatsächlich geprüfte ZIP, Hashes und Ergebnisse.
+
+## Optionaler lokaler Händlerzugang
+
+Für Originalhändler und Figuren kann vor dem Serverstart ISHAR_MERCHANT_LISTING auf die eigene MARCHAND.IO.asm gesetzt werden. Benachbarte OBJET.IO.asm-, IO.IO.asm-, EAFF.IO.asm-, MAIN.IO.asm- und Figurenskriptlistings werden nur über127.0.0.1 bereitgestellt. Ohne diese lokalen Quellen bleiben die entsprechenden Originaldatenpfade begrenzt; Projekt-Händlerdaten funktionieren getrennt davon.
 
 ## Grenzen
 
-Dies ist ein Entwicklungsstand. Vollständiger Originalstart, alle NPCs, sämtliche Items und weitere Ausrüstungsregeln fehlen. Die zwei Stapel-Handkernfälle sind im Browser samt Export/Reload geprüft und in einem separat berichteten Original-EXE-Lauf bestätigt; Reservierung-125, Effektcode16 und weitere Sonderfälle bleiben nativ offen. Der stat-unabhängige Ausrüstungsplatz12 ist im Browser geprüft, aber noch nicht nativ abgenommen. Waffen-Handablage und Tausch sind anhand der lokalen Skripte und Hosttests angebunden; der Zweihand-Export/Reload ist im Browser geprüft, eine native Waffenabnahme steht aus. Der Tavernenablauf ist im Browser samt bytegleichem Export/Reload geprüft; der Mehrzahlerpfad ist statisch und lokal gebunden, nativ wurde bisher nur der Einzelzahlerfall beobachtet. Objekt9 und10 auf CONT1 verwenden die im Original vermessenen Klickrechtecke. Original-Türmechanik und transiente NPC-Zustände werden nicht vollständig gespeichert. Außerhalb des belegten Umfangs keine vollständige Originalspiel-Kompatibilität annehmen.
+Dies ist eine feste Entwicklungs-Testlieferung, kein vollständiger Nachbau. Vollständige Original-Laufzeit, Kampf/KI, Zauber, Quests, alle Karten-/Türzustände, weitere Items/Ausrüstung und allgemeine Weltinteraktionen fehlen. Die Browserprüfung kontrolliert ausgewählte Saves und sämtliche Exportbytes, ersetzt aber keine neue Original-EXE-Abnahme. Negative Goldzustände nach signed16-Überlauf werden in der Party angezeigt und übertragen; die älteren Händler-/Tavernen-/Savecodec-Randfälle sind dafür noch nicht vollständig rekonstruiert. Nicht für reguläre Handelsprüfungen mit solchen synthetischen Überlaufzuständen fortsetzen.
 
-Originalnachweise, Browserintegration und Dateiroundtrips werden getrennt geführt. Hoths Originalspielbericht bestätigt die positiven Objekt9-/Gold10-Pfade; weitere Grenzen bleiben offen. Die genaue Quellrevision und Dateihashes stehen in BUILD_MANIFEST.json.
+Ishar1 hat Struktur-/Rohfeldwerkzeuge, aber keinen gleichwertigen vollständigen Gameplay-Anschluss. Zusätzliche authored Inhalte haben nicht automatisch einen belegten Originalexport. Grok wird für diese Lieferung nicht verwendet; offene Fremdbelege bleiben offen.

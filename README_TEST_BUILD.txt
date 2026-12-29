@@ -31,3 +31,6 @@ BUILD
 - Branch: workbench/playable-slice
 - Quellstand: BUILD_MANIFEST.json im lokalen Testpaket bzw. zugehoeriger CI-Commit
 - Neuerungen, Testschritte und offene Grenzen: TEST_BUILD_CHANGES.md
+
+- Zusammenhaengender Pruefplan: TEST_BUILD_VALIDATION.md
+- Tatsaechlicher Abnahmebericht liegt neben der ZIP (testbuild-COMMIT-VALIDATION.md).

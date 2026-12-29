@@ -118,7 +118,10 @@
     "test:original-formation-browser": "node scripts/check-original-formation-browser.mjs",
     "test:original-party-gold": "node scripts/check-original-party-gold.mjs",
     "test:original-party-gold-local": "node scripts/check-original-party-gold-local.mjs",
-    "test:original-party-gold-browser": "node scripts/check-original-party-gold-browser.mjs"
+    "test:original-party-gold-browser": "node scripts/check-original-party-gold-browser.mjs",
+    "test:release-core": "node scripts/check-release-core.mjs",
+    "test:release-journey": "node scripts/check-release-journey.mjs",
+    "verify:test-package": "node scripts/verify-test-build.mjs"
   },
   "dependencies": {
     "@tanstack/react-router": "^1.170.0",
