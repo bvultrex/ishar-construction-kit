@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–144 (§5.4r–§5.4dh) warten auf Codex. **Welle 18–20 abgeschlossen; Welle 22 (`D10/D11/E15/E16`) für Alderaan abgeschlossen.** Laufend: Hoth `objet-pickup-native-3.md` (nativ); native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–145 (§5.4r–§5.4di) warten auf Codex. **Welle 18–20 abgeschlossen; Welle 22 (`D10/D11/E15/E16`) für Alderaan abgeschlossen.** Laufend: Hoth `objet-pickup-native-3.md` (nativ); native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -1280,6 +1280,14 @@ Bericht: `docs/reconstruction/grok-reports/quesh/ishar2-kit-deviation-register.m
   10. `DEV-N10` (`G10`): Zell-Trigger T5 (inkl. szene-unabhängigem Verbrauch) & T6 (`ANIMALS.IO` Modus `2` / `mat 159` → `Save 895=0`, `-21`).
   *(Danach `DEV-N11`–`DEV-N15`: T4/Typ `41`/T7, Party-Gold-Transfer, `GESORT.IO`/Gift-Tick, Taverne Schlafen/Rekrutieren/Entlassen, `PPECHAP.IO`/`PP3BAN.IO`.)*
 - **known statisch – 5 statische Abweichungen ohne nativen Beleg (`DEV-S01`–`DEV-S05`):** `DEV-S01` (`getUint16` → `getInt16` in `original-commerce.ts:13`), `DEV-S02` (`save-codec.ts:132` Status-Icons vs. Spruchbuch), `DEV-S03` (`Math.abs(id) === 10`), `DEV-S04` (Sockel `mat 69`/Szenenmodus `L_00c3e`), `DEV-S05` (`hourTick`/Bewegungs-Gates/Hunger).
+
+### 5.4di Nachtrag 145 – Ishar 2: Statischer Risikoabbau für Restwarteschlange (`B7-T7`, `P20/P21`, `M4/M5`) (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/ishar2-probe-derisk.md`. **Ishar 2, rein statische Bytecode-/Kartenanalyse** (Planung/Risikoabbau, keine Emulator-Läufe; Bank-Bonus symbolisch `G_bank`). **Korrigiert und präzisiert N142 (`§5.4df`):**
+
+- **known – `B7-T7` hat nun ein vollständiges Rezept (korrigiert N142):** `-54` ist der Karten-Ebene-B-Eingangscode (`CONT3.FIC`, `map = 3`, `A == -5, B == -54`), den `GERDEP.IO 0x00ea4` per `csend 17, -54` an `MAIN.IO` liefert; Einmal-Gate ist `Save 88..89 == 0` (`MAIN.IO L_02d00`), Wirkung in `PP3BAN.IO`: `Save 88..89 -> 1`, `+G_bank` auf `goldThousands`, Meldung `12`. Per Save-Patch + 1 Vorwärtsschritt direkt testbar.
+- **known – Bündel `3b` verkleinert auf `P19`/`P26`; `P20`/`P21` als eigene Szenen-Proben ausgelagert:** `AFFOBJ.IO` läuft strikt bis `id <= 110`; reine Boden-Patches auf `152`/`160` sind zwar absturzsicher, aber unsichtbar ohne Hitbox. `mat 152` (`P21`) stammt aus `PP3MN.IO`, `mat 160` (`P20`) aus `RELICMAN.IO` — beide werden als eigene Szenen-Proben (analog `ANIMALS.IO`/`mat 159` in N137) ausgelagert.
+- **known statisch – Deterministische Startzustände `M4`/`M5`:** `M4` (`dirb(0x1d)` nicht im Save) startet nach sauberem Emulator-Neustart bei `0` (`Save 1301 = 1, Save 1326 = 4`, Messung nach 4 vs. 5 Translationen); `M5` (`0x4fcc` ist `600` oder `1000` je nach `omodel`) wird mit `Save 48..49 = 995` (`23/10/995/3`) unter beiden Schwellen deterministisch ausgelöst (optionale Kalibrierung mit `610`).
 
 ### 5.5 Danach
 
