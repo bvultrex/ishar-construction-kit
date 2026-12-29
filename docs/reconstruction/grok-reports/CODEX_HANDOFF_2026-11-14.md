@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–119 (§5.4r–§5.4ci) warten auf Codex. **Welle 18 abgeschlossen.** Laufende Aufträge (Welle 19): Alderaan `two-hand-release-native.md` (nativ, `-125`-Freigabe / Zweihand-Reservierung), Hoth `objet-pickup-native.md` (nativ), Quesh `ishar1-unknown-regions.md` (statisch).
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–120 (§5.4r–§5.4cj) warten auf Codex. **Welle 18 abgeschlossen.** Laufende Aufträge (Welle 19): Alderaan `two-hand-release-native.md` (nativ, `-125`-Freigabe / Zweihand-Reservierung), Hoth `objet-pickup-native.md` (nativ), Quesh `ishar1-world-npc-contract.md` (statisch).
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -1006,6 +1006,18 @@ Bericht: `docs/reconstruction/grok-reports/quesh/ishar1-save-map-consolidated.md
   - **W-06:** Inventar `0x1568` = **`Save 498 + 26c + 2k`** (`5 × 13` BE16, Stride `26`, nicht Ishar-2-Stride `30`).
   - **W-07:** `Save 458 + 2c` (`0x1536`) = XP, `Save 468 + 2c` (`0x1542`) = aktuelle HP (kein Konflikt).
 - **Laufzeit-Integrationsreihenfolge (9 Stufen):** (1) Save-Codec `5216` B → (2) Inventar/Ausrüstung/Stapel → (3) Bodenablage/Item-Use → (4) Bewegung/Hunger/Status/Zweistufen-Tod → (5) Welt-Interaktionen/Türen/Schlüssel → (6) Party-Lebenszyklus/Beziehungsmatrix → (7) Handel/Taverne → (8) Zauber (`STAGE.IO`/`FRISE.IO`) → (9) Kampf/Munition/XP/Beute (`FRISE.IO`/`GEREN.IO`).
+
+### 5.4cj Nachtrag 120 – Ishar 1: Aufklärung der 13 `unknown`-Save-Bereiche & Zauberbuch-Padding (Quesh, Ergänzung zu `§5.4ci`)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/ishar1-unknown-regions.md`. **Ishar 1, rein statischer Vollscan** über alle `98` entpackten `.IO`-Skripte (SAV-Schreibsperre eingehalten; ergänzt die zentrale Save-Map `§5.4ci`).
+
+- **known – 9 bisherige `unknown`-Bereiche (`254` Bytes) geklärt:**
+  - `Save 18..19` (`0x3ffe`, 2 B): Ausrüstungs-/Trigger-Flag für Item-Code `-39` (`FRISE.IO` → `DPLT.IO`).
+  - `Save 30..31` (`0x421e`, 2 B): Einmal-Ereignis-Flag in `MAIN.IO` (`telep.IO`-Sequenz).
+  - `Save 4103..4172` (`0x3958`, 70 B): Pro-NPC-Verfolgungs-/Alarm-Flag (`DPLT.IO` / `GERDEP.IO`).
+  - `Save 4781..4920` (`0x3d5a`/`0x3da2`, 2 × 70 B): Heimat-/Anker-X/Y-Koordinaten der 70 Welt-NPCs (`MAIN.IO` / `DPLT.IO` Distanz-Gate für `0x3958`).
+  - `Save 5026..5045` (`0x3eee`, `0x3ef6`, `0x3efe`, `0x3f06`, 4 × 5 B): vier permanente Alchemie-/Trank-Schutzflags je Party-Slot (`FRISE.IO` → `GERDEP.IO` / `INTMAIS.IO`; bei Slot-Reset genullt).
+- **unknown / unbenutzt (4 Bereiche = `72` Bytes + `50` Bytes Zauberbuch-Padding):** `Save 0..1` (`0x421f`, 2 B), `Save 688..697` (`0x1634`, 10 B), `Save 4173..4182` (`0x39a2`, 10 B, nur `PARAM.IO`-Init), `Save 5166..5215` (`0x41ea`, 50 B) sowie Zauberbuch-Padding `Save 788..887` (`0x16de`, `k = 10..19`, 50 B) haben 0 Laufzeit-Lese-/Schreibzugriffe über alle `98` Skripte.
 
 ### 5.5 Danach
 
