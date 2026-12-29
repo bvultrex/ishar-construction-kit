@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–139 (§5.4r–§5.4dc) warten auf Codex. **Welle 18 abgeschlossen; Welle 19 und Welle 20 für Alderaan abgeschlossen.** Laufend: Quesh `ishar2-native-probe-queue.md`, Hoth `objet-pickup-native-2.md` (nativ), Alderaan `drop-equip-native-probes.md` (nativ); native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–140 (§5.4r–§5.4dd) warten auf Codex. **Welle 18 abgeschlossen; Welle 19 und Welle 20 für Alderaan abgeschlossen.** Laufend: Quesh `ishar2-probe-patch-recipes.md`, Hoth `objet-pickup-native-2.md` (nativ), Alderaan `drop-equip-native-probes.md` (nativ); native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -1222,6 +1222,16 @@ Bericht: `docs/reconstruction/grok-reports/quesh/remaining-gaps-test-contract.md
 - **known – 41 neue Testfälle für die 6 Restlücken:** `G07` Porträt-Drop (`PD1–PD7`), `G14` Bewegung/Uhr/Hunger/Gift-Tick (`M1–M6`), `G15` Zauberbuch/`GESORT.IO`/Statusliste (`S1–S9`), `G19` Händler-Handel (`H1–H7`), `G20` `VTEMPLE.IO`/`PPECHAP.IO` (`V1–V5`), `G21` Bank-Dienst `PP3BAN.IO` (`B1–B7`). `G13` war bereits in N133 (`W23–W27`) abgedeckt.
 - **known – Gesamtabdeckung `G01–G21` (6 Codex-Testverträge, `174` Fälle):** `21/21` offene Lücken aus `§5.4cx` abgedeckt (`N132`, `N133`, `N135`, `N136`, `N138`, `N139`). Mit der N137-Schließung von `W13`/`W16` (`G10` nicht mehr `pending`) beträgt die effektive Bilanz **`135` nativ, `25` statisch, `14` `pending` (nur `G01` `objet-pickup-native-2.md`), `174` gesamt**.
 - **known – Kit-Abweichungen (`d4fa015`):** `G07` (`receiveOriginalGround` auf `[9,10]`, `id === 10` statt `abs(id) === 10`), `G14` (`hourTick` unverdrahtet, kein Schlaf-/Kartenschutz-/Hunger-/Gift-Tick), `G15` (`save-codec.ts:132` Fehlzuordnung, kein `GESORT.IO`), `G19` (`original-commerce.ts:24` wirft Fehler bei `objectCode < -89`, `getUint16`), `G20`/`G21` (kein `PPECHAP.IO`-/`PP3BAN.IO`-Adapter). Native Kandidaten: `PD7`, `M1–M5`, `B7`.
+
+### 5.4dd Nachtrag 140 – Ishar 2: Native Probenwarteschlange & aktualisierte Abdeckung `G01–G21` (Planung) (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/ishar2-native-probe-queue.md`. **Ishar 2, reine Planungs- und Konsolidierungsunterlage** (keine neue Evidenz, keine Emulator-Läufe, keine Vertragsänderung):
+
+- **31 native Kandidaten (4 in Arbeit bei Alderaan `D10/D11/E15/E16`, 27 offen):**
+  - **Bündel Hoth (6 Proben, `map = 1`):** `P1`, `P2`, `P5`, `P8`, `P12`, `PD7` (`G01`-Kernklassen + Abschluss `G07`).
+  - **Bündel Alderaan (5 Proben, Charakterblatt, nach `D10/D11/E15/E16`):** `C13-B`, `A13-B`, `A8-neg`, `T8`, `T3-UI` (Abschluss `G03`, `G04`, `G06`).
+  - **Restwarteschlange (16 offen):** Bündel 3a (`P6`, `P9`, `P11`, `P13`, `P18`), Bündel 3b (`P19`, `P20`, `P21`, `P26`), Bündel 4 (`M1–M5`), Bündel 5 (`K17`, `B7`).
+- **Aktualisierte Abdeckung nach N137:** `21/21` Lücken abgedeckt (`174` Fälle: `135` nativ, `25` statisch, `14` `pending` — ausschließlich `G01`).
 
 ### 5.5 Danach
 
