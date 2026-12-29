@@ -115,7 +115,10 @@
     "test:original-backpack-browser": "node scripts/check-original-backpack-browser.mjs",
     "test:original-formation": "node scripts/check-original-formation.mjs",
     "test:original-formation-local": "node scripts/check-original-formation-local.mjs",
-    "test:original-formation-browser": "node scripts/check-original-formation-browser.mjs"
+    "test:original-formation-browser": "node scripts/check-original-formation-browser.mjs",
+    "test:original-party-gold": "node scripts/check-original-party-gold.mjs",
+    "test:original-party-gold-local": "node scripts/check-original-party-gold-local.mjs",
+    "test:original-party-gold-browser": "node scripts/check-original-party-gold-browser.mjs"
   },
   "dependencies": {
     "@tanstack/react-router": "^1.170.0",

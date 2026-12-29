@@ -13,6 +13,8 @@ import {readOriginalWeaponProfile,type OriginalWeaponProfile} from "@/lib/ishar/
 import {placeOriginalHandItem,placeOriginalInventorySlotItem} from "@/lib/ishar/original-hand-runtime";
 import {takeOriginalEquipmentItem,placeOriginalEquipmentItem} from "@/lib/ishar/original-equipment-runtime";
 import {readOriginalFormation,takeOriginalFormationMarker,placeOriginalFormationMarker} from "@/lib/ishar/original-formation";
+import {readOriginalPartyGold,transferOriginalPartyGold} from "@/lib/ishar/original-party-gold";
+import {beginOriginalGoldSelection,originalGoldSelectionInput,selectAllOriginalGold,type OriginalGoldSelection} from "@/lib/ishar/original-gold-selection";
 import { readOriginalCarrier,receiveOriginalPurchase,type OriginalPurchase } from "@/lib/ishar/original-commerce";
 import { readOriginalMerchants,readOriginalItemResources,type OriginalMerchant } from "@/lib/ishar/original-merchants";
 import { originalShopEntry } from "@/lib/ishar/original-shop-entry";
@@ -844,9 +846,10 @@ function PlaytestPage() {
   const [heldItemStart,setHeldItemStart]=useState({x:0,y:0});
   const [originalSave,setOriginalSave]=useState<Uint8Array|null>(null);
   const [originalWeapons,setOriginalWeapons]=useState<OriginalWeaponProfile|null>(null);
-  const [originalHeld,setOriginalHeld]=useState<{id:number;before:Uint8Array;quantity?:number}|null>(null);
+  const [originalHeld,setOriginalHeld]=useState<{id:number;before:Uint8Array;quantity?:number;gold?:{source:number;selection:OriginalGoldSelection;phase:'select'|'held'}}|null>(null);
   // FRISE uses negative party markers in the same transient cursor as items.
   const originalFormationMarker=originalHeld&&originalHeld.id>=-5&&originalHeld.id<=-1?-originalHeld.id:null;
+  const originalGoldCursor=originalHeld?.id===-7?originalHeld.gold:null;
   const originalFormation=originalSave?readOriginalFormation(originalSave):null;
   // FRISE T4f0a is transient: do not serialize this presentation state to SAV.
   const [originalHandPanels,setOriginalHandPanels]=useState<boolean[]>([false,false,false,false,false]);
@@ -953,6 +956,7 @@ function PlaytestPage() {
     }catch(error){setOriginalStatus(error instanceof Error?error.message:String(error));}
   }
   function returnOriginalGround(){
+    if(originalGoldCursor){setOriginalHeld(null);setOriginalStatus("Goldauswahl abgebrochen.");return;}
     if(!originalHeld || !originalSave || !originalView)return;
     const next=dropOriginalGround(originalSave,originalView,originalHeld.id);if(!next)return;
     setOriginalSave(next);setOriginalHeld(null);setOriginalStatus("Gegenstand auf dem Feld vor der Gruppe abgelegt.");
@@ -965,13 +969,13 @@ function PlaytestPage() {
     setOriginalStatus(`Objekt ${result.id} aus Charakter ${carrier+1}, Platz ${slot+1} aufgenommen. Empfänger oder Inventarplatz wählen.`);
   }
   function giveOriginalEquipment(carrier:number){
-    if(!originalHeld||!originalSave||originalHeld.quantity!==undefined||originalFormationMarker!==null)return;
+    if(!originalHeld||!originalSave||originalHeld.quantity!==undefined||originalFormationMarker!==null||originalGoldCursor)return;
     const result=placeOriginalEquipmentItem(originalSave,originalHeld.id,carrier,12);if(!result){setOriginalStatus("Dieser Ausrüstungsplatz kann den Gegenstand nicht übernehmen.");return;}
     setOriginalSave(result.bytes);setOriginalHeld(result.held===null?null:{id:result.held,before:result.bytes});
     setOriginalStatus(result.held===null?`Objekt ${originalHeld.id} ausgerüstet.`:`Ausrüstung getauscht. Objekt ${result.held} bleibt am Cursor.`);
   }
   function giveOriginalBackpack(carrier:number,slot:number){
-    if(!originalHeld||!originalSave||originalFormationMarker!==null||shopHeld||originalTavern||shopSelector!==null||!Number.isInteger(slot)||slot<0||slot>8)return;
+    if(!originalHeld||!originalSave||originalFormationMarker!==null||originalGoldCursor||shopHeld||originalTavern||shopSelector!==null||!Number.isInteger(slot)||slot<0||slot>8)return;
     const result=placeOriginalInventorySlotItem(originalSave,originalHeld,carrier,slot);
     if(!result){setOriginalStatus("Dieser Rucksackplatz kann den Gegenstand nicht übernehmen.");return;}
     setOriginalSave(result.bytes);setOriginalHeld(result.held?{...result.held,before:result.bytes}:null);
@@ -979,6 +983,12 @@ function PlaytestPage() {
   }
   function giveOriginalGround(carrier:number,handSlot?:9|10){
     if(!originalHeld || !originalSave||originalFormationMarker!==null)return;
+    if(originalGoldCursor){
+      if(originalGoldCursor.phase!=='held')return;
+      const result=transferOriginalPartyGold(originalSave,originalGoldCursor.source,carrier,originalGoldCursor.selection.gold);
+      if(!result){setOriginalStatus("Gold nicht übernommen. Einen lebenden, vorhandenen Empfänger wählen.");return;}
+      setOriginalSave(result.bytes);setOriginalHeld(null);setOriginalStatus(`Gold an Charakter ${carrier+1} übertragen.`);return;
+    }
     if(handSlot!==undefined&&originalHeld.id!==10){
       const result=placeOriginalHandItem(originalSave,originalHeld,carrier,handSlot,originalWeapons??undefined);
       if(!result){setOriginalStatus("Dieser Handplatz kann den Gegenstand nicht übernehmen.");return;}
@@ -1001,6 +1011,22 @@ function PlaytestPage() {
     if(!result){setOriginalStatus("Dieser Originalcharakter kann den Gegenstand nicht aufnehmen (nicht vorhanden, nicht handlungsfähig, Gepäck voll oder ungeklärter Tausch).");return;}
     setOriginalSave(result.bytes);setOriginalHeld(result.held===null?null:{id:result.held,before:result.bytes});
     setOriginalStatus(result.held!==null ? `Gegenstände getauscht. Objekt ${result.held} bleibt am Cursor.` : originalHeld.id===10 ? `Goldfund an Charakter ${carrier+1} übertragen.` : `Originalobjekt ${originalHeld.id} liegt ${handSlot===undefined?'im Gepäck':`in Handplatz ${handSlot}`} von Charakter ${carrier+1}.`);
+  }
+  function startOriginalPartyGold(source:number){
+    if(!originalSave||originalHeld||shopHeld||originalTavern||selectedGroundItemId||shopSelector!==null||!readOriginalCarrier(originalSave,source).present)return;
+    setOriginalHeld({id:-7,before:originalSave,gold:{source,selection:beginOriginalGoldSelection(0),phase:'select'}});
+    setOriginalStatus(`Goldauswahl für Charakter ${source+1}.`);
+  }
+  function changeOriginalPartyGold(action:'plus'|'minus'|'all'){
+    if(!originalSave||!originalHeld||!originalGoldCursor||originalGoldCursor.phase!=='select')return;
+    const balance=readOriginalPartyGold(originalSave,originalGoldCursor.source);
+    const selection=action==='all'?selectAllOriginalGold(originalGoldCursor.selection,balance):originalGoldSelectionInput(originalGoldSelectionInput(originalGoldCursor.selection,balance,{button:1,x:action==='plus'?190:225,y:90}).state,balance,{button:0,x:0,y:0}).state;
+    setOriginalHeld({...originalHeld,gold:{...originalGoldCursor,selection}});
+  }
+  function holdOriginalPartyGold(position:{x:number;y:number}){
+    if(!originalHeld||!originalGoldCursor||originalGoldCursor.phase!=='select'||originalGoldCursor.selection.gold.every(word=>word===0))return;
+    setOriginalHeld({...originalHeld,gold:{...originalGoldCursor,phase:'held'}});setHeldItemStart(position);
+    setOriginalStatus("Gold am Cursor. Empfänger wählen.");
   }
   function changeOriginalFormation(col:number,row:number,position:{x:number;y:number}){
     if(!originalSave||shopHeld||originalTavern||shopSelector!==null||selectedGroundItemId||originalHeld&&originalFormationMarker===null)return;
@@ -1308,6 +1334,17 @@ function PlaytestPage() {
     {originalStatus && <p role="status">{originalStatus}</p>}
     {originalSave && <div className="toolbar"><button disabled={!!originalHeld || !!shopHeld || !!originalTavern || !originalView || level?.grid?.game!=="ishar2"} onClick={exportOriginalSave}>Geänderten Spielstand exportieren</button><button disabled={!!originalHeld || !!shopHeld || !!originalTavern} onClick={()=>{setOriginalSave(null);setOriginalStatus("");}}>Originalspielstand schließen</button></div>}
     {originalHeld && [9,10].includes(originalHeld.id) && <button onClick={returnOriginalGround}>Gehaltenes Originalobjekt vor der Gruppe ablegen</button>}
+    {originalGoldCursor&&<section className="stone-card" aria-label="Originalgoldübertragung">
+      <h2>Gold übertragen · Charakter {originalGoldCursor.source+1}</h2>
+      <p>Ausgewählt: {originalGoldCursor.selection.gold[0]*1000+originalGoldCursor.selection.gold[1]} Gold</p>
+      {originalGoldCursor.phase==='select'?<div className="toolbar">
+        <button onClick={()=>changeOriginalPartyGold('plus')} aria-label="Goldauswahl +1">+1</button>
+        <button onClick={()=>changeOriginalPartyGold('minus')} aria-label="Goldauswahl -1">−1</button>
+        <button onClick={()=>changeOriginalPartyGold('all')}>Alles auswählen</button>
+        <button disabled={originalGoldCursor.selection.gold.every(word=>word===0)} onClick={event=>holdOriginalPartyGold({x:event.clientX,y:event.clientY})}>Gold an Cursor übernehmen</button>
+        <button onClick={returnOriginalGround}>Goldauswahl abbrechen</button>
+      </div>:<><p>Empfänger wählen. Das Gold wird erst bei erfolgreicher Übergabe abgebucht.</p><button onClick={returnOriginalGround}>Goldübergabe abbrechen</button></>}
+    </section>}
     {originalSave&&originalFormation&&<section className="stone-card" aria-label="Originalformation">
       <h2>Formation</h2><p>Belegtes Feld anklicken, dann ein Zielfeld wählen. Ein belegtes Ziel tauscht die Marker.</p>
       {originalFormationMarker!==null&&<p role="status">Formationsmarker Charakter {originalFormationMarker} wird gehalten.</p>}
@@ -1322,17 +1359,18 @@ function PlaytestPage() {
       <div className="module-grid">{Array.from({length:5},(_,carrier)=>{
         const person=readOriginalCarrier(originalSave,carrier);
         return <article key={carrier}><h3>Charakter {carrier+1}{person.present?'':' · leer'}</h3>
-          {person.present && <><p>Vitalität: {person.hp} · Gold: {person.money[0]*1000+person.money[1]}</p><p>Nahrung: {person.food} · Rüstung: {person.armour}</p><button aria-expanded={originalHandPanels[carrier]??false} onClick={()=>setOriginalHandPanels(panels=>panels.map((open,index)=>index===carrier?!open:open))}>Charakter {carrier+1}: Hand-/Ausrüstungspanel {originalHandPanels[carrier]?'schließen':'öffnen'}</button><ol>{person.slots.map((code,index)=>{
+          {person.present && <><p>Vitalität: {person.hp} · Gold: {readOriginalPartyGold(originalSave,carrier)[0]*1000+readOriginalPartyGold(originalSave,carrier)[1]}</p><p>Nahrung: {person.food} · Rüstung: {person.armour}</p><button disabled={!!originalHeld||!!shopHeld||!!originalTavern||!!selectedGroundItemId||shopSelector!==null} onClick={()=>startOriginalPartyGold(carrier)}>Charakter {carrier+1}: Gold übertragen</button><button aria-expanded={originalHandPanels[carrier]??false} onClick={()=>setOriginalHandPanels(panels=>panels.map((open,index)=>index===carrier?!open:open))}>Charakter {carrier+1}: Hand-/Ausrüstungspanel {originalHandPanels[carrier]?'schließen':'öffnen'}</button><ol>{person.slots.map((code,index)=>{
             if(index>=9&&!originalHandPanels[carrier]||index===11||index>=13)return null;const shown=index===12&&code!==0?code-1:code;
             return <li key={index}>
             {index===9||index===10?`Handplatz ${index}: `:index===12?'Ausrüstungsplatz 12: ':''}{code===0?'leer':code===-125?'für Zweihandwaffe reserviert':`Objekt ${shown}${index!==12&&code>=-59&&code<=-49?` · ${person.stacks[code+59]} Stück`:''}`}
             {index<=10&&(transferableOriginalInventoryCode(code)||originalStackCode(code)) && <button disabled={!!originalHeld||!!shopHeld||!!originalTavern||!!selectedGroundItemId||shopSelector!==null} onClick={event=>takeOriginalInventory(carrier,index,{x:event.clientX,y:event.clientY},originalStackCode(code))}>Charakter {carrier+1}, Platz {index+1}: {originalStackCode(code)?'Ein Stück':'Objekt'} {code} aufnehmen</button>}
-            {originalHeld&&originalFormationMarker===null&&originalHeld.id!==10&&index<=8&&<button disabled={!!shopHeld||!!originalTavern||shopSelector!==null||!placeOriginalInventorySlotItem(originalSave,originalHeld,carrier,index)} onClick={()=>giveOriginalBackpack(carrier,index)}>Charakter {carrier+1}: Rucksackplatz {index} {code===0?'übernehmen':originalHeld.quantity!==undefined?'übergeben':'tauschen'}</button>}
+            {originalHeld&&originalFormationMarker===null&&!originalGoldCursor&&originalHeld.id!==10&&index<=8&&<button disabled={!!shopHeld||!!originalTavern||shopSelector!==null||!placeOriginalInventorySlotItem(originalSave,originalHeld,carrier,index)} onClick={()=>giveOriginalBackpack(carrier,index)}>Charakter {carrier+1}: Rucksackplatz {index} {code===0?'übernehmen':originalHeld.quantity!==undefined?'übergeben':'tauschen'}</button>}
             {code!==0&&index===12&&<button disabled={!!originalHeld||!!shopHeld||!!originalTavern||!!selectedGroundItemId||shopSelector!==null} onClick={event=>takeOriginalInventory(carrier,index,{x:event.clientX,y:event.clientY})}>Charakter {carrier+1}: Ausrüstung {shown} ablegen</button>}
-            {originalHeld&&originalFormationMarker===null&&(index===9||index===10)&&<button disabled={(originalHeld.id!==10&&!placeOriginalHandItem(originalSave,originalHeld,carrier,index,originalWeapons??undefined))||person.hp<=0} onClick={()=>giveOriginalGround(carrier,index)}>Charakter {carrier+1}: Handplatz {index} {code===0||originalHeld.id===10?'übernehmen':originalHeld.quantity!==undefined?'übergeben':'tauschen'}</button>}
-            {originalHeld&&originalFormationMarker===null&&index===12&&<button disabled={originalHeld.quantity!==undefined||!placeOriginalEquipmentItem(originalSave,originalHeld.id,carrier,12)} onClick={()=>giveOriginalEquipment(carrier)}>Charakter {carrier+1}: Ausrüstungsplatz 12 {code===0?'übernehmen':'tauschen'}</button>}
+            {originalHeld&&originalFormationMarker===null&&!originalGoldCursor&&(index===9||index===10)&&<button disabled={(originalHeld.id!==10&&!placeOriginalHandItem(originalSave,originalHeld,carrier,index,originalWeapons??undefined))||person.hp<=0} onClick={()=>giveOriginalGround(carrier,index)}>Charakter {carrier+1}: Handplatz {index} {code===0||originalHeld.id===10?'übernehmen':originalHeld.quantity!==undefined?'übergeben':'tauschen'}</button>}
+            {originalHeld&&originalFormationMarker===null&&!originalGoldCursor&&index===12&&<button disabled={originalHeld.quantity!==undefined||!placeOriginalEquipmentItem(originalSave,originalHeld.id,carrier,12)} onClick={()=>giveOriginalEquipment(carrier)}>Charakter {carrier+1}: Ausrüstungsplatz 12 {code===0?'übernehmen':'tauschen'}</button>}
           </li>})}</ol></>}
-          {originalHeld && originalFormationMarker===null && <button disabled={!person.present||person.hp<=0} onClick={()=>giveOriginalGround(carrier)}>Charakter {carrier+1}: {originalPortraitItemDestination(originalHeld.id,originalHandPanels[carrier]??false)==='hand-panel'?'Handplatz wählen':'Originalobjekt übernehmen'}</button>}
+          {originalHeld && originalFormationMarker===null && !originalGoldCursor && <button disabled={!person.present||person.hp<=0} onClick={()=>giveOriginalGround(carrier)}>Charakter {carrier+1}: {originalPortraitItemDestination(originalHeld.id,originalHandPanels[carrier]??false)==='hand-panel'?'Handplatz wählen':'Originalobjekt übernehmen'}</button>}
+          {originalGoldCursor?.phase==='held'&&<button disabled={!person.present||person.hp<=0} onClick={()=>giveOriginalGround(carrier)}>Charakter {carrier+1}: Gold übernehmen</button>}
           {shopHeld && <button disabled={!person.present} onClick={()=>giveShopPurchase(carrier)}>Charakter {carrier+1}: Ware übernehmen</button>}
         </article>;
       })}</div>
@@ -1411,7 +1449,7 @@ function PlaytestPage() {
         })}
       </div>
 
-      {originalHeld && <HeldGroundItemCursor symbolOnly={originalFormationMarker!==null} item={{id:`original-${originalHeld.id}`,name:originalFormationMarker!==null?`Formationsmarker Charakter ${originalFormationMarker}`:`Originalobjekt ${originalHeld.id}${originalHeld.quantity!==undefined?` · ${originalHeld.quantity} Stück`:''}`,description:"Originales Bodenobjekt",assetId:originalFormationMarker!==null?undefined:originalAsset(originalHeld.id===9?115:originalHeld.id===10?90:shopResources[originalHeld.id]??-1)?.id}} pack={pack} position={heldItemStart}/>}
+      {originalHeld && originalGoldCursor?.phase!=='select' && <HeldGroundItemCursor symbolOnly={originalFormationMarker!==null||!!originalGoldCursor} item={{id:`original-${originalHeld.id}`,name:originalGoldCursor?`Gold ${originalGoldCursor.selection.gold[0]*1000+originalGoldCursor.selection.gold[1]}`:originalFormationMarker!==null?`Formationsmarker Charakter ${originalFormationMarker}`:`Originalobjekt ${originalHeld.id}${originalHeld.quantity!==undefined?` · ${originalHeld.quantity} Stück`:''}`,description:"Originales Bodenobjekt",assetId:originalFormationMarker!==null||originalGoldCursor?undefined:originalAsset(originalHeld.id===9?115:originalHeld.id===10?90:shopResources[originalHeld.id]??-1)?.id}} pack={pack} position={heldItemStart}/>}
       {shopHeld && <HeldGroundItemCursor item={{id:`purchase-${shopHeld.objectCode}`,name:`Objekt ${shopHeld.objectCode}`,description:'Ware',assetId:shopResources[shopHeld.objectCode]===undefined?undefined:originalAsset(shopResources[shopHeld.objectCode]!)?.id}} pack={pack} position={heldItemStart}/>}
       {selectedGroundItemId && <HeldGroundItemCursor key={selectedGroundItemId} item={heldItem} pack={pack} position={heldItemStart}/>}
 

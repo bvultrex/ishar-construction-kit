@@ -257,3 +257,12 @@ Hoth hat über Cupero einen ausgewiesenen Zwischenstand geliefert, aber keinen a
 Unabhängiger nächster Produktpfad: originale5×5-Formation SAV7111..7135 mit Aufnahme, Platzieren und Tausch. Negative transiente Marker teilen den bereits gesperrten Originalcursor; normale Itemaktionen und Gitter sind gegenseitig gesperrt. Kein HP-/Klassengate am Gitter, keine Sortierung oder Identitätsänderung.1025 quellenfreie Fälle samt Fremdbytes/Deadmarker/Subarrays, lokaler IO-/MAIN-/FRISE-Vertrag, Typecheck und Build bestanden; neuer quellenfreier Test in CI. Historischer nativer Formationsbericht selektiv übernommen, keine neue Original-EXE-Ausführung.
 
 Browser4191: Verschieben,2↔5-Tausch, leere Zelle, Marker einer Figur mit HP0 und Cursorinterlocks geprüft. Vollständiger Export/Reload exakt f12ff50d9356f20bb534d1dd4fd8aa5c64666ed97c9f0741927075df471868a8; HP/Klassen/IDs unverändert.5×5-Ansicht anhand privatem Screenshot visuell geprüft. Details und verbleibende Grenzen: [Formation](ORIGINAL_FORMATION.md). Natürliche Todesbereinigung, Kampfrelevanz und pixelidentisches Original-HUD bleiben offen.
+
+
+## Gesamtstand konsolidiert; Grok nicht verfügbar
+
+Nutzer meldet Grok ohne Credits/nicht verfügbar. Keine weitere Grok-Abfrage oder neue externe Aufgabe; offene Originalbelege bleiben offen. Letzter geholt/veröffentlichter Bericht257fd54 ist Alderaans Nachtrag104, nicht ein neuer Hoth-Abschluss. Der Bericht ist selektiv übernommen und an lokale FRISE-/IO-Bytes gebunden. Hoths WIU-Auswertung und hashgleicher Tavernenexport bleiben ohne Abschlussbericht.
+
+Bereits angefangenen Party-Goldpfad abgeschlossen: signedReader, Auswahl/All, Cursor-7, Zielgate, debitFlagprüfung vorWrites, Quellwrite vorZielneulesung, Selbsttransfer und Überlauf.907 quellenfreie Fälle, lokalerOriginalvergleich, Commerce-/7500Tavernenregressionen, Typecheck und Build bestanden. Browser4192 mit Abbruch/Selbst/Teil/All/Überlauf/Nullquelle/Zielgates/Locks und vollständigem Export/Reload bytegleich480bc07caefbed0b8cad75bbb6c8db7d6d951ba9555d9f473bb4a14ef6aff401. SignedPartyanzeige korrigiert, ältere unsignedCommerce-/Savecodec-Semantik nicht pauschal geändert; dortige Überlaufrandfälle bleiben offen. Details: [Party-Gold](ORIGINAL_PARTY_GOLD.md).
+
+Die neue [Projektübersicht](PROJECT_STATE.md) trennt gesicherte Teilabläufe, große Restlücken, Lieferstand und fehlende native Abnahmen. Kein vollständiger Spielnachbau und keine Gesamtquote behauptet; Ishar1-Produktintegration liegt deutlich hinter Ishar2.

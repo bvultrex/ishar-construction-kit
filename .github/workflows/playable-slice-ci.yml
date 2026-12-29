@@ -40,6 +40,7 @@ jobs:
           npm run test:original-code16-adapter
           npm run test:original-backpack-slot
           npm run test:original-formation
+          npm run test:original-party-gold
           npm run test:original-equipment-transfer
           npm run test:original-tavern-food
           npm run test:original-tavern-payment
