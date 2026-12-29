@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–149 (§5.4r–§5.4dm) warten auf Codex. **Welle 18–21 abgeschlossen (Welle 21 Hoth: `P1/P2/P5/P8/P12/PD7` & Sentinel `2a/2b`); Welle 22–23 (`D10/D11/E15/E16`, `C13-B/A13-B/A8-neg/T8/T3-UI`) für Alderaan abgeschlossen.** Native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–150 (§5.4r–§5.4dn) warten auf Codex. **Welle 18–21 abgeschlossen (Welle 21 Hoth: `P1/P2/P5/P8/P12/PD7` & Sentinel `2a/2b`); Welle 22–23 (`D10/D11/E15/E16`, `C13-B/A13-B/A8-neg/T8/T3-UI`) für Alderaan abgeschlossen.** Native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -1330,6 +1330,19 @@ Bericht: `docs/reconstruction/grok-reports/hoth/objet-pickup-native-3.md`. **Ish
   - **`DEV-N01` bestätigt:** `original-ground-runtime.ts` weiter auf `[9, 10]` beschränkt; alle fünf Konvertierungen (`1/7/11/23/35`) sowie erhöhte Sprite-Hitboxen (`id = 7, 23`) fehlen.
   - **`DEV-S03` nun nativ bestätigt:** `originalPortraitItemDestination` und `receiveOriginalGround` prüfen `id === 10` statt `Math.abs(id) === 10` (blockiert `-10` aus Welt-ID `35`).
   - **`DEV-N03` bestätigt:** `quantity < 1`-Ablehnung blockiert nach dem symmetrischen `-49`-Quirk (`SW-OBJ26`) den Porträt-Drop mit `quantity === 0`; Sentinel-Ablehnung für `-90` und gespiegelter Handtausch (`h9 <-> h10`) passen statisch.
+
+### 5.4dn Nachtrag 150 – Ishar 2: Abdeckungsmatrix-Update nach N141/N143/N147/N149 & Partition der 26 offenen Fälle (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/ishar2-coverage-update.md`. **Ersetzt die Summen aus N139 (`§5.4dc`) und N140 (`§5.4dd`) als aktueller Abdeckungsstand** (rein statische Fortschreibung, keine native Kit-Abnahme; `Δ_G` symbolisch):
+
+- **known – Aktueller Abdeckungsstand (`G01–G21`):**
+  - **Altmatrix-Kern (`174` Fälle):** **`148` nativ** (`+13`), **`17` statisch** (`-8`), **`9` pending** (`-5`, alle `G01`) → **`26` offen** (`148 + 17 + 9 = 174`).
+  - **Gesamt inkl. `SW-OBJ10` (N141):** **`175` Fälle** (`149` nativ, `17` statisch, `9` pending).
+  - **100 % nativ abgeschlossene Lücken:** `G03` (13/13), `G04` (13/13), `G05` (16/16), `G06` (8/8) und `G07` (7/7).
+- **known – Vollständige 1:1-Partition aller `26` offenen Fälle (`0` ohne Bündel, `0` Doppelzuordnungen):**
+  - **Hoth (`7` pending):** `3a` (`P6, P9, P11, P13, P18`) und `3b` (`P19, P26`).
+  - **Alderaan (`2` pending):** `S1` (`P21 / PP3MN`, `P20 / RELICMAN`).
+  - **Noch unvergeben (`17` statisch):** `4A` (`M1, M4, M5`, wie in N142), `4B` (`M2, M3` [2 Teilrezepte `M3-A`/`M3-B`], wie in N142), `5a` (`K17`), `B7` (`PP3BAN.IO`, N145) und **Bündel `6`** (`6a`–`6d`: `D13, W11, H4, W23, W24, D12, W25, W26, W27, K6`).
 
 ### 5.5 Danach
 
