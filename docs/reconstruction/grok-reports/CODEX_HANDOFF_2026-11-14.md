@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–132 (§5.4r–§5.4cv) warten auf Codex. **Welle 18 abgeschlossen; Welle 19 und Welle 20 für Alderaan abgeschlossen.** Laufend: Quesh `world-trigger-test-contract.md`, Hoth `objet-pickup-native-2.md` (nativ), Alderaan `world-trigger-followup-native.md` (nativ); native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–133 (§5.4r–§5.4cw) warten auf Codex. **Welle 18 abgeschlossen; Welle 19 und Welle 20 für Alderaan abgeschlossen.** Laufend: Quesh `ishar2-kit-gap-register.md`, Hoth `objet-pickup-native-2.md` (nativ), Alderaan `world-trigger-followup-native.md` (nativ); native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -1138,6 +1138,17 @@ Bericht: `docs/reconstruction/grok-reports/quesh/objet-pickup-test-contract.md`.
   - `src/lib/ishar/original-ground-runtime.ts`: `originalGroundPickupBounds` (Z. 8–13), `originalGroundSprites` (Z. 18–27, harter Filter `![9, 10].includes(item.id)` und `view.map !== 1`), `pickOriginalGround` (Z. 28–34, keine `OBJET.IO`-Konvertierung / kein `T4bbc` / kein `Save 14/16`), `dropOriginalGround` (Z. 39–49) und `receiveOriginalGround` (Z. 51–74).
   - `src/routes/playtest.tsx`: `originalGroundLayer`/`select` (Z. 1025–1038, setzt `setOriginalHeld({ id: sprite.id, ... })` ohne Konvertierung und ohne `quantity`), Porträt-/Hand-Ablage (Z. 1000, Sonderpfad nur für `id === 10`), Ablege-Button (Z. 1310, `[9, 10]`).
   - Nachgelagerte Module (`save-world-items.ts`, `original-stack-runtime.ts`, `original-hand-runtime.ts`) decken `-49` (Cap `20`, Teil-Transfer, Hand-Swap) und `-90` laut N127 bereits ab; Codex kann die Lücke direkt an den obigen Stellen schließen.
+
+### 5.4cw Nachtrag 133 – Ishar 2: Codex-Testvertrag für Welt-Trigger und Türformen (`W1–W27`) (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/world-trigger-test-contract.md`. **Ishar 2, rein statischer Codex-Testvertrag** (Synthese aus N98, N113 und N131 gegen Kit `d4fa015` per `git show`/`git grep`; vollständig synthetische Testwerte, keine Item- oder Figurennamen):
+
+- **known – 27 synthetische Testfälle (`W1–W27`):** `19` nativ belegt (`W1–W7` T1–T3 inkl. Gegenproben aus N131; `W8–W10`, `W12`, `W14–W15`, `W17–W22` aus N113), `6` statisch aus N98 (`W11` T4-Ablehnung, `W23–W24` Sockel `mat 69`, `W25–W27` Szenenmodus `L_00c3e` & Normalmodus-Randbereich), `2` `pending` (`W13` T5 ohne aktive Szene `35`, `W16` T6-Folgeaktion `0x008a` Modus `2` inkl. `facing`-Abgleich `2` vs. `3` — Alderaan in Arbeit).
+- **known – Exakte Kit-Lücken mit Zeilennummern (`d4fa015`):**
+  - `src/lib/ishar/door-mechanics.ts`: `useOnDoorForm` (Z. 92–103) und `nicheObject` (Z. 63–73) ohne Aufrufer im gesamten `src/` (`playtest.tsx` Z. 38 importiert beide nicht), keine Save-Writes nach `Save[7389/7410/7411]` bzw. `Save[7431+|B|-10]` und kein Lesen von `Save[80..81]`.
+  - `src/lib/ishar/original-ground-runtime.ts` (Z. 19, 22, 40, 52) & `src/routes/playtest.tsx` (Z. 957, 1000, 1025–1038, 1310): fest auf `map === 1` und Codes `[9, 10]` beschränkt; kein Dispatcher für `L_00a1f`, Türformen, Nischen (`map == 5`, `17..22`), Sockel oder Akteur-Übergaben.
+  - `src/lib/ishar/original-actor-signal.ts` (Z. 1–60): deckt ausschließlich `EATT.IO` ohne Save-Writes ab; T4 (Typ `30` inkl. Quirk `< -9`) und Typ `41` (Code `16`) fehlen vollständig.
+  - T5 (`B == 71`), T6 (`B == 89`), T7 (`scene == 9`), Sockel (`mat 69`) und Szenenmodus `L_00c3e` (`0x4aa0 == 1`) fehlen im gesamten `src/` vollständig.
 
 ### 5.5 Danach
 
