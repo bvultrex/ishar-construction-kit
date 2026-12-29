@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-26, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–101 (§5.4r–§5.4bq) warten auf Codex. Laufende Aufträge (Welle 18): Alderaan `party-gold-transfer-native.md`, Hoth `world-item-use-native.md`.
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–102 (§5.4r–§5.4br) warten auf Codex. Laufende Aufträge (Welle 18): Alderaan `party-gold-transfer-native.md`, Hoth `world-item-use-native.md`. Laufende Folgeaufträge: Hoth Hash-Prüfung des Tavernen-Exports (`0b05b0c`), Alderaan Inventar-Vertrag Ishar 1 (statisch).
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -801,6 +801,19 @@ Bericht: `docs/reconstruction/grok-reports/quesh/movement-clock-hunger-contract.
 - **known – Stufe-2-Tod:** `L_00ae6 → L_00c12` nur bei geänderter Parteiposition oder Sondermodus, nicht durch Drehen oder blockierten Schritt; Reihenfolge HP `0`, ID `-1`, Klasse `-1`, Gold `0/0`, `L_05f26`.
 - **known – Kit-Abgleich (`f2a77b9`):** Position lesen passt; `canStep` teilweise. Fehlen: Seitwärtsschritt, Schlaf-Gate, Kartenschutz, Entitätssperren, Hunger/Verhungern, Gift-Tick, Stufe 2. Drehen schreibt `Save 7` nicht; Uhr-Laufzeit fehlt (`hourTick` nicht aufgerufen).
 - **unknown:** reale Zeitbasis eines Uhr-Ticks, negative Nahrung, Modulo bei `Save 1301+c == 0`, Aufrufhäufigkeit des Timerblocks, eigene Wasser-Kennung.
+
+### 5.4br Nachtrag 102 – Testvertrag D1/D2: Nicht-Stapel auf Code `16` & `-125`-Freigabe (`FRISE.IO`) (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/code16-nonstack-swap-d1d2-contract.md`. Reproduzierbarer lokaler Testvertrag für die D1/D2-Korrektur; statische Analyse `FRISE.IO`, `IO.IO` und `PARAM.IO` gegen Kit `f2a77b9` (dort weiterhin unverändert); alle Beispielwerte synthetisch.
+
+- **known – MAIN↔Save-Abbildung:** Cursor-Code `0x2d16`, Stapelmengen `T4bbc` (`0x4bbc`) und Cursor-Entity `0x2fc0` sind flüchtig; persistent sind `Save 10..13`, Inventar `1036 + 30c + 2s` (Hand 9/10: `1054 + 30c` / `1056 + 30c`), Stapelzähler `7629 + 20c + j` und Rüstung `1336 + c`.
+- **known – D1 (bestätigter Datenverlust):** Nicht-Stapel auf Ziel `16` tauscht über `L_0315b`: Zielslot = gehaltener Code (`0x0328b`), Cursor = `16` (`0x0330c`), `Save 10/12` unverändert. Schild `-29..-26` in Hand `9/10` erhöht die Rüstung; Zweihandwaffe reserviert die freie Gegenhand mit `-125` oder bricht bei belegter Gegenhand ab (`0x02f0b`). Gleicher Tausch per Direktklick im Rucksack `0..8`, dort ohne Gegenhand-Freigabe, Reservierung und Rüstungsänderung. Kit schreibt stattdessen über `NaN` den Wert `0` nach `Save 10` oder `Save 12` und verwirft den Cursor (`placeOriginalHandItem` Z. 22–30); Rucksack-Direktklick fehlt.
+- **known – Abgrenzung:** `-59..-51` laufen in den Effektzweig; `-50`/`-49` brechen wegen `T4bbc != 0` ab (Kit passt in beiden Fällen); leerer Cursor ist Entnahme; Porträtablage `L_03bef` tauscht keinen belegten Slot.
+- **known – D2-Korrektur:** Das Original leert **nicht fest Hand 10**, sondern über `L_03b98` die **andere** Hand, falls dort `-125` steht – Hand 10 nur, wenn das Ziel Hand 9 ist (`0x03bb8`); bei Ziel Hand 10 wird Hand 9 geleert (`0x03bde`). Aufruf vor jeder weiteren Prüfung bei Ablage/Tausch (`0x02e32`) und bei Entnahme (`0x02c6d`). Die Formulierung „Original leert Hand 10 `-125 -> 0`“ ist daher unvollständig.
+- **known – Erreichbarkeit D2:** Ziel `16` mit anderer Hand `-125` entsteht über die FRISE-Ablage nicht (defensiver Grenzfall). Regulär erreichbar ist die Freigabe, wenn **gehaltenes `16`** auf eine Zweihandwaffe gelegt wird; das Kit lehnt gehaltenes `16` bereits ab und schreibt nichts.
+- **known – Waffenverbrauch:** `0x05219`/`0x0523c` löschen keine Zweihandwaffe (keine der 12 Zweihandwaffen hat in `PARAM.IO` Feld 3 `== 1`).
+- **Testfälle U1–U13 (synthetisch):** Nach der D1-Korrektur sollen U1–U5 dem Original entsprechen und U6 ohne Writes `null` liefern; U12/U13 nur bei Umsetzung der defensiven Freigabe; U11 gehört zur Freigabe von gehaltenem `16`.
+- **suspected / unknown:** unerreichbarer D2-Grenzfall im Gesamtspiel (`suspected`); indirekte `-125`-Writes ohne Literal (`unknown`).
 
 ### 5.5 Danach
 
