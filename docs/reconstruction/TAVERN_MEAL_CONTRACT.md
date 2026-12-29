@@ -19,3 +19,6 @@ Browser-/Persistenzabnahme auf Build0c414d6 geschlossen: unveränderte lokale S.
 ## Lauschen
 
 TAVERNE 0x00150 startet für Button1 TEXTIND mit Nachricht100+t und pausiert bis zum konsumierten Schließklick. Der Vorgang besitzt keine persistente Schreiboperation. Für t2 ist Nachricht102 samt deutschem Wortlaut nativ erfasst; andere Nachrichten bleiben im Browser ausdrücklich ohne behaupteten Wortlaut. `originalTavernRumour` bildet nur Selector und diesen einen Textbeleg ab. Der Playtest bietet „Lauschen“ als eigene Nachrichtenphase, sperrt dabei wie beim Essen Export, Laden, Bewegung und Inventar und kehrt danach unverändert ins Tavernenmenü zurück. Quellenfreier Selector-Test, hashgebundener lokaler TAVERNE-/TEXTIND-Prüfer, Typecheck und Build bestehen. Der reproduzierbare Browserfixture wird durch `prepare:original-tavern-listen-browser` erzeugt; Browser-/Export-/Reload-Abnahme ist noch offen.
+
+
+Lauschen-Browserabnahme: test:original-tavern-listen-browser prüft Nachricht102, transiente Exportsperre, Nachrichtenschluss, Austritt, vollständigen Export und erneutes Laden. Exporthash49c2bb82… entspricht bytegenau der Eingabe-S.SAV und dem separat vorbereiteten EXPECTED. Damit ist der zuvor offene Browser-/Export-/Reloadfall für t2 geschlossen. Andere Texte und native Mehrzahlerfälle bleiben getrennte Abnahmen.

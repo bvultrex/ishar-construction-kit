@@ -10,6 +10,9 @@ const image=readAlisModule(raw).image;
 const prefix=(at,hex)=>assert.equal(Buffer.from(image.slice(at,at+hex.length/2)).toString('hex'),hex,at.toString(16));
 const branch=(at,opcode,target)=>{assert.equal(image[at],opcode);let delta=image[at+1]|image[at+2]<<8|image[at+3]<<16;if(delta&0x800000)delta-=0x1000000;assert.equal(at+4+delta,target);};
 branch(0x2e2e,7,0x3580);branch(0x2e32,7,0x3b98);
+prefix(0x3053,'1f3820162d5000c54020162d4e00cd42363a14f20000'); // effect gate only -59..-51; otherwise normal swap
+prefix(0x3bb8,'1e000038125e40000a3a288e'); // clear opposite hand10 sentinel
+prefix(0x3bde,'1e000038125e4000093a288e'); // clear opposite hand9 sentinel
 branch(0x2f15,20,0x3012);branch(0x316e,10,0x3348);
 prefix(0x3161,'1f3806830126bc4b3a'); // any cursor count still positive -> no swap
 prefix(0x3212,'1e38125e4008000156003b26'); // old stack quantity to cursor

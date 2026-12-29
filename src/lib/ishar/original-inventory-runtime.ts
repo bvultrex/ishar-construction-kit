@@ -3,7 +3,7 @@ import {originalStackCode} from './original-stack-runtime.ts';
 import {originalWeaponCode,originalWeaponTwoHanded,type OriginalWeaponProfile} from './original-weapon-profile.ts';
 
 /** Nonstack codes without FRISE's separate two-handed weapon branch. */
-export const simpleOriginalInventoryCode=(code:number)=>Number.isInteger(code)&&(code===9||(code>=-89&&code<=-60)||(code>=-29&&code<=-25));
+export const simpleOriginalInventoryCode=(code:number)=>Number.isInteger(code)&&(code===9||code===16||(code>=-89&&code<=-60)||(code>=-29&&code<=-25));
 export const transferableOriginalInventoryCode=(code:number)=>simpleOriginalInventoryCode(code)||originalWeaponCode(code);
 const armour:Record<number,number>={[-89]:4,[-87]:3,[-85]:2,[-83]:1,[-79]:1,[-77]:6,[-75]:2,[-71]:12,[-69]:9,[-67]:7,[-65]:5,[-63]:3,[-61]:2,[-29]:6,[-28]:3,[-27]:2,[-26]:1,[-25]:4};
 export const originalItemArmour=(code:number)=>armour[code]??0;

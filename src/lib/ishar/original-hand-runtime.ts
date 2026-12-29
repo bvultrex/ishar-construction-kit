@@ -17,11 +17,14 @@ export function placeOriginalHandItem(bytes:Uint8Array,held:OriginalHeldItem,car
  if(!person.present||person.hp<=0||(slot!==9&&slot!==10)||old===undefined)return null;
  if(!incomingStack&&!transferableOriginalInventoryCode(id))return null;
  if(incomingStack?(!Number.isInteger(held.quantity)||held.quantity!<1||held.quantity!>limit(id)):held.quantity!==undefined)return null;
- // 03046..03150: slot code16 is a persistent effect converter, not an item
- // exchange. L_03580 has already returned without touching carrier counters.
- if(old===16){
-  if(id===-50||id===-49)return {bytes:Uint8Array.from(bytes),held:{id,quantity:held.quantity},accepted:0,swapped:false};
+ // 03046..03150: only incoming ingredient stacks convert at slot code16.
+ // Nonstacks follow the normal exchange, including weapon reservations.
+ // L_03580 skips carrier counters; L_03b98 still releases the opposite sentinel.
+ if(old===16&&incomingStack){
   const copy=Uint8Array.from(bytes),view=new DataView(copy.buffer,copy.byteOffset,copy.byteLength),quantity=held.quantity!;
+  const other=slot===9?10:9;
+  if(person.slots[other]===-125)view.setInt16(offsets.inventory+carrier*30+other*2,0,false);
+  if(id===-50||id===-49)return {bytes:copy,held:{id,quantity},accepted:0,swapped:false};
   if(id===-51)view.setInt16(10,-1,false);
   else {
    const at=id>=-55?10:12,multiplier=[1000,100,10,1][id>=-55?id+55:id+59]!;
