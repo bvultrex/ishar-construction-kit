@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` ist jetzt über `f2a77b9` hinaus (`da466ac` → `6e4ee7c` → `78326d8`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–104 (§5.4r–§5.4bt) warten auf Codex. Laufender Auftrag (Welle 18): Hoth `world-item-use-native.md`; danach Hoth Hash-Prüfung des Tavernen-Exports (`0b05b0c`).
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–105 (§5.4r–§5.4bu) warten auf Codex. Laufender Auftrag (Welle 18): Hoth `world-item-use-native.md`; danach Hoth Hash-Prüfung des Tavernen-Exports (`0b05b0c`). Laufende Aufträge (Welle 19): Alderaan `two-hand-release-native.md` (nativ, `-125`-Freigabe / Zweihand-Reservierung), Quesh `ishar1-ground-drop-pickup-contract.md` (statisch).
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -837,6 +837,18 @@ Bericht: `docs/reconstruction/grok-reports/alderaan/party-gold-transfer-native.m
 - **known – Eigenes, totes und ausgeschiedenes Porträt:** jeweils 0 Fachwrites. Bei totem Ziel bleibt der Münzcursor erhalten. Eigenes Porträt: statisch kein Test `Quelle == Ziel`, vermutlich Abzug und Gutschrift auf dieselbe Figur (`suspected` als Mechanismus).
 - **known – Kit-Abgleich (`6e4ee7c`/`78326d8`):** Offsets, signed Addition und Übertrag, Abzug und Betragsauswahl passen. **Abweichung 1:** keine eigene Funktion für die Ablage von Party-Gold auf ein Porträt (`L_0401c` → Cursor `-7` → Gate `0x043a0`). **Abweichung 2:** `original-commerce.ts:13` und `save-codec.ts:48-49` lesen Gold als `uint16`, daher ergibt `0x8000` im Kit `32768`, im Original `signed16` `-32768`.
 - **suspected / unknown:** doppelt gezählter Plus-Klick in `GLDA` (`suspected`); Anzeige eines negativen Tausenderworts im Charakterblatt (`unknown`); Beschleunigung der Schrittweite nur statisch belegt.
+
+### 5.4bu Nachtrag 105 – `OBJET.IO`: Umwandlung beim Aufheben vom Boden (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/objet-pickup-conversion-contract.md`. Statische Analyse `OBJET.IO` und `SOURIS.IO`, präzisiert Nachtrag 95; Kit-Abgleich rein statisch gegen **`d4fa015`**.
+
+- **known – Write-Reihenfolge:** zuerst Nullung `Save 736+id` → `336+id` → `536+id`, dann optionale `SOURIS`-Nebenwrites, Anlage der Cursor-Entität mit `MAIN 0x2d16 = id`, danach Umwandlung in `OBJET.IO` (nur Cursor-Modus `dirb(0x0d) != 0`): erst Zielcode, dann gegebenenfalls `T4bbc[Ziel+59]`. `Save 8039+id` und die persistenten Stapelzähler `Save 7629+20c+j` bleiben unverändert.
+- **known – Sonder-IDs `151..160`:** werden bereits von `SOURIS.IO` umgesetzt; `151` und `158` erzeugen keinen Cursor.
+- **known – Umwandlung:** `1 → -59`, `7 → -107`, `11..15 → -58`, `23 → -108`, `24 → -18`, `25..29 → -57`, `30..34 → -51`; `35..60 → -10` (Gold) mit `Save 14 = 10`, danach `Save 16 = 0`. Die Stapel `1`, `11..15`, `25..29` und `30..34` erhalten `T4bbc` = `1`; Mengenwrites sind Zuweisungen, keine Additionen. Übrige IDs sowie `128..199` bleiben unverändert.
+- **known – `61..80`:** `oprnd` ist deterministisch mit der Welt-ID als Seed (kein transienter RNG-Zustand, kein `ornd`): Ergebnis `oprnd(2) == 0` → `-90`, sonst `-49` mit `T4bbc[10] = oprnd(10) + 8` (`8..17`). Präzisiert die frühere Kurzfassung „zufällig“.
+- **suspected – Zuordnung je ID `61..80`:** die im Bericht aufgeführte Tabelle wurde aus der Formel abgeleitet (C-Referenz des Operators) und ist bis zu einer nativen Prüfung nicht bestätigt.
+- **known – Kit-Abgleich (`d4fa015`):** Pickup-Nullung passt; die Umwandlung fehlt vollständig. `original-ground-runtime.ts` bietet nur `9` und `10` an (beide bleiben auch im Original unverändert), `playtest.tsx` übernimmt die Sprite-ID direkt als gehaltenen Code.
+- **Testfälle P1–P21:** synthetische Abdeckung aller Umwandlungszweige und Grenz-IDs.
 
 ### 5.5 Danach
 
