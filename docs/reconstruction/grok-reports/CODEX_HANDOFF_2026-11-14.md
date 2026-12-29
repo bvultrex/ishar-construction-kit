@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–121 (§5.4r–§5.4ck) warten auf Codex. **Welle 18 abgeschlossen.** Laufende Aufträge (Welle 19): Alderaan `two-hand-release-native.md` (nativ, `-125`-Freigabe / Zweihand-Reservierung), Hoth `objet-pickup-native.md` (nativ), Quesh `ishar1-area-saveload-contract.md` (statisch).
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–122 (§5.4r–§5.4cl) warten auf Codex. **Welle 18 abgeschlossen.** Laufende Aufträge (Welle 19): Alderaan `two-hand-release-native.md` (nativ, `-125`-Freigabe / Zweihand-Reservierung), Hoth `objet-pickup-native.md` (nativ), Quesh `ishar1-typed-codec-contract.md` (statisch).
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -1028,6 +1028,15 @@ Bericht: `docs/reconstruction/grok-reports/quesh/ishar1-world-npc-contract.md`. 
 - **known – Item `-39` / NPC `40` (`Save 18..19`):** Anlegen/Ablegen von `-39` in `FRISE.IO` schaltet `0x3ffe` (`1`/`0`, ohne Item-Verbrauch); `DPLT.IO L_00117` schaltet bei Zustandswechsel exklusiv NPC `40` zwischen Position A (`0x22f2 = -1`, `0x3a48 = 0`) und Position B (`0x22f2 = -30`, `0x3a48 = 1`).
 - **known – Lebenszustand & Respawn:** Feste NPCs `0..59` haben **keinen Respawn** (`0x1b22 = 0` bleibt dauerhaft). Dynamischer Pool **`60..69`** wird bei Wechsel von `0x3eac`, `0x41e6` (Zone `12`/`15`) oder `0x1508` (Zone `13`/`14`) durch `L_008f1` genullt und durch `L_00b7f` inkl. neuer HP, Position, Heimat und Zone aus `0x4048` neu besiedelt.
 - **known – Kit-Abgleich (`d4fa015`):** `original-actor-ai.ts` bildet nur Ishar-2-`EATT.IO`-Gates (`50..109`) ab; eine Ishar-1-`DPLT.IO`-Laufzeit fehlt. Synthetische Testfälle TF-01..TF-06.
+
+### 5.4cl Nachtrag 122 – Ishar 1: Gebiets-/Zonenwechsel, Speichern/Laden & Neues Spiel (`MAIN.IO` / `GERDEP.IO` / `SOS*.IO` / `PARAM.IO`) (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/ishar1-area-saveload-contract.md`. **Ishar 1, rein statische Analyse**; die SAV-Schreibsperre wurde eingehalten (keine Ishar-1-Save-Datei geschrieben). Kit-Abgleich rein statisch gegen **`d4fa015`**.
+
+- **known – Positionsadressen & Zonenwechsel (`GERDEP.IO` / `TELEP.IO`):** Ishar-1-Header-Skalare (`BE16`): `Save 2..3` (`X`), `4..5` (`Y`), `6..7` (Blick), `8..9` (Zone `1..15`), `24..25` (`0x41e6` Untergebiet), `32..33` (`0x3eac` Gebiet/Szene). Kachel-Übergang (z. B. `-82`) schreibt in Reihenfolge `0x3eac` → `X` → `Y` → `Zone` → Signal `14` an `MAIN` → `0x3646`. `TELEP.IO` ist nur ein Einmal-Trigger (`0x421e: 0 → 1`), kein allgemeiner Zonenwechsel. Über Zonenwechsel bleiben Party, Bodentabelle (`Save 34/162/290`), tote feste NPCs `0..59` und Welt-/Türflags persistent; Karten-Arrays, Zonen-Entitäten und Pool `60..69` werden neu aufgebaut.
+- **known – Speichern/Laden (`MAIN.IO` / `SOS*.IO`) & Post-Load-Guard:** Roh-Save **`5216` Bytes** (`107` Felder: `17` `BE16`-Skalare + `90` Rohblöcke) **ohne Header, Version oder Prüfsumme**; freier DOS-Dateiname `<1..8 Zeichen>.SAV` ohne feste Slot-Nummern (`Save 0..1` unbenutzt). Direkt nach `cfclose` synchronisiert `MAIN.IO` `0x422e = 0x41e6` und `0x422f = 0x3eac` (**Post-Load-Guard**, verhindert sofortigen `DPLT`-Pool-Respawn) und baut die Zone via `L_030b7` neu auf.
+- **known – Neues Spiel (`PARAM.IO`):** Feste 5-Phasen-Initialisierungsreihenfolge (Vor-Belegung → systematische Nullung aller 5 Slots inkl. Timer, Matrix, Alchemie-Flags, Stapel/Zauber/Icons → globale Skalare → Startfigur Slot `0` → statische Tabellen).
+- **known – Kit-Abgleich (`d4fa015`):** `ishar1-save-layout.ts` stimmt im Rohlayout (`107` Felder, `5216` B, Offsets/Breiten/BE16-Skalare) zu **100 %** überein; alle `90` Block-Felder sind jedoch noch als `opaque` modelliert (typisierter High-Level-Codec sowie Zonenwechsel-/Neuspiel-/Post-Load-Laufzeit fehlen). Synthetische Testfälle TF-01..TF-05.
 
 ### 5.5 Danach
 
