@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–156 (§5.4r–§5.4dt) warten auf Codex. **Welle 18–21 & Welle 24 Hoth (`3a/3b`: komplett nativ inkl. Korrektur `P18/P19` in N156) abgeschlossen; Welle 22–26 (`D10/D11/E15/E16`, `C13-B/A13-B/A8-neg/T8/T3-UI`, `S1`, `4A/4B`, `5a`) für Alderaan abgeschlossen.** Native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–157 (§5.4r–§5.4du) warten auf Codex. **Welle 18–21 & Welle 24 Hoth (`3a/3b`: komplett nativ inkl. Korrektur `P18/P19` in N156) abgeschlossen; Welle 22–27 (`D10/D11/E15/E16`, `C13-B/A13-B/A8-neg/T8/T3-UI`, `S1`, `4A/4B`, `5a`, `6b`) für Alderaan abgeschlossen (`K6` Nachprobe mit Debug-Build freigegeben).** Native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -1396,6 +1396,17 @@ Bericht: `docs/reconstruction/grok-reports/quesh/ishar2-p18-p19-analysis.md`. **
 - **known — Hinweis für Codex:** Das Kit darf Welt-IDs **`81..110` NICHT aufhebbar machen** — dies ist originalgetreu. Nur **`1..7` und `9..80`** sind reguläre Boden-Pickups.
 - **known — KORREKTUR `P18`/`P19` (N132/N142) & Coverage (N150):** `P18` (`81`) und `P19` (`110`) sind **Negativ-/Grenzproben mit `0` Fachwrites** (Gegenprobe: `id = 80` als letzte implementierte ID). Hoths Beobachtung in **N154 (`§5.4dr`: `0` Fachwrites, Boden bleibt belegt)** ist damit nativ als **konsistentes Originalverhalten** zu werten. In der Abdeckung (**N150**) sind damit **`P6`, `P9`, `P11`, `P13`, `P18`, `P19` und `P26` sämtlich nativ** (`G01`-`3a`/`3b` komplett).
 - **known — `P11` (ID `30`) Hitbox belegt:** `OBJET.IO L_004db` (`cput 232`, `cforme 59`, `@0x10396`) ergibt Bildschirm-Box **`x ∈ [120, 137]`, `y ∈ [109, 128]`** (`18 × 20 px`). Die Frontzellenmitte `(128, 118)` liegt exakt mittig darin (ebenso Hoths Treffer `(122, 112)`); eine erhöhte Hitbox liegt nicht vor.
+
+### 5.4du Nachtrag 157 – Ishar 2: Native Verifikation Bündel `6b` (`W23`, `W24`, `D12`) & Bündel `6d` (`K6`) (Alderaan, Welle 27)
+
+Bericht: `docs/reconstruction/grok-reports/alderaan/wave27-bundle6b-6d.md`. **Ishar 2 nativ (DOSBox-X `2025.02.01`, alle Läufe mit Patch, Reloads `WSYAAR`/`WSYBAR` mit `0` Fachwrites, `311/311` Originaldateien bitidentisch)** gegen statischen Kit-Abgleich `d4fa01598c68` (keine native Kit-Abnahme). **Schließt Bündel `6b` nativ ab (`W24-B` nur statisch) und ergänzt das Abweichungsregister N144 (`§5.4dh`):**
+
+- **known nativ – Bündel `6b` geschlossen (`W23`, `W24-A`, `D12` + `D12`-Gegenprobe):**
+  - **`W23` (`mat 69` positiv):** Code `3` schreibt exakt `Save 107: 0 -> 3` (erster freier Slot in `MAIN 0x50ae`, `Save 106` bleibt `2`, `108..110` bleiben `0`) + 4-Feld-Drop auf `(r_0, c_0, map=4, dir_0)`, Cursor `0`.
+  - **`W24-A` & `D12`:** Fremdcode `9` auf `mat 69` erzeugt **0 Fachwrites** (`Save 106..110`, `World[9]` und Nachbar-Sentinels `World[10]` unverändert; `SOURIS.IO 0x008cb -> L_00a1b` überspringt den Boden-Drop).
+  - **`W24-B` (statisch `known`, nativ `unknown`) & `D12`-Gegenprobe (`known`):** Bei `Save 106..110 = [2..6]` schließt `DRUIDE4.IO 0x0009b..0x000fb` die Sockel-Phase bereits beim Laden ab (`Save 83: 0 -> 1`) und entfernt `mat 69` vor jedem Klick; der anschließende Klick auf dieselbe Zelle `(r_0, c_0)` droppt regulär auf `World[3]` und belegt damit die **`D12`-Gegenprobe** (nur aktives `mat 69` sperrt den Boden-Drop).
+- **statisch `known` / nativ `unknown` – `K6` (`TAVERNE.IO` `t = 14`, Nachprobe freigegeben):** Das installierte DOSBox-X-Binary (`2025.02.01`) ist ohne einkompilierten Debugger (`C_DEBUG`) gebaut; Weg B ist ausgeschlossen, daher sauber abgebrochen. **Freigegeben ist eine Nachprobe mit einem lokalen DOSBox-X-Debug-Build (Weg A, Laufzeit-Eingriff im Protokoll gekennzeichnet).**
+- **Kit-Abgleich `d4fa01598c68` (ergänzt N144):** Neue Kit-Lücken für **Sockel `mat 69` / `MAIN 0x50ae`** (`W23/W24/D12`) und **Taverne Schlafen (`odirb(0x12) == 3`)** (`K6`, `original-tavern.ts` / `playtest.tsx:1343` kennen nur Lauschen und Essen).
 
 ### 5.5 Danach
 
