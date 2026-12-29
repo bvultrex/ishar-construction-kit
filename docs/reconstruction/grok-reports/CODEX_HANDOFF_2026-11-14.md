@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–133 (§5.4r–§5.4cw) warten auf Codex. **Welle 18 abgeschlossen; Welle 19 und Welle 20 für Alderaan abgeschlossen.** Laufend: Quesh `ishar2-kit-gap-register.md`, Hoth `objet-pickup-native-2.md` (nativ), Alderaan `world-trigger-followup-native.md` (nativ); native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–134 (§5.4r–§5.4cx) warten auf Codex. **Welle 18 abgeschlossen; Welle 19 und Welle 20 für Alderaan abgeschlossen.** Laufend: Quesh `drop-equip-test-contract.md`, Hoth `objet-pickup-native-2.md` (nativ), Alderaan `world-trigger-followup-native.md` (nativ); native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -1149,6 +1149,32 @@ Bericht: `docs/reconstruction/grok-reports/quesh/world-trigger-test-contract.md`
   - `src/lib/ishar/original-ground-runtime.ts` (Z. 19, 22, 40, 52) & `src/routes/playtest.tsx` (Z. 957, 1000, 1025–1038, 1310): fest auf `map === 1` und Codes `[9, 10]` beschränkt; kein Dispatcher für `L_00a1f`, Türformen, Nischen (`map == 5`, `17..22`), Sockel oder Akteur-Übergaben.
   - `src/lib/ishar/original-actor-signal.ts` (Z. 1–60): deckt ausschließlich `EATT.IO` ohne Save-Writes ab; T4 (Typ `30` inkl. Quirk `< -9`) und Typ `41` (Code `16`) fehlen vollständig.
   - T5 (`B == 71`), T6 (`B == 89`), T7 (`scene == 9`), Sockel (`mat 69`) und Szenenmodus `L_00c3e` (`0x4aa0 == 1`) fehlen im gesamten `src/` vollständig.
+
+### 5.4cx Nachtrag 134 – Ishar 2: Priorisiertes Kit-Lückenregister (Konsolidierung für Codex, Stand `d4fa015`) (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/ishar2-kit-gap-register.md`. **Aktuelle Ishar-2-Lückenübersicht / Arbeitsliste für Codex** (rein statische Konsolidierung gegen `origin/workbench/playable-slice` Commit `d4fa015`; 29 Einträge: `8` bereits umgesetzt `R01–R08` + `21` offene Lücken `G01–G21` — `5` `abweichend`, `2` `Helper unverdrahtet`, `14` `fehlt`):
+
+- **known – Bereits umgesetzt (nicht doppelt bauen, `R01–R08` bis `d4fa015`):**
+  - `R01` (`97a7367`): Waffentransfer, Zweihand-Reservierung (`-125`), Rüstungs-Wrap `& 255`.
+  - `R02` (`c3df950`, `e6b463e`, `83852b4`, `0aa3c12`): Stapel-Hand-Transfer (`-59..-49`, Cap `10`/`20`), Single-Stack-Pickup, `-125`-Write-Reihenfolge.
+  - `R03` (`83d51c0`, `324043d`): Ausrüstungsslot `12` (`-89..-82`, Code `+1`/`-1`, Rüstung `& 255`).
+  - `R04` (`1e1948e`): Händler Buy-Only-Scope & Basis-Kaufpfad.
+  - `R05` (`05e2a02`, `a55cdc3`, `d5f3e99`, `7aa9e34`, `0c414d6`, `f2a77b9`): Taverne Mahlzeit, Mehrzahler & Lauschen.
+  - `R06` (`f2a77b9`, `da466ac`, `6e4ee7c`): **D1** (Nicht-Stapel-Tausch auf Code `16`), **D2** (`-125`-Freigabe Gegenhand), Code-`16`-Zulassung & Zutaten-Zugabe (`Save 10/12`).
+  - `R07` (`78326d8`): **U10** Rucksack-Direktablage/-Tausch `0..8` (inkl. Code-`16`-Zugabe im Rucksack).
+  - `R08` (`d4fa015`): Formationsgitter (`Save 7111..7135`, `col*5 + row`).
+- **known – Top-10-Priorisierung für Codex (Item-Fluss → Welt → NPC/Handel):**
+  1. `G01` Boden-Pickup `1..110` + `OBJET.IO`-Konvertierung (`P1–P26`, N132)
+  2. `G02` Boden-Drop `1..110` / Code `16` / `map != 1` (`SW-GND1–7`)
+  3. `G05` Ausrüstungsplätze `11`, `13`, `14` + Code `-31`
+  4. `G03` Inventar-Benutzen / Verbrauchen (`L_03ccf`, `L_03e06`)
+  5. `G04` Code-`16`-Verwerfen & Alchemie-Rezept-Auswertung
+  6. `G06` Party-Gold-Transfer (`signed16` ohne Clamp, N104)
+  7. `G08` Türformen T1–T3 (`useOnDoorForm` verdrahten + `Save 7389/7410/7411`, `Save 80..81`, `W1–W7`)
+  8. `G09` Nische `17..22` (`nicheObject` verdrahten + `map == 5` Drop/Pickup, `W20–W22`)
+  9. `G10–G12` Welt-Trigger T5/T6/T7 + Akteur Typ `30`/`41` (`W8–W19`)
+  10. `G16–G18` Taverne Schlafen/Rekrutieren & Party-Entlassung
+  *(Nachgelagert: `G07` Porträt-Sonderziele, `G13` Sockel/Szenenmodus, `G14` Bewegung/Uhr/Hunger, `G15` Magie/Status/Gift, `G19–G21` Händler-Restpfade, Tempel, Bank.)*
 
 ### 5.5 Danach
 
