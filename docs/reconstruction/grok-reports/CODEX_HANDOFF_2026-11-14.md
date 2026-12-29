@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–117 (§5.4r–§5.4cg) warten auf Codex. **Welle 18 abgeschlossen**; Hoth führt die Hash-Prüfung des Tavernen-Exports (`0b05b0c`) durch. Laufende Aufträge (Welle 19): Alderaan `two-hand-release-native.md` (nativ, `-125`-Freigabe / Zweihand-Reservierung), Quesh `ishar1-save-map-consolidated.md` (statisch).
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–118 (§5.4r–§5.4ch) warten auf Codex. **Welle 18 abgeschlossen.** Laufende Aufträge (Welle 19): Alderaan `two-hand-release-native.md` (nativ, `-125`-Freigabe / Zweihand-Reservierung), Quesh `ishar1-save-map-consolidated.md` (statisch), Hoth `objet-pickup-native.md` (nativ).
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -981,6 +981,16 @@ Bericht: `docs/reconstruction/grok-reports/quesh/ishar1-combat-loot-contract.md`
 - **known – Gegner-Angriff (`GEREN.IO`), Rüstungssumme & Stufe-1-Tod:** Zielwahl von der Frontreihe in `0x364c`, nutzt den gepflegten Gesamtrüstungswert **`Save 783 + t`** (`0x16d4[t]`) plus Schutzzauber `0x161c` und Unverwundbarkeit `0x39ae` (Sonderfall NPC `50` mit Codes `35..39`). Bei `HP <= 0`: Clamp auf `0`, **Stufe-1-Tod** räumt `t + 1` aus `Save 3758`, schreibt `Save 468 + 2t = 0` und nullt `0x3cee[t][0..4]` (Stufe-2-Tod folgt in `FRISE.IO`).
 - **known – Gegner-Tod, XP-Split 50/20 & feste Beute-Slots (`FRISE.IO L_06845`):** `Save 1728 + 2n = 0` und `Save 2148 + 2n = 0`. Lebende Party-Mitglieder erhalten XP (`Save 458 + 2c`): **Töter `50 · T_1f06[n]`, übrige `20 · T_1f06[n]`**. Beute verschiebt vordefinierte Bodentabellen-Indizes `idx = T_20b8[n, 0..2]` (NPC `40`: `35..39`) durch Schreiben von `Zone/X/Y` (`Save 290/34/162 + idx`) ohne Freislot-Suche und ohne „volle Tabelle“-Verlust.
 - **known – Kit-Abgleich (`d4fa015`):** Neben statischen Kampfdokus unter `docs/reconstruction/grok-reports/quesh/` existiert im Laufzeit-Code für Ishar 1 nur `ishar1-save-layout.ts`; eine Ishar-1-Kampf-/Munitions-/Beute-Laufzeit fehlt. Synthetische Testfälle TF-01..TF-06.
+
+### 5.4ch Nachtrag 118 – Ishar 2: Native Hash-Abnahme des Kit-Tavernenexports Build `0b05b0c` (Hoth)
+
+Bericht: `docs/reconstruction/grok-reports/hoth/tavern-export-hash-native.md`. **Ishar 2, native Abnahme** des hashgleichen Tavernen-Save-Exports aus `prepare:original-tavern-browser` (Build **`0b05b0c`**) unter DOSBox-X (311/311 Originaldateien unverändert; alle Tests auf neuen Slots).
+
+- **known – Quellprofil & reproduzierbarer Export:** Lokales Quellprofil (`S.SAV` `49c2bb82ca24`, `CONT3.FIC` `0340856a122e`, `TAVERNE.IO` `ea315973f218`, `MAIN.IO` `bfab5e917593`) ist vollständig hashgleich zu Build `0b05b0c`; zwei getrennte Läufe von `prepare:original-tavern-browser` liefern reproduzierbar `EXPECTED.SAV` **`87e2f554c1d0`** (`fixture.json` `3fbc96b0cf09`).
+- **known – `SW-TEX1` (unveränderter Export `87e2f554c1d0`, ohne Patch):** Lädt fehlerfrei in der Original-EXE; Load/Save und Reload `N -> R` zeigen **0 Fachwrites** (nur reguläre Zeit-Bytes `45, 48..49`).
+- **known – `SW-TEX2` (synthetischer Mehrzahler-Test auf Basis `EXPECTED.SAV`, mit Patch):** Native Mahlzeit stimmt über alle `8359` Bytes **bitgenau** mit der `0b05b0c`-Berechnung (`af056a4cb7e7`) überein — Zwei-Pass-Goldabzug (Beutel erhalten), Nahrung (`+40` / Cap `100`), Stunde `10 -> 12` (Tag `5` unverändert) — bis auf den unvermeidbaren Echtzeit-Tick an Offsets **`48..49`** nach Verlassen der Taverne; `N -> R` = 0 Fachwrites.
+- **known – `SW-TEX3` (synthetische Ablehnung, Gold unter Preis):** Native Ablehnung ohne Fachwrites (`0` Writes auf Gold/Beutel/Nahrung, kein Mahlzeit-Zeitsprung); `N -> R` = 0 Fachwrites.
+- **unknown / Abnahmegrenze:** **Keine native Abnahme des laufenden Kit-Browser-Frontends** (geprüft wurde der deterministische Export aus `prepare:original-tavern-browser` in der Original-EXE); Mitternachts-Rollover, tote Slots, negative Rohbytes bei Nahrung und weitere Tavernen-IDs wurden hier nicht gesondert geprüft.
 
 ### 5.5 Danach
 
