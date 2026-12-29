@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–130 (§5.4r–§5.4ct) warten auf Codex. **Welle 18 abgeschlossen; Welle 19 für Alderaan abgeschlossen.** Laufend: Quesh `objet-pickup-test-contract.md`, Hoth `objet-pickup-native-2.md` (nativ), Alderaan Welle 20 `door-forms-armor-wrap-native.md` (nativ); native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–131 (§5.4r–§5.4cu) warten auf Codex. **Welle 18 abgeschlossen; Welle 19 und Welle 20 für Alderaan abgeschlossen.** Laufend: Quesh `objet-pickup-test-contract.md`, Hoth `objet-pickup-native-2.md` (nativ), Alderaan `world-trigger-followup-native.md` (nativ); native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -1117,6 +1117,17 @@ Bericht: `docs/reconstruction/grok-reports/quesh/ishar1-static-closure.md`. **Is
 - **known – Drop ohne Wandprüfung (`SOURIS.IO`/`AFFOBJ.IO`):** `SOURIS.IO 0x00841` schreibt `(zone, tx, ty)` ohne Kartenprüfung (Drop in Wandzelle statisch möglich); `0x007eb` prüft nur `ctstform(128, 0)` am Klickpixel, sodass mehrere verschiedene Codes dieselbe Zelle teilen können. `AFFOBJ.IO L_0029f` hat kein Wand-Abbruch-Gate (`known`); nur ob solide Wand-Geometrie im nativen Renderer das Sprite für `ctstform(128)` verdeckt, bleibt `suspected`.
 - **known – Vollständige `PCAVE.IO`-Schalter-Kopplungsmatrix (`L_00213..L_006be`):** Alle 13 Kopplungsblöcke (`1..12`, `13a`/`13b`, `0x3b98[1..21]` → `0x3b64[16..39]` sowie `0x41e5` bei `s = 20/21` inkl. `cwakeup(0x000a)`) vollständig tabelliert.
 - **known – Borg-Division über die Tausendergrenze (von `suspected` auf `known` hochgestuft):** Alle 5 Gold-Abbuchungsroutinen (`MARCHAND`, `ITAVERNE`, `INTMAIS`, `STAGE`, `FRISE`) sind instruktionsidentisch; mit `odiv`/`omod` (Truncation gegen `0`, Rest-Vorzeichen wie Dividend) ist die Formel für `E' < 0` (`T'' = T' + trunc(E'/1000)`, `E'' = 1000 - |E' % 1000|`, Sonderfall `E'' == 1000` ohne Doppel-Borg) inkl. Write-Reihenfolge vollständig belegt. Synthetische Testfälle TF-01..TF-08.
+
+### 5.4cu Nachtrag 131 – Ishar 2: Türformen T1–T3 (`-17/66`, `-21/67`, `-22/68`) und Rüstungs-Wrap mod 256 — nativ (Alderaan)
+
+Bericht: `docs/reconstruction/grok-reports/alderaan/door-forms-armor-wrap-native.md`. **Ishar 2, nativ (DOSBox-X, Welle 20)** gegen statischen Code-Abgleich im Kit (`d4fa01598c68`; keine native Kit-Abnahme; Pro-Item-Rüstung nur symbolisch `±Δ`). Schließt die in `§5.4cc` (N113) nativ `unknown` gebliebenen Türformen T1–T3 vollständig auf `known`:
+
+- **known – Türformen T1–T3 nativ bestätigt (`11/11` Reloads `N -> R` mit 0 Fachwrites):**
+  - T1: `-17` auf `mat 66` (`DJCAT.IO`) → `Save 7389: 0 -> 1`, Item bleibt am Cursor, falsches Item = 0 Writes.
+  - T2: `-21` auf `mat 67` (`PCAVE.IO`) → `Save 7410: 0 -> 1`, Item bleibt am Cursor, falsches Item = 0 Writes.
+  - T3: `-22` auf `mat 68` (`PCAVE.IO`) → `Save 7411: 0 -> 1` **nur bei `Save 80..81 == 1`**; `Save 80..81` wird nur gelesen (bleibt `1`), Item bleibt am Cursor; bei `Save 80..81 == 0` oder falschem Item = 0 Writes.
+- **known – Rüstungs-Wrap mod 256 (`Save 1336+c`):** Synthetische Startwerte `254` (`c0`) und `1` (`c1`) mit Item `-29` in Hand 9/10 belegen nativ echten **8-Bit-Wrap `mod 256` ohne Clamp** in beide Richtungen (Überlauf über `255`, Unterlauf unter `0`, exakter Rück-Wrap).
+- **known – Statischer Kit-Abgleich (`d4fa01598c68`):** Rüstungs-Wrap (`& 255` in `original-inventory-runtime.ts:31,60`) passt. **Kit-Lücke:** Die T1–T3-Fachregeln in `src/lib/ishar/door-mechanics.ts:92–103` (`useOnDoorForm`) passen zwar, aber `useOnDoorForm` ist im Stand `d4fa01598c68` **nicht an Runtime oder UI verdrahtet** und schreibt noch nicht in `Save 7389`/`7410`/`7411` (inkl. `Save 80..81`-Kopplung).
 
 ### 5.5 Danach
 
