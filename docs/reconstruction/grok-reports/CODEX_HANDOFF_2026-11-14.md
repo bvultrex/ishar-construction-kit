@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–152 (§5.4r–§5.4dp) warten auf Codex. **Welle 18–21 abgeschlossen (Welle 21 Hoth: `P1/P2/P5/P8/P12/PD7` & Sentinel `2a/2b`); Welle 22–24 (`D10/D11/E15/E16`, `C13-B/A13-B/A8-neg/T8/T3-UI`, `S1: P21 nativ / P20 Nachprobe offen`) für Alderaan abgeschlossen.** Native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–153 (§5.4r–§5.4dq) warten auf Codex. **Welle 18–21 abgeschlossen (Welle 21 Hoth: `P1/P2/P5/P8/P12/PD7` & Sentinel `2a/2b`); Welle 22–25 (`D10/D11/E15/E16`, `C13-B/A13-B/A8-neg/T8/T3-UI`, `S1` komplett, `Bündel 4A`) für Alderaan abgeschlossen.** Native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -1359,6 +1359,17 @@ Bericht: `docs/reconstruction/grok-reports/alderaan/scene-probes-s1.md`. **Ishar
 - **known nativ – `P21 / PP3MN` (`mat 152 -> -15`) vollständig geschlossen:** Auf `map = 3` vor `(A == -5, B == -55)` (`CONT3.FIC`, `idx = 1270`, Stride `60`) spawnte `mat 152` reproduzierbar; Klick lieferte Cursor **`-15`** (`Save 1038..1039: 0 -> 0xfff1`, `0` `T4bbc`-Writes), löschte alle Sentinels **`Save 488/688/888: 1 -> 0`** und setzte das Einmal-Gate **`Save 26..27: -1 -> 0`**. **`-16` (`c0 bp[0]`) wurde nicht verbraucht.** Reload `SPSCAR`: `0` Fachwrites; Gegenprobe (erneutes Betreten bei `Save 26..27 == 0`): **kein Respawn**.
 - **statisch `known` / nativ `unknown` – `P20 / RELICMAN` bleibt offen (Nachprobe freigegeben):** Im einzigen vorhandenen `scene == 12`-Basis-Save (`SW-SPS-2`) ist Akteur-Slot `69` (`0x3d2e[69] == 24`) auf `Save 6850` (`MAIN 0x449a[69]`) bereits **verbraucht (≠ Spawnwert `12`)**; gemäß N146 §2.7 sauber abgebrochen, nichts erzwungen. **Freigegeben ist eine gezielte Nachprobe mit synthetischem Patch von `Save 6850` auf den Spawnwert `12`.**
 - **Kit-Abgleich `d4fa01598c68` (ergänzt Abweichungsregister N144):** Beide Szenen-Pickups **`P21 / PP3MN`** (`mat 152`, `0x4fbd`) und **`P20 / RELICMAN`** (`mat 160`, `0x519d`, `Save 742`) fehlen im Kit als neue Kit-Lücken (`original-ground-runtime.ts` deckt nur `AFFOBJ` `id <= 110` ab; `original-actor-ai.ts:11` prüft das Szenen-Gate `0x449a`, besitzt aber keinen `RELICMAN`-Handler).
+
+### 5.4dq Nachtrag 153 – Ishar 2: Native `P20`-Nachprobe (`RELICMAN`) & `Bündel 4A` (`M1`, `M4`, `M5`) (Alderaan, Welle 25)
+
+Bericht: `docs/reconstruction/grok-reports/alderaan/wave25-p20-bundle4a.md`. **Ishar 2 nativ (DOSBox-X, alle Läufe mit Patch, alle maßgeblichen Reloads `N -> R` mit `0` Fachwrites, `0` ungültige Versuche, `311/311` Originaldateien bitidentisch)** gegen statischen Kit-Abgleich `d4fa01598c68` (keine native Kit-Abnahme). **Schließt `P20` (`Bündel S1` damit komplett) und `Bündel 4A` (`M1`, `M4`, `M5`) nativ auf `known` ab und ergänzt das Abweichungsregister N144 (`§5.4dh`):**
+
+- **known nativ – `P20 / RELICMAN` geschlossen (`S1` damit komplett):** Auf einer Wegwerf-Kopie mit freigegebenem Patch **`Save 6850 = 12`** (Akteur-Slot per Patch reaktiviert) + 6 N146-Patches erschien `mat 160` auf Distanz `0`; Klick lieferte Cursor **`6`** (`0` `T4bbc`-Writes), löschte **`Save 496/696/896: 1 -> 0`**, **`Save 742: 1 -> 0`** und **`Save 6850: 12 -> 0`** (`Save 86..87` blieb `1`). Reload `WVFAAR`: `0` Fachwrites, **kein Respawn**.
+- **known nativ – `Bündel 4A` (`M1`, `M4`, `M5`) komplett geschlossen & `M5`-Schwelle `0x4fcc == 1000` belegt:**
+  - **`M1`:** 1 `X`-Vorwärtsschritt (`Save 3: +1`, `Save 5` unverändert) nullt achsen-selektiv **`Save 67: 1 -> 0`** (`0x5077`) bei unverändertem `Save 69 = 1` (`0x50a4`); 6 reine Drehungen neutral (`0` Writes).
+  - **`M4`:** `dirb(0x1d)` ist rein transient (nicht im Save, nach Neustart `0`); bei `Save 1301 = 1, Save 1326 = 4` bleibt `Save 1326` nach 6 Drehungen und nach 4 Translationen bei `4` und fällt exakt beim **5. Schritt** auf **`3`**.
+  - **`M5`:** `0x4fcc` ist rein transient und in DOSBox-X eindeutig **`1000`** (`Save 48..49`-Messwerte `762`, `830`, `629` widerlegen `600`); Rollover ab `995` und `610` schreibt `Save 44..45: 23 -> 0`, `Save 46..47: 10 -> 11`, `Save 90..91` bleibt `3`, `Save 48..49` wrapt über `1000`.
+- **Kit-Abgleich `d4fa01598c68` (ergänzt N144):** **`P20`**, **`M1`**, **`M4`** und **`M5`** sind als neue Kit-Lücken bestätigt (kein `RELICMAN`-Handler, kein `GERDEP.IO`-Schritt-/Achsen-Marker- oder Hungerzähler-Handler, kein laufender `MAIN.IO 0x03f95`-Uhr-Tick).
 
 ### 5.5 Danach
 
