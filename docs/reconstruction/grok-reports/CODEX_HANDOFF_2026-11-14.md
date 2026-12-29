@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–109 (§5.4r–§5.4by) warten auf Codex. Laufender Auftrag (Welle 18): Hoth `world-item-use-native.md` (Teilbericht liegt vor); danach Hoth Hash-Prüfung des Tavernen-Exports (`0b05b0c`). Laufende Aufträge (Welle 19): Alderaan `two-hand-release-native.md` (nativ, `-125`-Freigabe / Zweihand-Reservierung), Quesh `ishar1-tavern-contract.md` (statisch).
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–110 (§5.4r–§5.4bz) warten auf Codex. Laufender Auftrag (Welle 18): Hoth `world-item-use-native.md` (Teilbericht liegt vor); danach Hoth Hash-Prüfung des Tavernen-Exports (`0b05b0c`). Laufende Aufträge (Welle 19): Alderaan `two-hand-release-native.md` (nativ, `-125`-Freigabe / Zweihand-Reservierung), Quesh `ishar1-movement-clock-death-contract.md` (statisch).
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -899,6 +899,17 @@ Bericht: `docs/reconstruction/grok-reports/quesh/ishar1-merchant-contract.md`. *
 - **known – Bestätigung älterer Vertrag & Unterschiede zu Ishar 2:** bestätigt den früheren Ishar-1-Shopvertrag samt Nachtrag (Stapelkauf) ohne Abweichung. Ishar 2 hat 17 Selektoren mit bis zu 6 Plätzen, Stapel `-59..-49` (Caps `20`/`10`) und andere Offsets; Einzelzahler, fehlendes HP-Gate, Teilfüllung zum vollen Preis und fehlender Verkauf sind gleich.
 - **known – Kit-Abgleich (`d4fa015`):** `original-commerce.ts`, `original-merchants.ts` und `original-shop-entry.ts` decken nur Ishar 2 ab; eine Ishar-1-Händlerabbildung fehlt. Synthetische Testfälle M1–M12.
 - **suspected / offen:** fehlender Tabellentreffer in `0x3fd6`, Divisionsrichtung beim Borgen, Pixelversatz im Gitter (`suspected`); native Prüfung offen wegen SAV-Schreibsperre.
+
+### 5.4bz Nachtrag 110 – Ishar 1: Taverne (`ITAVERNE.IO` / `FRISE.IO`) (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/ishar1-tavern-contract.md`. **Ishar 1, rein statische Analyse**; die SAV-Schreibsperre wurde eingehalten (keine Ishar-1-Save-Datei geschrieben). Kit-Abgleich rein statisch gegen **`d4fa015`**.
+
+- **known – Einstieg, Menü & Zahler-Gate:** `MAIN.IO` ermittelt `t` über Ortstabelle `0x3f94` (`0x425b == 1`) und startet `ITAVERNE.IO`. Menü-Mapping liegt direkt in `ITAVERNE.IO` (`0x0006f`–`0x000f9`: `(x / 80) + 1` bei `62 < y < 72` → `1` Zuhören, `2` Essen, `3` Rasten, `4` Rekrutieren; Exit `-1` bei `74 < y < 101`, `277 < x < 299`). Zahler-Gate: alle Slots mit `Klasse != -1` zahlen mit (**kein `HP > 0`-Gate** bei der Zahlung; Zwei-Pass-Zahlung über `L_00ade` mit Borgen).
+- **known – Essen, Rasten, Uhr & Nacht-Ereignis:** Preise `P = 500 + 40·t` (Essen) bzw. `900 + 80·t` (Rasten; bei `t = 14` nicht-kanonisches Paar `(1, 1020)`). Effekte nur für `HP > 0`: Essen Sättigung (`> 60 → 100`, sonst `+40` bis `100`); Rasten Sättigung `+15` (Cap `100`), Mental (`> 50 → 100`, sonst `+50` bis `100`), HP `+= (maxHP − HP) div 5`. **Keine Uhr-Änderung beim Rasten** (weder `ITAVERNE.IO` noch `MAIN.IO L_03a12` schreiben Zeitfelder). Nacht-Ereignis nach Rasten: Deserteurwahl (`rnd(3) == 0` → erster Slot mit NPC-ID in `{21, 28, 15, 10}`, sonst erster ohne `rel > -2`), Diebstahl des ersten Rucksack-Slots `-57 < Code < -19` je anderem Mitglied, `Save 728+d = 1`, `HP = 0`, `NPC = -1`, danach Räumung durch `FRISE.IO L_00a37` → `L_00a76`.
+- **known – Zuhören, Rekrutieren & Entlassen:** Zuhören zeigt Meldung `100 + t` (0 Writes). Rekrutieren ist kostenlos über Pool `Save 5046 + 8t + p` (`15 × 8`), Signal `24` an `FRISE.IO`: Voll-Gate `live_count >= 5`, Abstimmung über Klassen-/Rassenmatrix `0x379c`/`0x3eb2` (`yes >= no`), Ziel-Slot ist erster Slot mit `HP == 0` (leer oder tot), Pool-Austrag `-1` bei `n != 27`. Entlassen liegt global in `FRISE.IO L_0176c` (`rel[j][t] < 0` → Ja, `yes >= no`, Räumung über `L_00a76`/`L_06dbe`, bei `n == 27` `Save 20 = 2`).
+- **known – Korrekturen zum älteren Ishar-1-Vertrag & Unterschiede zu Ishar 2:** schließt bzw. korrigiert Menü-Mapping, fehlenden Uhr-Vorschub, `Klasse = 1`-Räumung, Rekrutierungs-Link und Entlassen-Vorzeichen (`rel < 0` = Ja). Unterschiede zu Ishar 2: Ortstabelle statt Zell-Scan, kein Uhr-Write beim Rasten, eigene Offsets und andere Rekrutierungs-/Entlassen-Abstimmung.
+- **known – Kit-Abgleich (`d4fa015`):** `original-tavern.ts` und `original-tavern-dialogue.ts` sind auf Ishar 2 gebunden; eine Ishar-1-Tavernenabbildung fehlt. Synthetische Testfälle T1–T12.
+- **suspected / offen:** fehlender Ortstabellen-Treffer (`0x3f94`), Divisionsrichtung beim Borgen (`suspected`), fehlende `taverne.IO` (`unknown`); native Prüfung offen wegen SAV-Schreibsperre.
 
 ### 5.5 Danach
 
