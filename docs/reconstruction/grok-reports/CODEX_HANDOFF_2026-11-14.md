@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–157 (§5.4r–§5.4du) warten auf Codex. **Welle 18–21 & Welle 24 Hoth (`3a/3b`: komplett nativ inkl. Korrektur `P18/P19` in N156) abgeschlossen; Welle 22–27 (`D10/D11/E15/E16`, `C13-B/A13-B/A8-neg/T8/T3-UI`, `S1`, `4A/4B`, `5a`, `6b`) für Alderaan abgeschlossen (`K6` Nachprobe mit Debug-Build freigegeben).** Native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–158 (§5.4r–§5.4dv) warten auf Codex. **Welle 18–21 & Welle 24–25 Hoth (`3a/3b` komplett inkl. N156; `6a` & `B7-T7` nativ) abgeschlossen; Welle 22–27 (`D10/D11/E15/E16`, `C13-B/A13-B/A8-neg/T8/T3-UI`, `S1`, `4A/4B`, `5a`, `6b`) für Alderaan abgeschlossen (`K6` Nachprobe mit Debug-Build freigegeben).** Native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -1407,6 +1407,18 @@ Bericht: `docs/reconstruction/grok-reports/alderaan/wave27-bundle6b-6d.md`. **Is
   - **`W24-B` (statisch `known`, nativ `unknown`) & `D12`-Gegenprobe (`known`):** Bei `Save 106..110 = [2..6]` schließt `DRUIDE4.IO 0x0009b..0x000fb` die Sockel-Phase bereits beim Laden ab (`Save 83: 0 -> 1`) und entfernt `mat 69` vor jedem Klick; der anschließende Klick auf dieselbe Zelle `(r_0, c_0)` droppt regulär auf `World[3]` und belegt damit die **`D12`-Gegenprobe** (nur aktives `mat 69` sperrt den Boden-Drop).
 - **statisch `known` / nativ `unknown` – `K6` (`TAVERNE.IO` `t = 14`, Nachprobe freigegeben):** Das installierte DOSBox-X-Binary (`2025.02.01`) ist ohne einkompilierten Debugger (`C_DEBUG`) gebaut; Weg B ist ausgeschlossen, daher sauber abgebrochen. **Freigegeben ist eine Nachprobe mit einem lokalen DOSBox-X-Debug-Build (Weg A, Laufzeit-Eingriff im Protokoll gekennzeichnet).**
 - **Kit-Abgleich `d4fa01598c68` (ergänzt N144):** Neue Kit-Lücken für **Sockel `mat 69` / `MAIN 0x50ae`** (`W23/W24/D12`) und **Taverne Schlafen (`odirb(0x12) == 3`)** (`K6`, `original-tavern.ts` / `playtest.tsx:1343` kennen nur Lauschen und Essen).
+
+### 5.4dv Nachtrag 158 – Ishar 2: Native Verifikation Bündel `6a` (`D13`, `W11`, `H4`), `B7-T7` & `P13`-Zwischenstand (Hoth, Welle 25)
+
+Bericht: `docs/reconstruction/grok-reports/hoth/wave25-bundle6a-b7.md`. **Ishar 2 nativ (DOSBox-X `2025.02.01`, alle Läufe mit Patch, alle `N -> R`-Reloads mit `0` Fachwrites, `311/311` Originaldateien hash-identisch; `P_ware`, `B_menge` und `G_bank` symbolisch)** gegen statischen Kit-Abgleich `d4fa01598c68` (keine native Kit-Abnahme). **Schließt Bündel `6a` und `B7-T7` nativ auf `known` ab und ergänzt das Abweichungsregister N144 (`§5.4dh`):**
+
+- **known nativ – Bündel `6a` geschlossen (`D13`, `W11`, `H4`):**
+  - **`D13`:** Drop positiver ID `111` auf Frontzelle schreibt `Save 447 = r_f, 647 = c_f, 847 = 1, 8150 = facing`, `Inv[c0, s0]: 111 -> 0`; Gegenprobe: kein klickbares Boden-Sprite.
+  - **`W11`:** `-18` auf friedlichen Nicht-Typ-`30`-Akteur bei Distanz `0` ergibt `0` Fachwrites (`Save 76..77` bleibt `0`, `-18` bleibt erhalten; `Save 7577: 0 -> L_val` per Kontroll-Ladelauf als Ladeeffekt getrennt).
+  - **`H4`:** Händler-Kauf Stapel `-50` (`q = B_menge`) schreibt `Save 1036..1037: 0 -> -50`, `Save 7638: 0 -> B_menge` (übrige Stapel `0`), Gold `c0` exakt um `P_ware` verringert.
+- **known nativ – `B7-T7` geschlossen (`+G_bank`):** Vorwärtsschritt auf Sondereingangszelle (`facing = 4`) schreibt `Save 88..89: 0 -> 1`, erhöht Gold-Tausender `c0` um `+G_bank`, Meldung sichtbar. Gegenprobe (`Save 88..89 == 1`): `0` Fachwrites nativ `known` (direkte Gate-Auslösung `suspected`).
+- **unknown – `P13`-Zwischenstand (`Save 14..17 = (10, 0)` vor Porträt-Drop):** Bleibt offen, bis ein DOSBox-X-Debug-Build vorliegt (kein Debugger in der eigenen Instanz).
+- **Kit-Abgleich `d4fa01598c68` (ergänzt N144):** **`D13`** (`dropOriginalGround` nur `[9, 10]`) und **`B7`** (Bank-Sondereingang `-54` mit `Save 88..89` / `+G_bank`) sind neue Kit-Lücken; **`H4` ist konform** (`receiveOriginalPurchase` addiert Sortimentsmenge auf `7629 + (code + 59) = 7638` und zieht Preis ab).
 
 ### 5.5 Danach
 
