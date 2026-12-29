@@ -40,6 +40,19 @@ for(let c=0;c<5;c++)for(const sourceSlot of [0,8,9,10]){
  const placed=placeOriginalInventoryItem(taken.bytes,16,c);assert.ok(placed);assert.equal(placed.slot,0);put(expected,c,0,16);assert.deepEqual(placed.bytes,expected);cases++;
 }
 assert.equal(originalPortraitItemDestination(16,false),'backpack');assert.equal(originalPortraitItemDestination(16,true),'hand-panel');
+// Quesh Nachtrag102 U3: a one-handed weapon may replace16 with the opposite
+// hand occupied. U11: held16 releases a real two-hand reservation on exchange.
+for(let c=0;c<5;c++)for(const hand of [9,10]){
+ const other=hand===9?10:9,oneHandProfile={types:Array(27).fill(1)};
+ const single=base.slice();put(single,c,hand,16);put(single,c,other,9);
+ const singleBefore=single.slice(),singleExpected=single.slice();put(singleExpected,c,hand,-116);
+ const one=placeOriginalHandItem(single,{id:-116},c,hand,oneHandProfile);
+ assert.deepEqual(one.bytes,singleExpected);assert.deepEqual(one.held,{id:16});assert.deepEqual(single,singleBefore);cases++;
+ const reserved=base.slice();put(reserved,c,hand,-114);put(reserved,c,other,-125);
+ const reservedBefore=reserved.slice(),reservedExpected=reserved.slice();put(reservedExpected,c,hand,16);put(reservedExpected,c,other,0);
+ const freed=placeOriginalHandItem(reserved,{id:16},c,hand,profile);
+ assert.deepEqual(freed.bytes,reservedExpected);assert.deepEqual(freed.held,{id:-114});assert.deepEqual(reserved,reservedBefore);cases++;
+}
 const b=base.slice();put(b,0,9,16);const backing=new Uint8Array(8373);backing.set(b,7);const before=backing.slice();
 const wrapped=placeOriginalHandItem(backing.subarray(7,8366),{id:9},0,9);assert.deepEqual(wrapped.bytes,placeOriginalHandItem(b,{id:9},0,9).bytes);assert.deepEqual(backing,before);
 for(const held of [{id:9,quantity:1},{id:-57},{id:-57,quantity:0},{id:-57,quantity:11},{id:0}])assert.equal(placeOriginalHandItem(b,held,0,9),null);

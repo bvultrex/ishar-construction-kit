@@ -229,3 +229,13 @@ Cupero erhielt über das Grok-Bot-Auftragsfeld einen neuen Auftrag; gesendete Na
 
 
 Code16-Browsernachtrag: Auf lokalem korrigiertem Build4188 wurde9 aus Figur1/Rucksack0 auf Figur2/Hand9 mit16 getauscht;16 bleibt am Cursor und wird Figur3 ins Gepäck gegeben. Vollständiger Export entspricht unabhängig vorbereiteten Erwartungsbytes, SHAb1af291f9510256957aa3699f51374dacdd3f326a01db9ade1289e29273ec2fb. Reload erhält9/16 und Effektwörter123/456. Privater Beleg: ../analysis-output/code16-browser-acceptance/browser-check.json. Damit ist dieser D1-Browser-/Persistenzfall geschlossen; weitere Code16-/Welt-/Rucksack-Direkttauschpfade bleiben offen.
+
+
+## Grok-Quittung und neue Nachträge102/103
+
+Cuperos Quittung im Grok-Fenster tatsächlich gelesen: Alle drei Folgeaufträge übernommen. Quesh lieferte Nachtrag102 als4cce0d8, Alderaan lieferte den statischen Ishar1-Inventarvertrag als Nachtrag103/cf3123d. Beide Berichte selektiv übernommen; Berichtsbranchcf3123d. Hoth bestätigte die Wiederaufnahme der bestehenden Welle18 ohne Doppellauf; seine Weltprüfung und die anschließende hashgleiche Kit-Tavernenprüfung sind weiterhin ohne neuen veröffentlichten Abschlussbericht. Goldtransferbericht ebenfalls nicht im geholten Branch; UI zeigte Hoth/Alderaan arbeitend, dies ist eine Momentaufnahme, keine dauerhafte Laufbehauptung.
+
+Der D1/D2-Bericht beschreibt noch f2a77b9. Remote workbench/playable-slice per ls-remote eindeutigda466ac; Cupero erhielt den Fixstand und Hinweis auf vollständiges Fetch-Refspec. Gesendete Nachricht im Transkript beobachtet.270 Code16-Fälle einschließlich neuer U3-/U11-Varianten und lokaler IO-/FRISE-Bindung bestanden; U10 Rucksack-Direkttausch bleibt offen. Details: [Code16-Abgleich](CODE16_ADAPTER_REVIEW.md). Ishar1-Bericht wird getrennt lokal gebunden und hebt die bestehende Produkt-Schreibsperre nicht auf.
+
+
+Ishar1-Nachtrag103 lokal gezielt gebunden: drei vollständige Modulprofile MAIN/FRISE/PARAM stimmen; acht abgeleitete Save-Felder,13-Slot-Initialisierung, sieben Zweihandcodes, beide Reservierungs-/Freigabehände, Code+5-Ausrüstung und5/20/10-Stapeldeckel geprüft. Neuer optionaler Befehl test:ishar1-inventory-contract-local mit ISHAR1_DIR. Lokaler Lauf bestanden, Quellen bytegleich, keine SAV gelesen/geschrieben und keine Produktfreigabe. Opaque-Block-Endianness und native Inventarbedienung bleiben offen. Details: [Ishar1-Vertragsabgleich](ISHAR1_INVENTORY_CONTRACT_REVIEW.md).
