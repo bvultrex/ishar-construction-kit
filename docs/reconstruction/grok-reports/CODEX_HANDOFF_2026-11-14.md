@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–137 (§5.4r–§5.4da) warten auf Codex. **Welle 18 abgeschlossen; Welle 19 und Welle 20 für Alderaan abgeschlossen.** Laufend: Quesh `gold-tavern-test-contract.md`, Hoth `objet-pickup-native-2.md` (nativ), Alderaan `drop-equip-native-probes.md` (nativ); native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–138 (§5.4r–§5.4db) warten auf Codex. **Welle 18 abgeschlossen; Welle 19 und Welle 20 für Alderaan abgeschlossen.** Laufend: Quesh `remaining-gaps-test-contract.md`, Hoth `objet-pickup-native-2.md` (nativ), Alderaan `drop-equip-native-probes.md` (nativ); native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -1203,6 +1203,17 @@ Bericht: `docs/reconstruction/grok-reports/alderaan/world-trigger-followup-nativ
 - **known – T6 (`B == 89`, `facing == 2`, Item `-20`) komplett geschlossen:** `SOURIS.IO L_00bc5` verbraucht `-20` und startet `ANIMALS.IO` (`0x008a`) Modus `2` (nur geladen in `scene 35`/`51`). Bei `Save 895 != 0` spawnt `ANIMALS.IO` die Klickform `cforme 0` (`mat 159`); deren Klick per `SOURIS.IO L_00558` löscht `Save 895/495/695 = 0` (`WorldMap/Row/Col[159]`), sendet `csend 10` an `ANIMALS.IO` und legt **Item `-21`** auf den Cursor (kein Szenenwechsel, keine Tür-/Schalter-Writes). Gegenproben (falsches Item `-17`, falsches `facing = 4`) erzeugen 0 Fachwrites.
 - **known – T5 ohne Szene `35` (`B == 71`, `facing == 4`, Item `-19`):** `SOURIS.IO L_00b83` prüft nicht auf `scene == 35`; bei `scene = 30` wird `-19` **trotzdem verbraucht**, während `Save 7442` (`0x4ad8[11]`) und `Save 7392` (`0x4aa4[11]`) `0` bleiben (Vergleich `scene = 35` setzt beide auf `1`).
 - **known – Kit-Lücke (`d4fa01598c68`):** Weder T6 (`ANIMALS.IO` Modus `2` / `mat 159` / `L_00558`) noch T5 (`B == 71` / `ANIMALS.IO` Modus `1`) sind in `src/lib/ishar/` portiert.
+
+### 5.4db Nachtrag 138 – Ishar 2: Codex-Testvertrag für Party-Gold-Transfer (`G06`, `T1–T8`) & Taverne / Party (`G16–G18`, `K1–K17`) (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/gold-tavern-test-contract.md`. **Ishar 2, rein statischer Codex-Testvertrag** zu `G06` und `G16–G18` aus `§5.4cx` gegen Kit `d4fa015` per `git show` (vollständig synthetische Testwerte; Kosten rein symbolisch `P_rast`/`P_mahlzeit`, Rekrutierungs-Malus symbolisch `-M_vote`):
+
+- **known – 25 synthetische Testfälle (`T1–T8` für `G06`, `K1–K17` für `G16–G18`):** `22` nativ belegt (`7` aus `T1–T7` N104, `15` aus `K1–K5`/`K7–K16` N79/N81/N82/N84/N85), `3` statisch (`T8`, `K6`, `K17`), `0` `pending`.
+- **known – Exakte Kit-Abweichungen (`d4fa015`):**
+  - **Signed-Gold-Fehler:** `original-commerce.ts:13`, `original-tavern.ts:33–34` (`getUint16`) und `save-codec.ts:48–49` (`readU16`) lesen Gold unsigned statt `signed16` → Fehlinterpretation nach `signed16`-Überlauf (`0x8000` → `32768` statt `-32768`).
+  - **G06 Party-Gold-Transfer:** `originalNpcGoldTransfer` (`original-npc-gold.ts:20–35`) schreibt nur Akteur-Gold; der Party-Transfer-Pfad (`L_0401c` → Cursor `-7` → Gate `0x043a0` → `Save 1006/1026`) fehlt vollständig.
+  - **G16–G18 Taverne/Party:** Schlafen/Rasten (`+8` h, Tages-Wrap, `HP -> MaxHP`, `0x2eee -> 100`, Nacht-Ereignis/Desertion), Rekrutieren (`TAVERNE L_0091e`/`FRISE 0x01446`) und Entlassen/Zweistufen-Tod (`L_01a94`/`L_01b88`/`L_00c12`) fehlen vollständig.
+- **Native Kandidaten:** `T8` (Party-Teiltransfer mit Borgen über `1000`), `T3`-UI-Anzeige für `-32768` nach Reload, `K17` (Nachzug einer Tavernen-Desertion durch `FRISE L_00ae6`).
 
 ### 5.5 Danach
 
