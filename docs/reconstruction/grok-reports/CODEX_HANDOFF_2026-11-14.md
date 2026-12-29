@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–158 (§5.4r–§5.4dv) warten auf Codex. **Welle 18–21 & Welle 24–25 Hoth (`3a/3b` komplett inkl. N156; `6a` & `B7-T7` nativ) abgeschlossen; Welle 22–27 (`D10/D11/E15/E16`, `C13-B/A13-B/A8-neg/T8/T3-UI`, `S1`, `4A/4B`, `5a`, `6b`) für Alderaan abgeschlossen (`K6` Nachprobe mit Debug-Build freigegeben).** Native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–159 (§5.4r–§5.4dw) warten auf Codex. **Welle 18–21 & Welle 24–25 Hoth (`3a/3b` komplett inkl. N156; `6a` & `B7-T7` nativ) abgeschlossen; Welle 22–28 (`D10/D11/E15/E16`, `C13-B/A13-B/A8-neg/T8/T3-UI`, `S1`, `4A/4B`, `5a`, `6b`, `6d/K6`, `W24-B`) für Alderaan abgeschlossen.** Native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -1419,6 +1419,14 @@ Bericht: `docs/reconstruction/grok-reports/hoth/wave25-bundle6a-b7.md`. **Ishar 
 - **known nativ – `B7-T7` geschlossen (`+G_bank`):** Vorwärtsschritt auf Sondereingangszelle (`facing = 4`) schreibt `Save 88..89: 0 -> 1`, erhöht Gold-Tausender `c0` um `+G_bank`, Meldung sichtbar. Gegenprobe (`Save 88..89 == 1`): `0` Fachwrites nativ `known` (direkte Gate-Auslösung `suspected`).
 - **unknown – `P13`-Zwischenstand (`Save 14..17 = (10, 0)` vor Porträt-Drop):** Bleibt offen, bis ein DOSBox-X-Debug-Build vorliegt (kein Debugger in der eigenen Instanz).
 - **Kit-Abgleich `d4fa01598c68` (ergänzt N144):** **`D13`** (`dropOriginalGround` nur `[9, 10]`) und **`B7`** (Bank-Sondereingang `-54` mit `Save 88..89` / `+G_bank`) sind neue Kit-Lücken; **`H4` ist konform** (`receiveOriginalPurchase` addiert Sortimentsmenge auf `7629 + (code + 59) = 7638` und zieht Preis ab).
+
+### 5.4dw Nachtrag 159 – Ishar 2: Native Verifikation `K6` (Debug-Build / Laufzeit-Eingriff) & `W24-B` (Alderaan, Welle 28)
+
+Bericht: `docs/reconstruction/grok-reports/alderaan/wave28-k6-w24b.md`. **Ishar 2 nativ (lokaler DOSBox-X-Debug-Build `2025.02.01`, `--enable-debug=heavy` — lokales Werkzeug, nicht committet; alle Reloads `N -> R` mit `0` Fachwrites, `311/311` Originaldateien bitidentisch; Gold/Preise rein symbolisch)** gegen statischen Kit-Abgleich `d4fa01598c68` (keine native Kit-Abnahme). **Schließt `K6` und `W24-B` nativ auf `known` ab — damit ist Bündel `6` bis auf `6c` vollständig — und ergänzt das Abweichungsregister N144 (`§5.4dh`):**
+
+- **known nativ (`K6`, mit Laufzeit-Eingriff per Weg A):** Über `SM 1F00:0006 0E` (`TAVERNE.odirb(0x0c) = 14`) wurde das unnormalisierte Preispaar **`(1, P_E >= 1000)`** (`TAVERNE.IO 0x001cd` zieht nur einmal `1000` ab) direkt im RAM bestätigt. Bei `G_start = (2, E_0) < P_rast_14` lässt Gate `0x00239` durch (`1 < 2`) und leert `c0`-Gold vollständig (`(2, E_0) -> (0, 0)` mit unbezahltem Fehlbetrag; Rast ausgeführt). Zwei Gegenproben bestätigt: (A) `T_party == 1` (`(1, E_max)`) → Ablehnung `-21` (`0` Gold-Writes); (B) `t = 13` (`0D`) → normalisiertes `(1, P_E_13 < 1000)`, positives Restgold `Δ_rest = G_start - P_rast_13`.
+- **known nativ (`W24-B`, Sockel `mat 69` Abschluss-Phase):** Übergang `4-von-5 -> 5-von-5` (`Save 106..110 = [2,3,4,5,0]` + Code `6`) schreibt `Save 110: 0 -> 6`, setzt **`Save 83: 0 -> 1`** (`MAIN 0x50b4`), räumt über **`DRUIDE4.IO L_001d9`** `WorldMap[2..6]` (`Save 738..742 -> 0`) und entfernt `mat 69` unmittelbar zur Laufzeit. Gegenprobe `3-von-5 -> 4-von-5` behält `Save 83 == 0`, `WorldMap[5] = 4` und aktives `mat 69`.
+- **Kit-Abgleich `d4fa01598c68` (ergänzt N144):** Neue Kit-Lücken für **Tavernen-Schlafen (`odirb(0x12) == 3`) samt `t = 14`-Quirk** (`original-tavern.ts` deckt nur Mahlzeiten ab und wirft bei unnormalisiertem Restwort) sowie **Sockel-Abschluss `mat 69` (`Save 106..110`, `Save 83`, `DRUIDE4.IO L_001d9`)**.
 
 ### 5.5 Danach
 
