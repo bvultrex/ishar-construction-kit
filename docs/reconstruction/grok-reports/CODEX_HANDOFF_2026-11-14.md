@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–134 (§5.4r–§5.4cx) warten auf Codex. **Welle 18 abgeschlossen; Welle 19 und Welle 20 für Alderaan abgeschlossen.** Laufend: Quesh `drop-equip-test-contract.md`, Hoth `objet-pickup-native-2.md` (nativ), Alderaan `world-trigger-followup-native.md` (nativ); native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–135 (§5.4r–§5.4cy) warten auf Codex. **Welle 18 abgeschlossen; Welle 19 und Welle 20 für Alderaan abgeschlossen.** Laufend: Quesh `use-alchemy-test-contract.md`, Hoth `objet-pickup-native-2.md` (nativ), Alderaan `world-trigger-followup-native.md` (nativ); native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -1175,6 +1175,18 @@ Bericht: `docs/reconstruction/grok-reports/quesh/ishar2-kit-gap-register.md`. **
   9. `G10–G12` Welt-Trigger T5/T6/T7 + Akteur Typ `30`/`41` (`W8–W19`)
   10. `G16–G18` Taverne Schlafen/Rekrutieren & Party-Entlassung
   *(Nachgelagert: `G07` Porträt-Sonderziele, `G13` Sockel/Szenenmodus, `G14` Bewegung/Uhr/Hunger, `G15` Magie/Status/Gift, `G19–G21` Händler-Restpfade, Tempel, Bank.)*
+
+### 5.4cy Nachtrag 135 – Ishar 2: Codex-Testvertrag für Boden-Drop (`G02`, `D1–D13`) & Ausrüstungsslots `11/13/14` (`G05`, `E1–E16`) (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/drop-equip-test-contract.md`. **Ishar 2, rein statischer Codex-Testvertrag** zu den Lücken `G02` und `G05` aus `§5.4cx` gegen Kit `d4fa015` per `git show` (vollständig synthetische Testwerte; Rüstungsdeltas rein symbolisch `±Δ`, Wert-Gate-Schwellen symbolisch `S_min(code)`):
+
+- **known – 29 synthetische Testfälle (`D1–D13` für `G02`, `E1–E16` für `G05`):** `23` nativ belegt (`9` aus `D1–D9`, `14` aus `E1–E14`), `6` statisch (`D10–D13`, `E15–E16`), `0` `pending`.
+- **known – Exakte Kit-Abweichungen (`d4fa015`):**
+  - `src/lib/ishar/original-ground-runtime.ts` (Z. 39–49, insb. Z. 40, 43): `dropOriginalGround` sperrt hart auf `[9, 10]` und `view.map === 1`; Z. 43 blockt zudem bei belegtem Bodenslot (`336/536/736 + id != 0`, bewusster Duplikatschutz ggü. Original-Überschreiben in `D11`).
+  - `src/routes/playtest.tsx`: Z. 957, 1310 (Drop-UI nur `[9, 10]`); Z. 1326, 1331, 1333 (blendet Slots `11`, `13`, `14` aus, verdrahtet nur Slot `12`).
+  - `src/lib/ishar/original-equipment-runtime.ts` (Z. 3–4, 11, 19): fest auf Slot `12` (`-89..-82`); Slots `11`, `13`, `14`, Wert-/Flag-Gates, Band-Umleitung und `-31`-Toggle (`a = 90..109`) fehlen.
+  - `src/lib/ishar/original-inventory-runtime.ts` (Z. 6–9): `simpleOriginalInventoryCode` fehlen `-48..-40` (Slot `13`) und `-39..-30` inkl. `-31` (Slot `14`). Rüstungs-Wrap `& 255` ist bereits konform.
+- **Kandidaten für gezielte native Proben:** `D10` (Code `16` auf `map != 1`), `D11` (belegter Bodenslot), `E15` (Slot-`11`-Rüstungs-Wrap beim Tausch), `E16` (Slot-`11/13/14`-Klick bei `HP <= 0`).
 
 ### 5.5 Danach
 
