@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–147 (§5.4r–§5.4dk) warten auf Codex. **Welle 18–20 abgeschlossen; Welle 22–23 (`D10/D11/E15/E16`, `C13-B/A13-B/A8-neg/T8/T3-UI`) für Alderaan abgeschlossen.** Laufend: Hoth `objet-pickup-native-3.md` (nativ); native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–148 (§5.4r–§5.4dl) warten auf Codex. **Welle 18–20 abgeschlossen; Welle 22–23 (`D10/D11/E15/E16`, `C13-B/A13-B/A8-neg/T8/T3-UI`) für Alderaan abgeschlossen.** Laufend: Hoth `objet-pickup-native-3.md` (nativ); native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -1308,6 +1308,17 @@ Bericht: `docs/reconstruction/grok-reports/alderaan/use-gold-native-probes.md`. 
   - Benutzen/Konsum (`C13-B`, `A13-B`, `A8-neg`): Lücke im Kit (`DEV-N05`) nativ bestätigt (kein `L_03ccf`/`L_01f41`/Code-`16`-Konsum-Handler).
   - `T8`: als neue Kit-Lücke ergänzt (`original-npc-gold.ts:20–35` schreibt Akteur-Gold, kein Party-zu-Party-Transfer auf `Save 1006/1026`).
   - `T3-UI`: Abweichung **`DEV-S01` (`original-commerce.ts:13` `getUint16` / `save-codec.ts:48–49` `readU16` statt `signed16`) ist nun nativ belegt** (Wechsel von statisch `S01` auf nativ).
+
+### 5.4dl Nachtrag 148 – Ishar 2: Kit-Abnahme-Testspezifikation für Codex (`DEV-N01`–`DEV-N10`, `DEV-N16`, `DEV-N17`) (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/ishar2-kit-acceptance-spec.md`. **Testbare Abnahmekriterien für Codex** zur Arbeitsliste N144 (`§5.4dh`) mit 12 kompakten JSON-Pseudo-Fixtures gegen `origin/workbench/playable-slice` Commit `d4fa015` (rein statisch per `git show`, **keine native Kit-Abnahme**; Gold/Preise rein symbolisch, Transferbetrag in `DEV-N16` einheitlich `Δ_G`):
+
+- **known – 12 Pseudo-Fixtures (Top 10 `DEV-N01`–`DEV-N10` + 2 neue aus N147):** Kompakte, direkt in Kit-Tests übersetzbare Spezifikationen mit Vorbedingung, Aktion, erwarteten Original-Writes, aktuellem Kit-Verhalten (`d4fa015`) und Abnahmegrenzen; vollständige Fallmatrizen aus N132–N139 werden nur referenziert.
+- **known – Neu aus N147 (`DEV-N16`, `DEV-N17`) & Bestätigung `DEV-N05`:**
+  - **`DEV-N16` (`T8`):** Party-Gold-Teiltransfer auf `Save 1006+2c/1026+2c` inkl. Borgen über `1000` (`E_0 < Δ_G < 1000`) und gehaltener `+`-Beschleunigung (`0x04524`).
+  - **`DEV-N17` (`T3-UI`, ersetzt `DEV-S01`):** `Save 1006+2c` als `signed16` (`getInt16`) lesen; Charakterblatt-UI blendet bei `T <= 0` (inkl. `0x8000`) Tausenderstelle und Vorzeichen aus und zeigt nur `E_1` (`0` Save-Writes).
+  - **`DEV-N05`:** Durch `C13-B`, `A13-B` und `A8-neg` aus N147 nativ bestätigt (volle Deckung mit `FRISE.IO`).
+- **known – Wichtiger Hinweis zu `DEV-N04` (`D11`):** Markiert als `policy: "conscious-deviation-original-overwrite"` (stilles Überschreiben wie im Original); bestehende Kit-Tests auf `d4fa015`, die `null` bei belegten Bodenslots erwarten, müssen bei der Umstellung explizit angepasst werden.
 
 ### 5.5 Danach
 
