@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–106 (§5.4r–§5.4bv) warten auf Codex. Laufender Auftrag (Welle 18): Hoth `world-item-use-native.md` (Teilbericht liegt vor); danach Hoth Hash-Prüfung des Tavernen-Exports (`0b05b0c`). Laufende Aufträge (Welle 19): Alderaan `two-hand-release-native.md` (nativ, `-125`-Freigabe / Zweihand-Reservierung), Quesh `ishar1-item-use-contract.md` (statisch).
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–107 (§5.4r–§5.4bw) warten auf Codex. Laufender Auftrag (Welle 18): Hoth `world-item-use-native.md` (Teilbericht liegt vor); danach Hoth Hash-Prüfung des Tavernen-Exports (`0b05b0c`). Laufende Aufträge (Welle 19): Alderaan `two-hand-release-native.md` (nativ, `-125`-Freigabe / Zweihand-Reservierung), Quesh `ishar1-transfer-stack-contract.md` (statisch).
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -861,6 +861,19 @@ Bericht: `docs/reconstruction/grok-reports/quesh/ishar1-ground-drop-pickup-contr
 - **known – Unterschiede zu Ishar 2:** Ishar 2 hat vier 200-Byte-Blöcke inkl. Blickrichtung, lässt beim Aufheben die Blickrichtung stehen, legt je nach Karte auf Front- oder aktuelle Zelle ab und verwendet teils `oprnd`.
 - **known – Kit-Abgleich (`d4fa015`):** `ishar1-save-layout.ts` behandelt die Blöcke als opak; `save-world-items.ts` und `original-ground-runtime.ts` arbeiten mit Ishar-2-Offsets und nur den IDs `9`/`10`. Eine Ishar-1-Abbildung für Boden-Layout, Ablegen oder Aufheben fehlt. Testfälle I1–I19 (synthetisch).
 - **suspected / unknown:** Spielwirkung der fehlenden Prüfung auf Wand, Begehbarkeit und belegte Zielzelle, Ziel bei Blickrichtungen außerhalb `1..4` (`suspected`); Verwendung von Index `127` (`unknown`); native Prüfung offen wegen SAV-Schreibsperre.
+
+### 5.4bw Nachtrag 107 – Ishar 1: Gegenstände benutzen & verbrauchen (`FRISE.IO L_050a7`) (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/ishar1-item-use-contract.md`. **Ishar 1, rein statische Analyse**; die SAV-Schreibsperre wurde eingehalten (keine Ishar-1-Save-Datei geschrieben). Kit-Abgleich rein statisch gegen **`d4fa015`**.
+
+- **known – Gates:** Benutzen-Icon `x ∈ 184..207`, `y ∈ 99..115`, nur bei `dirb(0x20) == 0`; `L_050a7` verlangt HP `> 0` und Klasse `!= -1` und verarbeitet nur `-57` und `31`. Alle anderen Codes sowie leerer Cursor → 0 Writes, Cursor bleibt.
+- **known – `-57`:** Sättigung `Save 773+c` `+10`, Cap `100`; **die gehaltene Menge wird nicht gelesen**, der ganze Cursor-Stapel wird für einmal `+10` verbraucht.
+- **known – Code `31`:** Effektkette über `(a, b) = Save 10 / Save 12` mit sieben Wirkpaaren, sonst bei nicht leerem Behälter `Save 718+2c = 1` und Statusbyte `99`; `L_02d18` trägt Statusbytes duplikatfrei in 10 Plätze ein. Danach `Save 10` und `Save 12` auf `0`, Code `31` bleibt am Cursor. Deutung als Mischbehälter `suspected`.
+- **known – Mischen:** Stapel `-66..-59` auf einem Slot mit Code `31` addieren Menge × `1000/100/10/1` auf `b` bzw. `a`; `-57` und `-58` werden nicht eingemischt.
+- **known – Porträt-Gold:** Codes `20` und `41..71` auf ein Porträt (`HP > 0`, Klasse `!= -1`) schreiben vorgemerktes Gold über `L_05a52` gut (`Save 3993+2c` Einheiten, `Save 478+2c` Tausender, Übertrag `> 999`) und leeren den Cursor. `41..71`: Vormerkung `3000 + Code * 7`; Code `20` nach Aufheben von Weltindex `110`: `15000`.
+- **known – Unterschiede zu Ishar 2 (`L_03ccf`):** Ishar 2 verbraucht `-57`, `-51`, `-50` und `16`; dort heilt `-57` `HP += q * 5`, und der Behälter ist Code `16`. Der Porträt-Drop ist in Ishar 2 eine Ablage.
+- **known – Kit-Abgleich (`d4fa015`):** `ishar1-save-layout.ts` vorhanden, aber keine Ishar-1-Funktion für Benutzen oder Verbrauchen. Testfälle U1–U13 (synthetisch).
+- **suspected / offen:** Gold-Vormerkung für Code `20` auf anderen Wegen als `110` (`suspected`); Bedeutung einzelner Flagbytes nicht weiter gedeutet; native Prüfung offen wegen SAV-Schreibsperre.
 
 ### 5.5 Danach
 
