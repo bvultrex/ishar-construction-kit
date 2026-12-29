@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–108 (§5.4r–§5.4bx) warten auf Codex. Laufender Auftrag (Welle 18): Hoth `world-item-use-native.md` (Teilbericht liegt vor); danach Hoth Hash-Prüfung des Tavernen-Exports (`0b05b0c`). Laufende Aufträge (Welle 19): Alderaan `two-hand-release-native.md` (nativ, `-125`-Freigabe / Zweihand-Reservierung), Quesh `ishar1-merchant-contract.md` (statisch).
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–109 (§5.4r–§5.4by) warten auf Codex. Laufender Auftrag (Welle 18): Hoth `world-item-use-native.md` (Teilbericht liegt vor); danach Hoth Hash-Prüfung des Tavernen-Exports (`0b05b0c`). Laufende Aufträge (Welle 19): Alderaan `two-hand-release-native.md` (nativ, `-125`-Freigabe / Zweihand-Reservierung), Quesh `ishar1-tavern-contract.md` (statisch).
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -887,6 +887,18 @@ Bericht: `docs/reconstruction/grok-reports/quesh/ishar1-transfer-stack-contract.
 - **known – `-125`:** keine Abweichung zu Nachtrag 103 (Zweihand-Codes, Freigabe über `L_04f70`); Porträt-Drop setzt kein `-125`.
 - **known – Unterschiede zu Ishar 2:** gleicher Suchablauf (`0..10` Merge, `0..8` neu), andere Stapelcodes und Caps, anderer vorgeschalteter Goldpfad, Behälter Code `31` statt `16`.
 - **known – Kit-Abgleich (`d4fa015`):** `original-stack-runtime.ts` und `original-inventory-runtime.ts` sind Ishar-2-Pfade; eine Ishar-1-Abbildung für Transfer und Stapel fehlt. Testfälle T1–T13 (synthetisch). Native Prüfung offen wegen SAV-Schreibsperre.
+
+### 5.4by Nachtrag 109 – Ishar 1: Händler & Handel (`MARCHAND.IO`) (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/ishar1-merchant-contract.md`. **Ishar 1, rein statische Analyse**; die SAV-Schreibsperre wurde eingehalten (keine Ishar-1-Save-Datei geschrieben). Kit-Abgleich rein statisch gegen **`d4fa015`**.
+
+- **known – Einstieg & Gates:** `MAIN.IO` lädt `MARCHAND.IO` bei `0x425b == 2`, wählt die Händlernummer über die Ortstabelle `0x3fd6` (9 Sortimente `0..8`, bis zu 9 Plätze, unbegrenzter Bestand). Empfängerwahl: Einzelzahler (`c = x / 64`), `Klasse == -1` wird still ignoriert, **kein HP-Gate** (tote Figur mit `Klasse != -1` wird nicht abgelehnt); Rechtsklick oder `y > 60` bricht ohne Writes ab.
+- **known – Kaufablauf:** **Goldprüfung (`0x00500`) vor Stapel-/Slot-Prüfung** (zu wenig Gold → Meldung `-21`, 0 Writes); dann `L_006bf` (Stapel `-66..-57` zuerst in `0..10`, sonst erster freier Slot in `0..8`; voll → `-43`, kein Goldabzug); Zahlung mit Borgen (`L_0062f`). Persistente Write-Reihenfolge: Slot (`498 + 26c + 2k`) → Stapelzähler (`4971 + 10c + j`) → Gold-Tausender (`478 + 2c`) → Gold-Einheiten (`3993 + 2c`).
+- **known – Caps & Teilfüllung:** Caps `5` (`-57`), `20` (`-58`), `10` (`-66..-59`). Bei Teilfüllung wird der **volle Bündelpreis** bezahlt und der Rest verworfen; voller Stapel → `-43` ohne Goldabzug.
+- **known – kein Verkauf:** weder `MARCHAND.IO` noch ein anderes Ishar-1-Skript enthält einen Verkaufspfad (`DEALER.IO` ist nur Figurendarstellung).
+- **known – Bestätigung älterer Vertrag & Unterschiede zu Ishar 2:** bestätigt den früheren Ishar-1-Shopvertrag samt Nachtrag (Stapelkauf) ohne Abweichung. Ishar 2 hat 17 Selektoren mit bis zu 6 Plätzen, Stapel `-59..-49` (Caps `20`/`10`) und andere Offsets; Einzelzahler, fehlendes HP-Gate, Teilfüllung zum vollen Preis und fehlender Verkauf sind gleich.
+- **known – Kit-Abgleich (`d4fa015`):** `original-commerce.ts`, `original-merchants.ts` und `original-shop-entry.ts` decken nur Ishar 2 ab; eine Ishar-1-Händlerabbildung fehlt. Synthetische Testfälle M1–M12.
+- **suspected / offen:** fehlender Tabellentreffer in `0x3fd6`, Divisionsrichtung beim Borgen, Pixelversatz im Gitter (`suspected`); native Prüfung offen wegen SAV-Schreibsperre.
 
 ### 5.5 Danach
 
