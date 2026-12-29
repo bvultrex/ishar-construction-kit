@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–125 (§5.4r–§5.4co) warten auf Codex. **Welle 18 abgeschlossen; Welle 19 für Alderaan abgeschlossen.** Laufend: Quesh `ishar1-alchemy-contract.md` (statisch), Hoth `objet-pickup-native.md` (nativ), Alderaan Welle 20 `door-forms-armor-wrap-native.md` (nativ).
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–126 (§5.4r–§5.4cp) warten auf Codex. **Welle 18 abgeschlossen; Welle 19 für Alderaan abgeschlossen.** Laufend: Quesh `ishar1-dialog-quest-contract.md` (statisch), Hoth `objet-pickup-native.md` (nativ), Alderaan Welle 20 `door-forms-armor-wrap-native.md` (nativ).
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -1063,6 +1063,15 @@ Berichte: `docs/reconstruction/grok-reports/quesh/ishar1-sign-resolution.md` und
 - **known – ALIS-VM-Semantik:** Integer-Register arbeiten durchgängig vorzeichenbehaftet (`s16`, `-32768..32767`); Byte-Zugriffe laden mit Sign-Extension (`s8 → s16`), und sämtliche Vergleiche (`oinf`, `oinfeg`, `osup`, `osupeg`), `oabs` und `csub` sind signed.
 - **known – Ergebnis (`24` Felder):** **`8` bewiesen `signed`** (`0x1542` Party-HP, `0x1b22` NPC-HP, `0x1bb0`/`0x369a` NPC-Gold, `0x3f0c`/`0x3f0e` Beute-Gold → `s16`; `0x3728`, `0x3f18` → `s8`), **`14` bewiesen `unsigned`** (`0x3e54`, `0x3e56`, `0x421d`, `0x3eac`, `0x16cc`, `0x1e76`, `0x206e`, `0x3b64`, `0x3b98`, `0x3cee`, `0x3d2c..0x3d44`), **`2` offen (`uncertain`)** (`0x421c` und Rüstungssumme `0x16d4`). Alle **`13/13` synthetischen Testvektoren `TV-01..TV-13`** in v2 `PASS`.
 - **Codec-Empfehlung für Codex:** (1) **HP (`0x1542`/`0x1b22`) zwingend als `s16` dekodieren** (sonst würde z. B. `0xFFFF` als `65535` statt `-1` = tot gelesen), (2) **`0xFF` in `s8`-Feldern (`0x3728`, `0x3f18`) als `-1`-Sentinel** dekodieren, (3) `oabs`-Goldfelder (`0x1bb0`, `0x369a`, `0x3f0c`, `0x3f0e`) konsistent als `s16` lesen, (4) bei `0x16d4` Unterlauf vor `csub` prüfen oder direkt aus `0x1568` summieren.
+
+### 5.4cp Nachtrag 126 – Ishar 1: Alchemie — Behälter Code `31` & `Save 10/12` (`0x3e54`/`0x3e56`) (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/ishar1-alchemy-contract.md`. **Ishar 1, rein statischer Vollscan** aller `99` entpackten `.IO`-Listings (SAV-Schreibsperre eingehalten; Kit-Abgleich rein statisch gegen **`d4fa015`**).
+
+- **known – Globaler Akkumulator & Befüllen (`FRISE.IO L_0448c`):** `Save 10..11` (`0x3e54`) und `Save 12..13` (`0x3e56`) sind zwei globale `BE16`-Einzel-Skalare (0 Einzelbyte-Zugriffe; Sprites `243` gefüllt / `142` leer in `OBJET.IO`). Nur die `8` Stapelcodes **`-66..-59`** mischen per Direktklick auf Slot `31` additiv (`q · {1000, 100, 10, 1}`, ungekappt mod `2^16`, ganzer Cursor-Stapel verbraucht; `-58`/`-57` = 0 Writes, Nicht-Stapel = Tausch ohne Akkumulator-Änderung; kein Porträt-Drop, kein HP-/Klassen-Gate).
+- **known – Trinken (`FRISE.IO L_050a7`, `HP > 0 && class != -1`):** `7` Rezept-Tupel `(a, b)`: `(1010, 1)` → Mental `100`; `(1010, 20)` → Sättigung `100`; `(1010, 11)` → Timer `Save 678+2c = 1100` + Status `27`; `(2110, 1)` → `Save 5026+c = 1` + `0x164c = 1`; `(1020, 1010)` → `Save 5031+c = 1`; `(1020, 101)` → `Save 5041+c = 1`; `(0, 1012)` → `Save 5036+c = 1`. **Fehlrezept** (`a != 0 || b != 0`) → Gift `Save 718+2c = 1` + Status `99`. Alle Fälle nullen `Save 10 = 0`, `Save 12 = 0` und belassen Code `31` am Cursor.
+- **known – Weltrezept `(1011, 1000)` (`SOURIS.IO` → `MORGU.IO`):** Einziges Weltrezept; Signal `26` an `ent` (`slot 29`) schreibt `Save 4391..4392 = 0`, `Save 3717 = 100` und nullt `Save 10/12` (Cursor bleibt `31`). Verfehlte Bedingung fällt zum regulären Boden-Drop durch (`Save 10/12` bleiben erhalten).
+- **known – Leeren, Persistenz & Kit-Abgleich (`d4fa015`):** Zweistufiges Wegwerfen (`FRISE L_04dee`: Klick 1 leert `Save 10/12`, Klick 2 verwirft Behälter); Boden-Drop, Slot-Tausch, Porträt-Drop und Tod lassen `Save 10/12` unverändert (`L_06e19` nullt beim Tod aber die 4 permanenten Schutzflags `Save 5026..5045`). Im Kit `d4fa015` dekodiert `ishar1-save-layout.ts` das Rohlayout; eine Ishar-1-Alchemie-Laufzeit fehlt. Synthetische Testfälle TF-01..TF-12.
 
 ### 5.5 Danach
 
