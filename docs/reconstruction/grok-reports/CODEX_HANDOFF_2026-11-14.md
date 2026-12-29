@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–128 (§5.4r–§5.4cr) warten auf Codex. **Welle 18 abgeschlossen; Welle 19 für Alderaan abgeschlossen.** Laufend: Quesh `ishar1-readiness-matrix.md` (statisch), Alderaan Welle 20 `door-forms-armor-wrap-native.md` (nativ), Hoth `objet-pickup-native-2.md` (nativ).
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–129 (§5.4r–§5.4cs) warten auf Codex. **Welle 18 abgeschlossen; Welle 19 für Alderaan abgeschlossen.** Laufend: Quesh `ishar1-static-closure.md` (statisch), Hoth `objet-pickup-native-2.md` (nativ), Alderaan Welle 20 `door-forms-armor-wrap-native.md` (nativ).
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -1088,6 +1088,26 @@ Bericht: `docs/reconstruction/grok-reports/quesh/ishar1-dialog-quest-contract.md
 - **known – Zweigeteilte Dialog-Engine & Einstieg:** Strikte Trennung zwischen Innenraum-Dialogen (`TEXTIN.IO`, `0x002f`, über `INTMAIS`/`ITAVERNE`/`MARCHAND`/`STAGE`) und 3D-Welt-NPC-Dialogen (`MESSAGE.IO`, `0x000e`, automatisch über `GEREN.IO` bei Manhattan-Abstand `1`, Blickrichtung auf NPC, `HP > 0`, Timer `0` und `0x22f2[n] > 0`; kein Klick-Menü, Alarm `0x3958` ist kein Gate). Erstkontakt setzt `Save 3923 + n` (`0x3728[n]`, `s8`) `= -1`.
 - **known – Effekte, Übergaben & Gebäude-Logik:** `TEXTIN.IO` (`dirb(0x0c) == 9`, `0x41e4 == 2`) setzt `Save 20..21 = 1` + Signal `24` (NPC `27`, Bypass-Rekrutierung); `INTMAIS.IO` Haus `8` setzt `Save 20..21 = 0` und räumt NPC `27`; Haus `3`/`4` zieht anteilig `P_haus` ab (`-21` bei Unterdeckung, 0 Writes); Haus `11` schreibt Gift `Save 718+2s = 5` wenn `Save 5036+s == 0`. `MESSAGE.IO` legt Items `-59` (bei `0x22f2 == 22`) bzw. `-61` (bei Goldgabe `>= G_min`) direkt auf den Cursor; `SOURIS.IO` legt `-65` bei Code `32` (`0x22f2 == 23`) ab; `FRISE.IO` bucht Goldgaben (`min(10, Summe)`) und Itemgaben (`20`) nach `0x3728[n]`.
 - **known – Vollständige Quest-/Welt-Flag-Tabelle & Kit-Abgleich (`d4fa015`):** Setzer- und Leser-Zuordnung für `Save 18..19` (`0x3ffe`), `20..21` (`0x41e4`), `22..23` (`0x41e5`), `26..31` (`0x421c..0x421e`), `3923..3992` (`0x3728`) und `4333..4472` (`0x3a48`). Im Kit `d4fa015` deckt `original-tavern-dialogue.ts` nur Ishar 2 ab; eine Ishar-1-Dialog-/Quest-Laufzeit fehlt. Synthetische Testfälle TF-01..TF-08.
+
+### 5.4cs Nachtrag 129 – Ishar 1: Laufzeit-Bereitschaftsmatrix (Konsolidierung v2, statisch) (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/ishar1-readiness-matrix.md`. **Aktueller Einstiegspunkt für eine Ishar-1-Laufzeit** (Konsolidierung aller statischen Ishar-1-Verträge `N103`, `N106..N112`, `N114..N117`, `N119..N122`, `N124..N126`, `N128`, inkl. Codec-Specs v1/v2; Kit-Referenz `d4fa015`; Preise rein symbolisch `P_ware`/`P_essen`/`P_rast`/`P_spruch`/`P_haus`).
+
+- **known – Bereitschaftsmatrix (13 Module, alle 13 statisch implementierbar):** Stufe 1 Fundament (M1 Save-Codec `5216` B / `107` Felder / `13/13` TV, M11 Gebiet/Speichern/Laden), Stufe 2 Item- & Welt-Kern (M2 Inventar/Stapel, M3 Boden/Item-Nutzung, M4 Bewegung/Hunger/Gift/Tod, M5 Welt/Türen/Schlüssel, M13 Alchemie Code `31`), Stufe 3 Party/Handel/Magie (M6 Party/Beziehungen, M7 Handel/Taverne, M8 Zauber), Stufe 4 Kampf/Welt-NPC/Dialog (M9 Kampf/Beute, M10 Welt-NPC `DPLT`, M12 Dialog/Quest). Bestehende `suspected`/`unknown`/`uncertain`-Labels pro Modul unverändert dokumentiert.
+- **known – 12 verbindliche Korrekturen (frühere Nachträge → aktueller Stand):**
+  1. Zauber-Stride `+2k → +k` (`Save 788 + 20s + k`, `u8`, `k = 0..9` genutzt, `k = 10..19` Stride-Padding).
+  2. Beziehungsmatrix `0x166c → 0x377e` (`Save 733 + c` ist Rasse/Volk `5×u8`; `5×5`-Matrix liegt bei `Save 4003 + 5a + b`, `25×s8`).
+  3. Gold-Doppeladresse: `Save 478 + 2c` (`0x154e`) = Tausender, `Save 3993 + 2c` (`0x3770`) = Einer (`0..999`); `Save 14..17` (`0x3f0c`/`0x3f0e`) = Goldbeute-Akkumulator.
+  4. Stapelbasis `Save 4971` (`0x3e22`): persistenter Stapelzähler `Save 4971 + 10c + (Code + 66)` (Caps `5/20/10`), keine Händler-Tabelle.
+  5. Attribut `Save 773 + c` (`0x16bc`): Nahrung/Sättigung (`0..100`), nicht „Kondition“.
+  6. Inventar-Stride `Save 498` (`0x1568`): `Save 498 + 26c + 2k` (`5×13×BE16`), nicht Ishar-2-Stride `30`.
+  7. Positions-Header: in Ishar 1 kompakt bei `Save 2..9` (`0x137c`, `0x137d`, `0x137e`, `0x1508`), nicht bei `Save 3/5/7/9/19`.
+  8. Tavernen-Korrekturen (`N110`): `dirb 0x18`-Klick-Mapping in `ITAVERNE.IO`; Rasten rückt Uhr nicht vor; Desertion `0x1664 = 1` → `FRISE L_00a37 → L_00a76`; Rekrutierungs-Link Signal `24` über `FRISE L_00080 → L_0100d → L_01148 → L_011d6 → L_0133b`; Entlassen-Abstimmung `rel[j][t] < 0` stimmt mit Ja.
+  9. 13 `unknown`-Save-Bereiche (`N119` → `N120`): `9` nun `known` (`0x3ffe`, `0x421e`, `0x3958`, `0x3d5a`, `0x3da2`, `0x3eee`, `0x3ef6`, `0x3efe`, `0x3f06`), `4` (`0x421f`, `0x1634`, `0x39a2`, `0x41ea`) + Zauberbuch-Padding `k = 10..19` belegt unbenutzt.
+  10. Vorzeichen-Änderungen (`N124` v1 → `N125` v2): `8` auf `signed` (`s8`: `0x3728`, `0x3f18`; `s16`: `0x1542`, `0x1b22`, `0x3f0c`, `0x3f0e`, `0x1bb0`, `0x369a`), `14` `unsigned`, nur `2` (`0x421c`, `0x16d4`) weiterhin `uncertain`.
+  11. Alchemie Code `31` (`N126`): zweistufiges Wegwerfen (`FRISE L_04dee`/`0x04e1e`: erst `Save 10/12 = 0`, dann verwerfen); verfehltes Weltrezept `(1011, 1000)` fällt in `SOURIS.IO` bis Boden-Drop durch.
+  12. Dialog-Engine & `0x3728` (`N128`): `0x3728[0..69]` (`Save 3923..3992`, `s8`) = Pro-NPC-Geschenk-/Bestechungsregister (`-1`, `0..10`, `20`); `TEXTIN.IO` nur Innenräume, Welt-NPC-Dialoge über `GEREN.IO` → `MESSAGE.IO`.
+- **Top-5 vorgeschlagene native Ishar-1-Proben (nur Vorschläge, nicht freigegeben — SAV-Schreibsperre bleibt bestehen):** (1) Save-Roundtrip & Byte-Reihenfolge, (2) Borg-Division bei Gold-Zahlung über `1000`, (3) UI-Klickkanten & `row = 3`, (4) Slot-`12`/`0x3e22`-Altinhalt nach Neuaufnahme + `0x16d4`-Underflow, (5) `0x421c`-Wertebereich (`MONSTRE`/`TELEP`) & Boden-Drop-Grenzfälle.
 
 ### 5.5 Danach
 
