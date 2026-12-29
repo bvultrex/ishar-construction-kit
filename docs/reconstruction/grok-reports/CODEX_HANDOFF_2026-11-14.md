@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–143 (§5.4r–§5.4dg) warten auf Codex. **Welle 18–20 abgeschlossen; Welle 22 (`D10/D11/E15/E16`) für Alderaan abgeschlossen.** Laufend: Hoth `objet-pickup-native-3.md` (nativ); native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–144 (§5.4r–§5.4dh) warten auf Codex. **Welle 18–20 abgeschlossen; Welle 22 (`D10/D11/E15/E16`) für Alderaan abgeschlossen.** Laufend: Hoth `objet-pickup-native-3.md` (nativ); native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -1261,6 +1261,25 @@ Bericht: `docs/reconstruction/grok-reports/alderaan/drop-equip-native-probes.md`
 - **known – `E15` (Slot-`11`-Rüstungs-Wrap `mod 256`):** Echter 8-Bit-Wrap ohne Clamp auf `Save 1336+c` beim Anlegen, Tausch und Ablegen (Überlauf ab `254`, Rück-Wrap auf `254`, Unterlauf ab `1`) — konsistent zu Hand 9/10 in N131.
 - **known – `E16` (Slots `11..14` bei `HP = 0`):** Charakterblatt öffnet regulär; Entnahme aus allen vier Slots `11..14` gelingt ohne `HP > 0`-Gate, Rüstung wird regulär vermindert.
 - **known – Kit-Abgleich (`d4fa01598c68`):** `D10` ist eine Lücke (`original-ground-runtime.ts:40` sperrt auf `[9,10]`/`map===1`); `D11` ist eine bewusste Abweichung (Fail-Closed-Duplikatschutz in `original-ground-runtime.ts:42–43`); bei `E15`/`E16` sind Wrap-Arithmetik (`& 255`) und fehlendes `HP > 0`-Gate konform, aber nur Slot `12` ist abgebildet (`original-equipment-runtime.ts`, `playtest.tsx:1326`).
+
+### 5.4dh Nachtrag 144 – Ishar 2: Priorisiertes Kit-Abweichungsregister für Codex (gegen `d4fa015`) (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/ishar2-kit-deviation-register.md`. **Arbeitsliste für Codex: priorisierte Kit-Abweichungen gegen `d4fa015`** (rein statische Konsolidierung ohne Patches und ohne Produktdateiänderungen; **ausdrücklich keine native Kit-Abnahme**):
+
+- **known – Bereits konforme Bereiche (`vorhanden` in `d4fa015`, keine Änderung nötig):** Rüstungs-8-Bit-Wrap `& 255` (Hand `9/10` & Slot `12`), Entnahme ohne `HP > 0`-Gate auf Slot `12`, `D2`/`-125`-Freigabe, Stapel-Handtausch & Code `16` auf Hand `9/10` (`SW-OBJ11–14`), Taverne-Mahlzeit/Mehrzahler, Formationsgitter.
+- **known – 15 nativ belegte Abweichungen (`DEV-N01`–`DEV-N15`, Top 10 mit textlichen Änderungsvorschlägen):**
+  1. `DEV-N01` (`G01`): Pickup-Whitelist `[9,10]`/`map===1` öffnen + `OBJET.IO`-Konvertierung (`61..80` `oprnd`, `25 -> -57`, `35..60 -> -10`).
+  2. `DEV-N02` (`G02`): `dropOriginalGround` für `1..110`, Code `16` & `map != 1` (aktuelle Zelle `(r, c)`) öffnen.
+  3. `DEV-N03` (`G01/G07`, N141 `SW-OBJ10`): Folge-Drop bei `quantity === 0` (Sentinel-Restfall) statt `quantity < 1`-Ablehnung zulassen.
+  4. `DEV-N04` (`G02`, `D11` — **bewusste Abweichung**): Fail-Closed-Guard in `original-ground-runtime.ts:42–43`; **Empfehlung laut Projektregel: originalgetreue Variante** (direktes Überschreiben an Index `id`).
+  5. `DEV-N05` (`G03/G04`): `FRISE L_03ccf`, `L_01f41` & zweistufiges Code-`16`-Verwerfen anlegen/verdrahten.
+  6. `DEV-N06` (`G05`): Ausrüstungsslots `11/13/14` (bei Erhalt von `& 255` & fehlendem `HP > 0`-Gate) und Code `-31` ergänzen.
+  7. `DEV-N07` (`G19`, `H2`): `original-commerce.ts:24` Untergrenze von `-89` auf `-116` erweitern.
+  8. `DEV-N08` (`G08`): `useOnDoorForm` verdrahten + `Save 7389/7410/7411` & `Save 80..81`.
+  9. `DEV-N09` (`G09`): `nicheObject` für `map == 5` (`17..22`) + `Save 7431+|B|-10` verdrahten.
+  10. `DEV-N10` (`G10`): Zell-Trigger T5 (inkl. szene-unabhängigem Verbrauch) & T6 (`ANIMALS.IO` Modus `2` / `mat 159` → `Save 895=0`, `-21`).
+  *(Danach `DEV-N11`–`DEV-N15`: T4/Typ `41`/T7, Party-Gold-Transfer, `GESORT.IO`/Gift-Tick, Taverne Schlafen/Rekrutieren/Entlassen, `PPECHAP.IO`/`PP3BAN.IO`.)*
+- **known statisch – 5 statische Abweichungen ohne nativen Beleg (`DEV-S01`–`DEV-S05`):** `DEV-S01` (`getUint16` → `getInt16` in `original-commerce.ts:13`), `DEV-S02` (`save-codec.ts:132` Status-Icons vs. Spruchbuch), `DEV-S03` (`Math.abs(id) === 10`), `DEV-S04` (Sockel `mat 69`/Szenenmodus `L_00c3e`), `DEV-S05` (`hourTick`/Bewegungs-Gates/Hunger).
 
 ### 5.5 Danach
 
