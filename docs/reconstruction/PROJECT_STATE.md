@@ -21,7 +21,7 @@ Originale KI, vollständiger Kampf/Zauber/Effekte, Tod/Respawn, Dialoge/Quests/T
 
 ## Nachweis- und Lieferstatus
 
-Lokale Funktionstests, lokale Originalbytebindung, Browserbedienung und Original-EXE-Ausführung sind getrennte Abnahmen. Die aktuellen Browserpfade wurden für ausgewählte kontrollierte Saves vollständig byteverglichen; das belegt keine allgemeine Spielkompatibilität. Aktuelle Remote-CI wurde in dieser Bestandsaufnahme nicht erneut ausgewertet. Laut Lieferjournal ist0b05b0c die letzte feste browserabgenommene Tavernen-Testlieferung; die danach gepushten Inventar-/Formations-/Goldänderungen sind neuer und noch nicht als neues konsolidiertes ZIP ausgeliefert.
+Lokale Funktionstests, lokale Originalbytebindung, Browserbedienung und Original-EXE-Ausführung sind getrennte Abnahmen. Die aktuellen Browserpfade wurden für ausgewählte kontrollierte Saves vollständig byteverglichen; das belegt keine allgemeine Spielkompatibilität. Aktuelle Remote-CI wurde in dieser Bestandsaufnahme nicht erneut ausgewertet. Neue feste Testlieferung:29f3c80 (Quellcommit29f3c806147379475e3701c6085f81ba5a4bc35f), testbuild-29f3c80.zip mit64 Dateien. ZIP-SHA256:08db56176f99b0df4a575b44b0503deafa4d3ddb67ebe3aebb114055dc0ffb3e. 28 Kernprüfungen,13 lokale Vertragsprüfungen, Typecheck/Build, isolierter Produktionsstart und acht Routen bestanden. Zusammenhängende Browserfolge mit sieben vollständig bytegleichen8359-Byte-SAV-Exporten und fünf zusätzlichen Browsergrenzfallprüfungen bestanden. Abnahmebericht liegt neben der ZIP als testbuild-29f3c80-VALIDATION.md. Der Übergang CONT3→CONT1 ist eine dokumentierte Kamera-Testnaht, kein Originalgebietswechsel.
 
 ## Grok und offene Fremdbelege
 
@@ -29,7 +29,7 @@ Grok steht laut Nutzer mangels Credits derzeit nicht zur Verfügung. Keine laufe
 
 ## Sinnvolle nächste Reihenfolge
 
-1. Den jetzigen Quellstand in einer neuen festen Testlieferung zusammenführen und die wichtigsten vorhandenen Abläufe zusammenhängend prüfen.
+1. Erledigt: Den konsolidierten Quellstand als29f3c80 fest ausgeliefert und die vorhandenen Abläufe zusammenhängend geprüft (siehe Lieferstatus).
 2. Ausstehende native Export-/Reloadabnahmen und bekannte semantische Randfälle abarbeiten, insbesondere signed-Gold in älteren Commerce-/SAV-Editorpfaden; keine nur ähnliche Originalfolge als hashgleichen Beleg werten.
 3. Einen zusammenhängenden Originalspielpfad mit Weltinteraktion, NPC und Zustandsfortschreibung schließen; danach die großen Lücken in Kampf/KI/Quests gezielt angehen. Ishar1 separat mit eigener Abnahmematrix fortführen.
 
