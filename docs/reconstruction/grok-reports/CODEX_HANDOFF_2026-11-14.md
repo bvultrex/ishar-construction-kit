@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–129 (§5.4r–§5.4cs) warten auf Codex. **Welle 18 abgeschlossen; Welle 19 für Alderaan abgeschlossen.** Laufend: Quesh `ishar1-static-closure.md` (statisch), Hoth `objet-pickup-native-2.md` (nativ), Alderaan Welle 20 `door-forms-armor-wrap-native.md` (nativ).
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–130 (§5.4r–§5.4ct) warten auf Codex. **Welle 18 abgeschlossen; Welle 19 für Alderaan abgeschlossen.** Laufend: Quesh `objet-pickup-test-contract.md`, Hoth `objet-pickup-native-2.md` (nativ), Alderaan Welle 20 `door-forms-armor-wrap-native.md` (nativ); native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -1108,6 +1108,15 @@ Bericht: `docs/reconstruction/grok-reports/quesh/ishar1-readiness-matrix.md`. **
   11. Alchemie Code `31` (`N126`): zweistufiges Wegwerfen (`FRISE L_04dee`/`0x04e1e`: erst `Save 10/12 = 0`, dann verwerfen); verfehltes Weltrezept `(1011, 1000)` fällt in `SOURIS.IO` bis Boden-Drop durch.
   12. Dialog-Engine & `0x3728` (`N128`): `0x3728[0..69]` (`Save 3923..3992`, `s8`) = Pro-NPC-Geschenk-/Bestechungsregister (`-1`, `0..10`, `20`); `TEXTIN.IO` nur Innenräume, Welt-NPC-Dialoge über `GEREN.IO` → `MESSAGE.IO`.
 - **Top-5 vorgeschlagene native Ishar-1-Proben (nur Vorschläge, nicht freigegeben — SAV-Schreibsperre bleibt bestehen):** (1) Save-Roundtrip & Byte-Reihenfolge, (2) Borg-Division bei Gold-Zahlung über `1000`, (3) UI-Klickkanten & `row = 3`, (4) Slot-`12`/`0x3e22`-Altinhalt nach Neuaufnahme + `0x16d4`-Underflow, (5) `0x421c`-Wertebereich (`MONSTRE`/`TELEP`) & Boden-Drop-Grenzfälle.
+
+### 5.4ct Nachtrag 130 – Ishar 1: Statische Schließung der 4 offenen Restpunkte aus §5.4cs (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/ishar1-static-closure.md`. **Ishar 1, rein statischer Vollscan** aller `99` `.IO`-Listings und `original-alis-expression.ts` (Kit `d4fa015`; SAV-Schreibsperre eingehalten; Preise rein symbolisch). Schließt die statisch klärbaren offenen Punkte aus `§5.4cs`:
+
+- **known – Boden-Indizes `111..127` & Code-`20`-Akkumulator:** `AFFOBJ.IO` rendert strikt bis `<= 110`; Indizes `110..118` dienen als Innenraum-Aufhebe-Flags (`INTMAIS.IO`/`TEXTIN*.IO`, Haus `2/7/8/10/11`), `119..127` sind reine Reserve (0 Zugriffe außerhalb Save-I/O/`PARAM`). `SOURIS.IO 0x00546` (Index `110`) ist die einzige Code-`20`-Vormerkung (`(0x3f0c, 0x3f0e) = G_code20`); abseits Index `110` addiert `FRISE.IO L_05a52` den aktuellen Inhalt von `(0x3f0c, 0x3f0e)` und nullt ihn danach.
+- **known – Drop ohne Wandprüfung (`SOURIS.IO`/`AFFOBJ.IO`):** `SOURIS.IO 0x00841` schreibt `(zone, tx, ty)` ohne Kartenprüfung (Drop in Wandzelle statisch möglich); `0x007eb` prüft nur `ctstform(128, 0)` am Klickpixel, sodass mehrere verschiedene Codes dieselbe Zelle teilen können. `AFFOBJ.IO L_0029f` hat kein Wand-Abbruch-Gate (`known`); nur ob solide Wand-Geometrie im nativen Renderer das Sprite für `ctstform(128)` verdeckt, bleibt `suspected`.
+- **known – Vollständige `PCAVE.IO`-Schalter-Kopplungsmatrix (`L_00213..L_006be`):** Alle 13 Kopplungsblöcke (`1..12`, `13a`/`13b`, `0x3b98[1..21]` → `0x3b64[16..39]` sowie `0x41e5` bei `s = 20/21` inkl. `cwakeup(0x000a)`) vollständig tabelliert.
+- **known – Borg-Division über die Tausendergrenze (von `suspected` auf `known` hochgestuft):** Alle 5 Gold-Abbuchungsroutinen (`MARCHAND`, `ITAVERNE`, `INTMAIS`, `STAGE`, `FRISE`) sind instruktionsidentisch; mit `odiv`/`omod` (Truncation gegen `0`, Rest-Vorzeichen wie Dividend) ist die Formel für `E' < 0` (`T'' = T' + trunc(E'/1000)`, `E'' = 1000 - |E' % 1000|`, Sonderfall `E'' == 1000` ohne Doppel-Borg) inkl. Write-Reihenfolge vollständig belegt. Synthetische Testfälle TF-01..TF-08.
 
 ### 5.5 Danach
 
