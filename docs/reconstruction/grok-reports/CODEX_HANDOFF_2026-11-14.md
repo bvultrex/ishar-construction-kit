@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–103 (§5.4r–§5.4bs) warten auf Codex. Laufende Aufträge (Welle 18): Alderaan `party-gold-transfer-native.md`, Hoth `world-item-use-native.md`. Offener Folgeauftrag: Hoth Hash-Prüfung des Tavernen-Exports (`0b05b0c`).
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` ist jetzt über `f2a77b9` hinaus (`da466ac` → `6e4ee7c` → `78326d8`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–104 (§5.4r–§5.4bt) warten auf Codex. Laufender Auftrag (Welle 18): Hoth `world-item-use-native.md`; danach Hoth Hash-Prüfung des Tavernen-Exports (`0b05b0c`).
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -826,6 +826,17 @@ Bericht: `docs/reconstruction/grok-reports/alderaan/ishar1-inventory-contract.md
 - **known – Gates:** Porträtpfade prüfen `HP > 0` (`Save 468 + 2c`) und `Klasse != -1` (`Save 728 + c`), der obere Porträtbereich nur die Klasse; der Handler des offenen Bogenrasters prüft weder HP noch Klasse. Beim Tod wird das Inventar nicht gelöscht.
 - **known – Persistenz:** Save 5216 Byte; Cursor, Cursor-Entity, Cursormengen und Bedienzustand sind transient. Bei Rekrutierung wird Slot `12` nicht geschrieben – alter Inhalt kann dort verbleiben (Spielwirkung `suspected`).
 - **suspected / offen:** oberste Pixelzeile des Rasters, Bedienbarkeit nach Tod bei offenem Bogen, Stapelzähler nach Rekrutierung. **unknown (nativ):** sämtliche Fälle im laufenden Spiel einschließlich Save/Reload und die tatsächliche Byte-Reihenfolge im Save.
+
+### 5.4bt Nachtrag 104 – Native Verifikation Gold-Transfer zwischen Party-Mitgliedern (`FRISE.IO L_0401c`) (Alderaan)
+
+Bericht: `docs/reconstruction/grok-reports/alderaan/party-gold-transfer-native.md`. Native Prüfung (DOSBox-X, Läufe `GLDA..GLDG`, alle Startwerte mit Patch, Save/Reload ohne Fachwrites); Kit-Abgleich rein statisch gegen **`6e4ee7c`** (die Gold-Dateien sind bis `78326d8` unverändert).
+
+- **known – Ablauf:** `L_0401c` wählt den Betrag; Übernahme an den Cursor setzt `MAIN 0x2d16 = -7` (transient). Nur bei Ziel-HP `> 0` und Zielklasse `!= -1` (`0x043a0`) zieht `L_0689c` von der Quelle ab und schreibt `L_06865` dem Ziel gut: Tausender `Save 1006+2c`, Einer `Save 1026+2c`, Übertrag bei Einern `> 999`.
+- **known – Transfers:** Teiltransfer und Volltransfer mit `1000`-Übertrag bestätigt; Betrag `0` wird nicht an den Cursor genommen (0 Fachwrites).
+- **known – `signed16`-Überlauf:** die Tausender des Empfängers laufen von `32767` auf `-32768` ohne Kappung; der Wert bleibt nach Reload erhalten.
+- **known – Eigenes, totes und ausgeschiedenes Porträt:** jeweils 0 Fachwrites. Bei totem Ziel bleibt der Münzcursor erhalten. Eigenes Porträt: statisch kein Test `Quelle == Ziel`, vermutlich Abzug und Gutschrift auf dieselbe Figur (`suspected` als Mechanismus).
+- **known – Kit-Abgleich (`6e4ee7c`/`78326d8`):** Offsets, signed Addition und Übertrag, Abzug und Betragsauswahl passen. **Abweichung 1:** keine eigene Funktion für die Ablage von Party-Gold auf ein Porträt (`L_0401c` → Cursor `-7` → Gate `0x043a0`). **Abweichung 2:** `original-commerce.ts:13` und `save-codec.ts:48-49` lesen Gold als `uint16`, daher ergibt `0x8000` im Kit `32768`, im Original `signed16` `-32768`.
+- **suspected / unknown:** doppelt gezählter Plus-Klick in `GLDA` (`suspected`); Anzeige eines negativen Tausenderworts im Charakterblatt (`unknown`); Beschleunigung der Schrittweite nur statisch belegt.
 
 ### 5.5 Danach
 
