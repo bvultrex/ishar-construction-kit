@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–102 (§5.4r–§5.4br) warten auf Codex. Laufende Aufträge (Welle 18): Alderaan `party-gold-transfer-native.md`, Hoth `world-item-use-native.md`. Laufende Folgeaufträge: Hoth Hash-Prüfung des Tavernen-Exports (`0b05b0c`), Alderaan Inventar-Vertrag Ishar 1 (statisch).
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Kit-Tip `workbench/playable-slice` weiter `f2a77b9`. Nachträge bis 49 sind integriert; die Nachträge 50–103 (§5.4r–§5.4bs) warten auf Codex. Laufende Aufträge (Welle 18): Alderaan `party-gold-transfer-native.md`, Hoth `world-item-use-native.md`. Offener Folgeauftrag: Hoth Hash-Prüfung des Tavernen-Exports (`0b05b0c`).
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -814,6 +814,18 @@ Bericht: `docs/reconstruction/grok-reports/quesh/code16-nonstack-swap-d1d2-contr
 - **known – Waffenverbrauch:** `0x05219`/`0x0523c` löschen keine Zweihandwaffe (keine der 12 Zweihandwaffen hat in `PARAM.IO` Feld 3 `== 1`).
 - **Testfälle U1–U13 (synthetisch):** Nach der D1-Korrektur sollen U1–U5 dem Original entsprechen und U6 ohne Writes `null` liefern; U12/U13 nur bei Umsetzung der defensiven Freigabe; U11 gehört zur Freigabe von gehaltenem `16`.
 - **suspected / unknown:** unerreichbarer D2-Grenzfall im Gesamtspiel (`suspected`); indirekte `-125`-Writes ohne Literal (`unknown`).
+
+### 5.4bs Nachtrag 103 – Ishar 1: Inventar (Slot-Layout, Hände/Ausrüstung, HP-/Klassen-Gates, Persistenz) (Alderaan)
+
+Bericht: `docs/reconstruction/grok-reports/alderaan/ishar1-inventory-contract.md`. **Ishar 1, rein statische Analyse.** Native Prüfung offen wegen der SAV-Schreibsperre für Ishar 1; ein Kit-Abgleich war nicht beauftragt.
+
+- **known – Slot-Layout:** 13 Slots je Figur (`c = 0..4`, `k = 0..12`): `0..8` Rucksack, `9..10` Hände, `11..12` Ausrüstung. Save `498 + 26c + 2k`, BE16 vorzeichenbehaftet; leer = `0`, `-125` = Zweihand-Sperrmarker.
+- **known – Stapel:** Codes `-66..-57`, Zähler `Save 4971 + 10c + (Code + 66)`; Caps `5` für `-57`, `20` für `-58`, sonst `10`. Einzel- oder Ganzstapelaufnahme je nach Klickbereich; beim Merge über dem Cap bleibt der Rest am Cursor.
+- **known – Hände:** Zweihand-Codes `-42, -44, -46, -47, -49, -52, -53` setzen die andere Hand auf `-125`, wenn diese `0` oder `-125` ist, sonst Abbruch; `L_04f70` gibt die andere Hand frei. Nur `-55`/`-56` in den Händen ändern die Rüstung (`Save 783 + c`).
+- **known – Ausrüstung:** Slot `11` nur `-29..-25`, Slot `12` nur `-39..-35`; gespeichert wird Code + 5. Keine Band-Umleitung wie in Ishar 2. Konstitutionsgrenze nur für Slot `11` (`>= 7` bzw. `>= 13`, nicht für `-25`); Rüstungswerte über `L_05268` werden beim Anlegen addiert und beim Entfernen subtrahiert.
+- **known – Gates:** Porträtpfade prüfen `HP > 0` (`Save 468 + 2c`) und `Klasse != -1` (`Save 728 + c`), der obere Porträtbereich nur die Klasse; der Handler des offenen Bogenrasters prüft weder HP noch Klasse. Beim Tod wird das Inventar nicht gelöscht.
+- **known – Persistenz:** Save 5216 Byte; Cursor, Cursor-Entity, Cursormengen und Bedienzustand sind transient. Bei Rekrutierung wird Slot `12` nicht geschrieben – alter Inhalt kann dort verbleiben (Spielwirkung `suspected`).
+- **suspected / offen:** oberste Pixelzeile des Rasters, Bedienbarkeit nach Tod bei offenem Bogen, Stapelzähler nach Rekrutierung. **unknown (nativ):** sämtliche Fälle im laufenden Spiel einschließlich Save/Reload und die tatsächliche Byte-Reihenfolge im Save.
 
 ### 5.5 Danach
 
