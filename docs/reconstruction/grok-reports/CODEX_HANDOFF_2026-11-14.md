@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–123 (§5.4r–§5.4cm) warten auf Codex. **Welle 18 abgeschlossen; Welle 19 für Alderaan abgeschlossen.** Laufend: Hoth `objet-pickup-native.md` (nativ), Quesh `ishar1-typed-codec-contract.md` (statisch), Alderaan Welle 20 `door-forms-armor-wrap-native.md` (nativ).
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–124 (§5.4r–§5.4cn) warten auf Codex. **Welle 18 abgeschlossen; Welle 19 für Alderaan abgeschlossen.** Laufend: Hoth `objet-pickup-native.md` (nativ), Quesh `ishar1-sign-resolution.md` (statisch), Alderaan Welle 20 `door-forms-armor-wrap-native.md` (nativ).
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -1047,6 +1047,14 @@ Bericht: `docs/reconstruction/grok-reports/alderaan/two-hand-release-native.md`.
 - **known (nativ) – Schildrüstung Hand vs. Rucksack (`Save 1336 + c`):** Schild `-29` ändert `Save 1336 + c` beim Rucksack-Rucksack-Verschieben nicht (`±0`), erhöht bei Ablage in Hand 9 oder Hand 10 um `+A_shield` und senkt bei Entnahme zurück in den Rucksack wieder um `-A_shield`.
 - **known (nativ) – U11 bestätigt:** Gehaltenes Code `16` auf eine Zweihandwaffe (`-114`) mit `-125` in der Gegenhand löst in beiden Richtungen keinen Code-16-Effekt aus, leert die Gegenhand (`-125 → 0`), legt `16` in die Zielhand und `-114` an den Cursor; `Save 10/12` und Rüstung bleiben unverändert.
 - **known – Statischer Kit-Abgleich (`d4fa01598c68`):** Alle vier Prüfpunkte stimmen statisch mit `original-hand-runtime.ts`, `original-inventory-runtime.ts`, `original-weapon-profile.ts` und `playtest.tsx` überein (**statische Übereinstimmung, keine native Kit-Abnahme**). Offen (`unknown`): übrige 10 Zweihand-Codes, übrige Schildcodes `-28..-26`, Rüstungs-Wrap mod `256` nahe `0`/`255`.
+
+### 5.4cn Nachtrag 124 – Ishar 1: Typisierter Save-Codec-Vertrag & maschinenlesbare Spezifikation (Quesh, Ergänzung zu `§5.4ci`)
+
+Berichte: `docs/reconstruction/grok-reports/quesh/ishar1-typed-codec-contract.md` und `docs/reconstruction/grok-reports/quesh/ishar1-typed-codec-spec.json`. **Ishar 1, rein statische Konsolidierung** als Ergänzung zur zentralen Save-Map `§5.4ci` (SAV-Schreibsperre eingehalten, kein Produktcode; Typisierung gegen `ishar1-save-layout.ts` `d4fa015`).
+
+- **known – Typisierungsstand (`107` Felder / `5216` Bytes):** `17` `BE16`-Skalare (`Save 0..33`, davon `0x421f` `unknown`) + **`87/90` Blöcke typisiert** (`u8`, `s8`, `BE16`, `s16`) und exakt **`3` `opaque`-Blöcke (`unknown`)** (`Save 688..697` `0x1634`, `Save 4173..4182` `0x39a2`, `Save 5166..5215` `0x41ea`, gesamt `70` B).
+- **known – Synthetische Testvektoren `TV-01..TV-09`:** Alle `9` Round-Trip-Vektoren auf `5216`-Byte-Nullpuffer (`BE16`, `s16` `-1`/`-125`, `s8` `-1`/`-41`, Gold-Doppelwort, Zauberbuch 1-Byte-Stride, Stapelzähler `-58`, `opaque`-Passthrough) **`PASS`** (bitidentisch).
+- **offen – Liste der Vorzeichen-Unsicherheiten (`signCertainty: "uncertain"`):** `0x1542`, `0x1b22`, `0x1bb0`/`0x369a`, `0x3f0c`/`0x3f0e`, `0x16cc`/`0x206e`, `0x16d4`, `0x1e76`, `0x3728`, `0x3b64`, `0x3b98`, `0x3cee`, `0x3d2c..0x3d44`, `0x3f18` sowie die Skalare `0x3e54`, `0x3e56`, `0x3eac`, `0x421c`, `0x421d` (Klärung läuft in `ishar1-sign-resolution.md`).
 
 ### 5.5 Danach
 
