@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–105 (§5.4r–§5.4bu) warten auf Codex. Laufender Auftrag (Welle 18): Hoth `world-item-use-native.md`; danach Hoth Hash-Prüfung des Tavernen-Exports (`0b05b0c`). Laufende Aufträge (Welle 19): Alderaan `two-hand-release-native.md` (nativ, `-125`-Freigabe / Zweihand-Reservierung), Quesh `ishar1-ground-drop-pickup-contract.md` (statisch).
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–106 (§5.4r–§5.4bv) warten auf Codex. Laufender Auftrag (Welle 18): Hoth `world-item-use-native.md` (Teilbericht liegt vor); danach Hoth Hash-Prüfung des Tavernen-Exports (`0b05b0c`). Laufende Aufträge (Welle 19): Alderaan `two-hand-release-native.md` (nativ, `-125`-Freigabe / Zweihand-Reservierung), Quesh `ishar1-item-use-contract.md` (statisch).
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -849,6 +849,18 @@ Bericht: `docs/reconstruction/grok-reports/quesh/objet-pickup-conversion-contrac
 - **suspected – Zuordnung je ID `61..80`:** die im Bericht aufgeführte Tabelle wurde aus der Formel abgeleitet (C-Referenz des Operators) und ist bis zu einer nativen Prüfung nicht bestätigt.
 - **known – Kit-Abgleich (`d4fa015`):** Pickup-Nullung passt; die Umwandlung fehlt vollständig. `original-ground-runtime.ts` bietet nur `9` und `10` an (beide bleiben auch im Original unverändert), `playtest.tsx` übernimmt die Sprite-ID direkt als gehaltenen Code.
 - **Testfälle P1–P21:** synthetische Abdeckung aller Umwandlungszweige und Grenz-IDs.
+
+### 5.4bv Nachtrag 106 – Ishar 1: Bodenablage & Aufheben (`SOURIS.IO` / `OBJET.IO` / `OBJINT.IO`) (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/ishar1-ground-drop-pickup-contract.md`. **Ishar 1, rein statische Analyse**; die SAV-Schreibsperre wurde eingehalten (keine Save-Dateien geschrieben oder verändert, keine Emulator-Läufe). Kit-Abgleich rein statisch gegen **`d4fa015`**.
+
+- **known – Boden-Tabelle:** drei 128-Byte-Blöcke: `Save 34+i` (X), `Save 162+i` (Y), `Save 290+i` (Zone, `0` = nicht in der Welt); keine Blickrichtungstabelle. `AFFOBJ.IO` zeigt nur `i <= 110`.
+- **known – Ablegen:** nur `MAIN 0x1506 > 0` und `MAIN 0x399e == 0`; negative Codes inkl. Stapel `-66..-57` → 0 Writes. Kein Drop bei einem anderen Bodenobjekt unter dem Cursor (Maske `128`) oder bei Maske `32` (Schlüsselverbrauch bei passendem Schlüssel); Code `31` hat einen Entitäts-Sonderpfad. Ziel ist **immer die Frontzelle** nach Blickrichtung; Writes Zone → X → Y, danach Cursor leeren.
+- **known – Aufheben:** alle drei Felder werden genullt, Reihenfolge **Zone (`290+i`) → X (`34+i`) → Y (`162+i`)**, kein Restfeld. Cursor-Entität `OBJINT` für `51..93`, sonst `OBJET`. Objekt `33` erfordert eine Stärke-Summe lebender Figuren `>= 62`.
+- **known – Umwandlung:** `SOURIS.IO` setzt `110 → 20`, `111 → -70`, `112 → 12`, `113..117 → -29`, `118 → 29` um; danach `OBJET`/`OBJINT` mit **festen Mengen** `1` oder `3`, ohne Zufall. Persistente Stapelzähler werden dabei nicht geschrieben.
+- **known – Unterschiede zu Ishar 2:** Ishar 2 hat vier 200-Byte-Blöcke inkl. Blickrichtung, lässt beim Aufheben die Blickrichtung stehen, legt je nach Karte auf Front- oder aktuelle Zelle ab und verwendet teils `oprnd`.
+- **known – Kit-Abgleich (`d4fa015`):** `ishar1-save-layout.ts` behandelt die Blöcke als opak; `save-world-items.ts` und `original-ground-runtime.ts` arbeiten mit Ishar-2-Offsets und nur den IDs `9`/`10`. Eine Ishar-1-Abbildung für Boden-Layout, Ablegen oder Aufheben fehlt. Testfälle I1–I19 (synthetisch).
+- **suspected / unknown:** Spielwirkung der fehlenden Prüfung auf Wand, Begehbarkeit und belegte Zielzelle, Ziel bei Blickrichtungen außerhalb `1..4` (`suspected`); Verwendung von Index `127` (`unknown`); native Prüfung offen wegen SAV-Schreibsperre.
 
 ### 5.5 Danach
 
