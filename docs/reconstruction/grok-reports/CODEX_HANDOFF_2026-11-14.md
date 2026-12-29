@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–113 (§5.4r–§5.4cc) warten auf Codex. **Welle 18 abgeschlossen** (nächster Schritt: Hoth Hash-Prüfung des Tavernen-Exports `0b05b0c`). Laufende Aufträge (Welle 19): Alderaan `two-hand-release-native.md` (nativ, `-125`-Freigabe / Zweihand-Reservierung), Quesh `ishar1-party-recruit-contract.md` (statisch).
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–114 (§5.4r–§5.4cd) warten auf Codex. **Welle 18 abgeschlossen** (nächster Schritt: Hoth Hash-Prüfung des Tavernen-Exports `0b05b0c`). Laufende Aufträge (Welle 19): Alderaan `two-hand-release-native.md` (nativ, `-125`-Freigabe / Zweihand-Reservierung), Quesh `ishar1-relations-contract.md` (statisch).
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -942,6 +942,16 @@ Bericht: `docs/reconstruction/grok-reports/hoth/world-item-use-native.md` (erset
 - **known (nativ) – Actor Typ `41` (`ENT2`, `WIU11D`):** Alchemie-Flasche `16` mit `Save[10..11] = 2100`, `Save[12..13] = 1000` leert beide Wörter auf `0`, setzt `Save[79] (0x50aa) = 1` und **behält Flasche `16` am Cursor**.
 - **unknown (nativ):** Tür-Formen T1–T3 (`mat 66..69`), Innenraum-Zweig `0x4aa0 == 1` und `ANIMALS.IO`-Folge-Spawn zu `B == 89` ohne isolierte Instanz/Szene nicht nativ ansteuerbar.
 - **known – Statischer Kit-Abgleich (`6e4ee7c`):** `door-mechanics.ts` bildet Nischen-Regeln und Tür-Formen `66..68` ab (`original-ground-runtime.ts` aber auf `map === 1` und Codes `9, 10` begrenzt); Zell-Trigger `B == 71/89`, Adler `-14`, `DRUIDE2` (inkl. `-89`-Quirk) und `ENT2` fehlen im Kit-Stand `6e4ee7c`.
+
+### 5.4cd Nachtrag 114 – Ishar 1: Party-Aufnahme, Entlassung, Abstimmung & Wiederkehr (`FRISE.IO` / `ITAVERNE.IO` / `TEXTIN.IO`) (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/ishar1-party-recruit-contract.md`. **Ishar 1, rein statische Analyse**; die SAV-Schreibsperre wurde eingehalten (keine Ishar-1-Save-Datei geschrieben). Kit-Abgleich rein statisch gegen **`d4fa015`**.
+
+- **known – Alle 3 Aufnahmewege in `FRISE.IO L_0100d`:** (1) Taverne (`ITAVERNE.IO` Signal `24`, `dirb(0x8c) = 1`), (2) Welt-NPC-Begegnung (`FRISE.IO` Aktionsmenü + Zielwahl `cmatent == 1`, `Save 3688 + n ∈ {15, 100}`, `dirb(0x8c) = 0`), (3) Skript-Ereignis NPC `27` (`TEXTIN.IO` bei `Save 20..21 == 2`, setzt `Save 20..21 = 1` + Signal `24, 27`). Alle drei Wege sind kostenlos.
+- **known – Bypass NPC `27`, Slot-Wahl, Write-Reihenfolge & Rest-Quirk:** NPC `27` (`0x01012`) überspringt Vorschau, Voll-Gate (`live_count < 5`), Abstimmung (`yes >= no`) und Endbestätigung. Ziel-Slot ist der erste Slot `s ∈ 0..4` mit `HP == 0` (leer oder tot). Write-Reihenfolge: `L_03543` (Charakterblock, Sättigung/Mental = `100`, Inventar `k = 0..2` aus Stammdaten, `k = 3..11 = 0`, Zauber, 8 Fertigkeiten) → `Save 4028 + s = n` → `Save 1728 + 2n = 0` (`ckill` bei Welt-NPC) → symmetrische Beziehung `Save 4003` → Raster `Save 3758` → Pool-Austrag `Save 5046 + 8t + p = -1` (Taverne, `n != 27`). **Rest-Quirk:** `L_03543` überschreibt weder Inventarslot **`k = 12`** noch Stapelzähler **`0x3e22` (`Save 4971 + 10s + j`)**.
+- **known – Entlassung, Abstimmung & Goldverlust (`FRISE.IO L_0176c`):** Gates `t != -1`, besetzt, lebend, `t != Akteur`; keine NPC-Sondervetos. Alle lebenden `j != t` stimmen direkt über `Save 4003 + 5j + t` (`< 0` Ja, `== 0` Enthaltung, `> 0` Nein; angenommen bei `yes >= no` + Endbestätigung). `L_00a76` + `L_06dbe` nullen `HP`, `NPC = -1`, `Klasse = -1`, **Gold `(0, 0)` (verloren, kein Transfer)**, XP, Timer/Flags und Rasterzelle; Inventar und Stapel bleiben im Slot stehen.
+- **known – Wiederkehr:** Bei Entlassung (`n != 27`), Desertion und Tod erfolgt kein Rückschreiben in Pool oder `0x1b22` (keine Wiederkehr). Einzige Ausnahme ist **NPC `27`**: Entlassung setzt `Save 20..21 = 2` (Wiederkehr über `TEXTIN.IO`), Tod setzt `Save 20..21 = -1` (gesperrt).
+- **known – Kit-Abgleich (`d4fa015`):** `original-tavern*.ts` decken nur Ishar 2 ab; `ishar1-save-layout.ts` liest Rohfelder ohne Laufzeit-Abbildung für Aufnahme/Entlassung/Abstimmung/Wiederkehr. Synthetische Testfälle TF-01..TF-06.
 
 ### 5.5 Danach
 
