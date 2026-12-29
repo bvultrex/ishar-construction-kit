@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–145 (§5.4r–§5.4di) warten auf Codex. **Welle 18–20 abgeschlossen; Welle 22 (`D10/D11/E15/E16`) für Alderaan abgeschlossen.** Laufend: Hoth `objet-pickup-native-3.md` (nativ); native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–146 (§5.4r–§5.4dj) warten auf Codex. **Welle 18–20 abgeschlossen; Welle 22 (`D10/D11/E15/E16`) für Alderaan abgeschlossen.** Laufend: Hoth `objet-pickup-native-3.md` (nativ); native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -1288,6 +1288,14 @@ Bericht: `docs/reconstruction/grok-reports/quesh/ishar2-probe-derisk.md`. **Isha
 - **known – `B7-T7` hat nun ein vollständiges Rezept (korrigiert N142):** `-54` ist der Karten-Ebene-B-Eingangscode (`CONT3.FIC`, `map = 3`, `A == -5, B == -54`), den `GERDEP.IO 0x00ea4` per `csend 17, -54` an `MAIN.IO` liefert; Einmal-Gate ist `Save 88..89 == 0` (`MAIN.IO L_02d00`), Wirkung in `PP3BAN.IO`: `Save 88..89 -> 1`, `+G_bank` auf `goldThousands`, Meldung `12`. Per Save-Patch + 1 Vorwärtsschritt direkt testbar.
 - **known – Bündel `3b` verkleinert auf `P19`/`P26`; `P20`/`P21` als eigene Szenen-Proben ausgelagert:** `AFFOBJ.IO` läuft strikt bis `id <= 110`; reine Boden-Patches auf `152`/`160` sind zwar absturzsicher, aber unsichtbar ohne Hitbox. `mat 152` (`P21`) stammt aus `PP3MN.IO`, `mat 160` (`P20`) aus `RELICMAN.IO` — beide werden als eigene Szenen-Proben (analog `ANIMALS.IO`/`mat 159` in N137) ausgelagert.
 - **known statisch – Deterministische Startzustände `M4`/`M5`:** `M4` (`dirb(0x1d)` nicht im Save) startet nach sauberem Emulator-Neustart bei `0` (`Save 1301 = 1, Save 1326 = 4`, Messung nach 4 vs. 5 Translationen); `M5` (`0x4fcc` ist `600` oder `1000` je nach `omodel`) wird mit `Save 48..49 = 995` (`23/10/995/3`) unter beiden Schwellen deterministisch ausgelöst (optionale Kalibrierung mit `610`).
+
+### 5.4dj Nachtrag 146 – Ishar 2: Szenen-Proben-Rezepte für `P21 / PP3MN` & `P20 / RELICMAN` (`Bündel S1`) (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/ishar2-scene-probe-recipes.md`. **Ishar 2, reine Planung / statische Rezepte** (keine Emulator-Läufe, keine SAV-Writes; **ergänzt N145 / `§5.4di`**):
+
+- **known statisch – `P21 / PP3MN` (`mat 152 -> -15`):** Außenkarte `map = 3`, Eintritt ausschließlich über `A == -5, B == -55` (`B == -56` gehört zu `mat 158`); Minimal-Patch 6 Offsets (`Save 26..27 = -1` / `0xffff`, `90..91 = 1`, `1036..1037 = -16`, Sentinels `488/688/888 = 1`). Erwartet Cursor `-15` ohne `T4bbc`-Write, `488/688/888 -> 0`, Einmal-Gate `Save 26..27: -1 -> 0` (Gegenprobe: kein Respawn).
+- **known statisch / `suspected` – `P20 / RELICMAN` (`mat 160 -> 6`):** Unverbrauchtes `scene == 12`-Basis-Save (`vhouse1.IO`/`ville.IO`/`relicman.IO`, aktiver Akteur `0x43ba[slot] > 0`, `0x449a[slot] != 0`), 6 Offsets (`Save 18..19 = 12`, `86..87 = 1`, Sentinels `496/696/896/742 = 1`), Distanz `0` → Klick `mat 160`. Erwartet Cursor `6` ohne `T4bbc`-Write, `496/696/896/742 -> 0` und Einmal-Gate `MAIN 0x449a[slot] -> 0` (exakter `slot`-Offset nativ im Diff ablesbar).
+- **known – `Bündel S1` (2 Teile mit Hard-Reset) & Risiken:** Patch-Offsets sind zu 100 % disjunkt (`P21 ∩ P20 = ∅`, 0 Konflikte), wegen der unterschiedlichen Szenen-Kontexte (`map = 3` vs. `scene == 12`) aber nur mit Hard-Reset / Basis-Save-Wechsel zwischen Teil A (`P21`) und Teil B (`P20`) ausführbar. Risiken: unverbrauchtes `scene == 12`-Save (`suspected`), Verwechslung `B == -55` vs. `-56` (`known`), möglicher Folgekonsum von `-16` (`suspected`), BE16-Vorzeichen `0xffff` für `Save 26..27` (`known`).
 
 ### 5.5 Danach
 
