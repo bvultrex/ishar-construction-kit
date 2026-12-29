@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–153 (§5.4r–§5.4dq) warten auf Codex. **Welle 18–21 abgeschlossen (Welle 21 Hoth: `P1/P2/P5/P8/P12/PD7` & Sentinel `2a/2b`); Welle 22–25 (`D10/D11/E15/E16`, `C13-B/A13-B/A8-neg/T8/T3-UI`, `S1` komplett, `Bündel 4A`) für Alderaan abgeschlossen.** Native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–154 (§5.4r–§5.4dr) warten auf Codex. **Welle 18–21 & Welle 24 Hoth (`3a/3b`: `P6/P9/P11/P13/P26` bestätigt, `P18/P19` offener Befund) abgeschlossen; Welle 22–25 (`D10/D11/E15/E16`, `C13-B/A13-B/A8-neg/T8/T3-UI`, `S1` komplett, `Bündel 4A`) für Alderaan abgeschlossen.** Native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -1370,6 +1370,14 @@ Bericht: `docs/reconstruction/grok-reports/alderaan/wave25-p20-bundle4a.md`. **I
   - **`M4`:** `dirb(0x1d)` ist rein transient (nicht im Save, nach Neustart `0`); bei `Save 1301 = 1, Save 1326 = 4` bleibt `Save 1326` nach 6 Drehungen und nach 4 Translationen bei `4` und fällt exakt beim **5. Schritt** auf **`3`**.
   - **`M5`:** `0x4fcc` ist rein transient und in DOSBox-X eindeutig **`1000`** (`Save 48..49`-Messwerte `762`, `830`, `629` widerlegen `600`); Rollover ab `995` und `610` schreibt `Save 44..45: 23 -> 0`, `Save 46..47: 10 -> 11`, `Save 90..91` bleibt `3`, `Save 48..49` wrapt über `1000`.
 - **Kit-Abgleich `d4fa01598c68` (ergänzt N144):** **`P20`**, **`M1`**, **`M4`** und **`M5`** sind als neue Kit-Lücken bestätigt (kein `RELICMAN`-Handler, kein `GERDEP.IO`-Schritt-/Achsen-Marker- oder Hungerzähler-Handler, kein laufender `MAIN.IO 0x03f95`-Uhr-Tick).
+
+### 5.4dr Nachtrag 154 – Ishar 2: Native Verifikation Bündel `3a` (`P6/P9/P11/P13/P18`) & Bündel `3b` (`P19/P26`) (Hoth, Welle 24)
+
+Bericht: `docs/reconstruction/grok-reports/hoth/objet-bundle-3a.md`. **Ishar 2 nativ (DOSBox-X, alle Läufe mit Patch, alle `N -> R`-Reloads mit `0` Fachwrites, `311/311` Originaldateien unverändert)** gegen statischen Kit-Abgleich `d4fa01598c68` (keine native Kit-Abnahme). **Bündel `3a` und `3b` sind damit nativ abgearbeitet:**
+
+- **known nativ – Bestätigt (`P6`, `P9`, `P11`, `P13`-Endzustand, `P26`):** `P6` (`15 -> -58, q=1`, `Save 7630: 0 -> 1`), `P9` (`24 -> -18`, `0` Stapelwrites), `P11` (`30 -> -51, q=1`, `Save 7637: 0 -> 1`, bodennah; **genaue Hitbox-Grenze `suspected`**), `P13` (`60 -> -10` → Porträt-Drop `c0`: Gold-Tausender `+10`, `Save 14..17 = (0, 0)`, kein Inventarslot-Write; **Zwischenstand `Save 14..17 = (10, 0)` vor dem Drop nicht gespeichert, `unknown`**) und `P26` (Welt-ID `68` bei `r+2`: `0` Writes, nach 1 Vorwärtsschritt regulär `-49 ×16`).
+- **known nativ / Ursache `unknown` – Offener Befund `P18` (`81`) & `P19` (`110`):** Beide Sprites werden hoch im Sichtfeld gerendert und gehen beim Klick an den Cursor (folgen der Maus, sogar über Save/Reload), **aber** es erfolgen **0 Fachwrites**: weder Bodenlöschung (`417/617/817` bzw. `446/646/846` bleiben belegt) noch Ablage ins Inventar. Erwartung aus N132/N142 nativ **nicht bestätigt**; die statische Ursachenanalyse läuft.
+- **Kit-Abgleich `d4fa01598c68` (statisch):** Pickup weiter auf `[9, 10]` beschränkt (`15/24/30/60`-Konvertierungen und Hitboxen fehlen); `originalPortraitItemDestination`/`playtest.tsx` prüfen weiter `id === 10` statt `abs(id) === 10`; `worldItemViewCandidate` (`id <= 110`) und `depth === 0` passen prinzipiell zu `P19`-Sichtbarkeit bzw. `P26`.
 
 ### 5.5 Danach
 
