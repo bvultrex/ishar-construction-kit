@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–141 (§5.4r–§5.4de) warten auf Codex. **Welle 18 abgeschlossen; Welle 19 und Welle 20 für Alderaan und Hoth abgeschlossen.** Laufend: Quesh `ishar2-probe-patch-recipes.md`, Hoth `objet-pickup-native-3.md` (nativ), Alderaan `drop-equip-native-probes.md` (nativ); native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–142 (§5.4r–§5.4df) warten auf Codex. **Welle 18 abgeschlossen; Welle 19 und Welle 20 für Alderaan und Hoth abgeschlossen.** Laufend: Hoth `objet-pickup-native-3.md` (nativ), Alderaan `drop-equip-native-probes.md` (nativ); native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -1243,6 +1243,14 @@ Bericht: `docs/reconstruction/grok-reports/hoth/objet-pickup-native-2.md`. **Ish
   - **1c Code `16` in der Hand (`Save 10/12 = 1234/5678`):** Eingehendes `-49` ×16 (`SW-OBJ13`) bricht ohne Writes ab; Nicht-Stapel `-90` (`SW-OBJ14`) tauscht regulär bei unveränderten `Save 10..13`.
 - **known – Welt-IDs `61..80` jetzt `20/20` nativ verifiziert (`SW-OBJ15..19`):** Alle 20 IDs stimmen exakt mit `OBJET.IO` `oprnd` überein (`68: 16`, `69: 15`, `70: 14`, `75: 17`, `76: 15`, `77: 14`, übrige `-90`); Gegenprobe `SW-OBJ19` (`Save[8039+69] = 99`, `facing = 4`) beweist, dass die Menge rein deterministisch aus dem Bytecode stammt.
 - **known – Kit-Abgleich (`d4fa01598c68`):** 1a-Waffe, 1b und 1c sind in `original-hand-runtime.ts` konform; **neue Kit-Abweichung:** im 1a-Sentinel-Folgeschritt (`SW-OBJ10`) lehnt das Kit den anschließenden Drop des `quantity: 0`-Cursors über `quantity < 1` ab, während das Original den Porträt-Drop durchlässt. `original-ground-runtime.ts` bleibt auf `[9, 10]`/`map === 1` begrenzt.
+
+### 5.4df Nachtrag 142 – Ishar 2: Statische Patch-Rezepte für die Restwarteschlange (Planung, ergänzt N140) (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/ishar2-probe-patch-recipes.md`. **Ishar 2, reine Planungsunterlage** (ergänzt N140 `ishar2-native-probe-queue.md`; keine neue Evidenz, keine Emulator-Läufe; alle Patch-Werte rein synthetisch):
+
+- **16 Patch-Rezepte für 15 Proben der Restwarteschlange:** Bündel `3a` (`P6`, `P9`, `P11`, `P13`, `P18`), Bündel `3b` (`P19`, `P20`, `P21`, `P26`), Teil-Bündel `4A` (`M1`, `M4`, `M5`), Teil-Bündel `4B` (`M2`, `M3-A`, `M3-B`) und Bündel `5a` (`K17`), jeweils mit Save-Offsets, Aktionen, Messkriterien, Gegenproben und Abbruchkriterien.
+- **Konfliktprüfung & Risiken:** `3a`, `3b`, `4A` und `5a` sind jeweils konfliktfrei (0 Offset-Überschneidungen; `5a`/`K17` auch mit `4A` kombinierbar); `4B` erfordert getrennte Einzelpatches mit Reset. Risiken dokumentiert (`P20`/`P21` `> 110` ggf. render-/hitbox-abhängig, `M4` abhängig von `dirb(0x1d)`, `M5` von `0x4fcc`, `M3-B` keine `A == 0`-Zelle wählen).
+- **Kurz-Notiz zu `B7` (`G21` `PP3BAN.IO`):** Fall A (`T6`) ist per Save-Patch + regulärem Bank-Eintritt prüfbar; **`B7-T7` (`Save 88`) ist per reinem Save-Patch nicht isoliert erreichbar**, sondern nur über den `MAIN.IO`-Ereignispfad mit `olocb(0x51bc) == -54` (`0xca`).
 
 ### 5.5 Danach
 
