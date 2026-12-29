@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–120 (§5.4r–§5.4cj) warten auf Codex. **Welle 18 abgeschlossen.** Laufende Aufträge (Welle 19): Alderaan `two-hand-release-native.md` (nativ, `-125`-Freigabe / Zweihand-Reservierung), Hoth `objet-pickup-native.md` (nativ), Quesh `ishar1-world-npc-contract.md` (statisch).
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–121 (§5.4r–§5.4ck) warten auf Codex. **Welle 18 abgeschlossen.** Laufende Aufträge (Welle 19): Alderaan `two-hand-release-native.md` (nativ, `-125`-Freigabe / Zweihand-Reservierung), Hoth `objet-pickup-native.md` (nativ), Quesh `ishar1-area-saveload-contract.md` (statisch).
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -1018,6 +1018,16 @@ Bericht: `docs/reconstruction/grok-reports/quesh/ishar1-unknown-regions.md`. **I
   - `Save 4781..4920` (`0x3d5a`/`0x3da2`, 2 × 70 B): Heimat-/Anker-X/Y-Koordinaten der 70 Welt-NPCs (`MAIN.IO` / `DPLT.IO` Distanz-Gate für `0x3958`).
   - `Save 5026..5045` (`0x3eee`, `0x3ef6`, `0x3efe`, `0x3f06`, 4 × 5 B): vier permanente Alchemie-/Trank-Schutzflags je Party-Slot (`FRISE.IO` → `GERDEP.IO` / `INTMAIS.IO`; bei Slot-Reset genullt).
 - **unknown / unbenutzt (4 Bereiche = `72` Bytes + `50` Bytes Zauberbuch-Padding):** `Save 0..1` (`0x421f`, 2 B), `Save 688..697` (`0x1634`, 10 B), `Save 4173..4182` (`0x39a2`, 10 B, nur `PARAM.IO`-Init), `Save 5166..5215` (`0x41ea`, 50 B) sowie Zauberbuch-Padding `Save 788..887` (`0x16de`, `k = 10..19`, 50 B) haben 0 Laufzeit-Lese-/Schreibzugriffe über alle `98` Skripte.
+
+### 5.4ck Nachtrag 121 – Ishar 1: Welt-NPCs (`DPLT.IO` — Bewegung, Alarm, Versetzung, Respawn) (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/ishar1-world-npc-contract.md`. **Ishar 1, rein statische Analyse**; die SAV-Schreibsperre wurde eingehalten (keine Ishar-1-Save-Datei geschrieben). Kit-Abgleich rein statisch gegen **`d4fa015`**.
+
+- **known – Bewegung, Gates & Heimat-Leine (`DPLT.IO`):** 5er-Batch-Fenster über bewegliche NPC-Indizes `28 .. (0x3697 - 1)` mit Cooldown (max. 1 Schritt alle 2 Besuche). Gates: gleiche Zone (`Save 4033 + n == Save 8..9`), `HP > 0` und `0x1ccc[n] == 0`, Haltung `r = Save 3688 + n` in `-30..-2` oder `-41`, Chebyshev-Abstand `<= |r|`, freier Frontslot `Save 4778..4780` (Eintragreihenfolge `1 → 0 → 2`). 8-Wege-Schrittwahl Richtung Frontfeld `(tx, ty)`, Wandkollision `< 0` (außer NPC `40`), **harte Quadrat-Leine** um Heimat `(Save 4781 + n, Save 4851 + n)` (`|nx - hx| < |r| && |ny - hy| < |r| && 3 < nx < 50`, kein Rückkehr-Pathfinding).
+- **known – Alarm (`Save 4103 + n`):** `DPLT.IO` setzt `0x3958[n] = 1` bei gültigem Schritt und löscht im Cooldown oder bei belegtem Frontfeld; `GERDEP.IO` löscht das erste `1`-Flag nach Party-Bewegung/Drehung und weckt Typ `0x000a`.
+- **known – Item `-39` / NPC `40` (`Save 18..19`):** Anlegen/Ablegen von `-39` in `FRISE.IO` schaltet `0x3ffe` (`1`/`0`, ohne Item-Verbrauch); `DPLT.IO L_00117` schaltet bei Zustandswechsel exklusiv NPC `40` zwischen Position A (`0x22f2 = -1`, `0x3a48 = 0`) und Position B (`0x22f2 = -30`, `0x3a48 = 1`).
+- **known – Lebenszustand & Respawn:** Feste NPCs `0..59` haben **keinen Respawn** (`0x1b22 = 0` bleibt dauerhaft). Dynamischer Pool **`60..69`** wird bei Wechsel von `0x3eac`, `0x41e6` (Zone `12`/`15`) oder `0x1508` (Zone `13`/`14`) durch `L_008f1` genullt und durch `L_00b7f` inkl. neuer HP, Position, Heimat und Zone aus `0x4048` neu besiedelt.
+- **known – Kit-Abgleich (`d4fa015`):** `original-actor-ai.ts` bildet nur Ishar-2-`EATT.IO`-Gates (`50..109`) ab; eine Ishar-1-`DPLT.IO`-Laufzeit fehlt. Synthetische Testfälle TF-01..TF-06.
 
 ### 5.5 Danach
 
