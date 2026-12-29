@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–155 (§5.4r–§5.4ds) warten auf Codex. **Welle 18–21 & Welle 24 Hoth (`3a/3b`: `P6/P9/P11/P13/P26` bestätigt, `P18/P19` offener Befund) abgeschlossen; Welle 22–26 (`D10/D11/E15/E16`, `C13-B/A13-B/A8-neg/T8/T3-UI`, `S1`, `4A/4B`, `5a`) für Alderaan abgeschlossen.** Native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–156 (§5.4r–§5.4dt) warten auf Codex. **Welle 18–21 & Welle 24 Hoth (`3a/3b`: komplett nativ inkl. Korrektur `P18/P19` in N156) abgeschlossen; Welle 22–26 (`D10/D11/E15/E16`, `C13-B/A13-B/A8-neg/T8/T3-UI`, `S1`, `4A/4B`, `5a`) für Alderaan abgeschlossen.** Native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -1387,6 +1387,15 @@ Bericht: `docs/reconstruction/grok-reports/alderaan/wave26-bundle4b-5a.md`. **Is
 - **known nativ – `M3-A` (Schlaf-Gate) & `M3-B` (Kartenschutz `map == 4`):** `Save 1186..1195 = 5 × 200` blockiert trotz freier Frontzelle global (`0` Positions-Writes); ein einziger freier Slot (`c0 = 0`) hebt die Sperre auf. Auf `map = 4` vor `(43, 8)` (`A != 0, B > 87`) löst `Save 7734..7738 = 0` **Meldung `51`** aus (`0` Positions-Writes, keine Todesfalle); Gegenprobe `= 1` erlaubt den Schritt.
 - **known nativ – `K17` (Räumung erst beim Schritt, nicht beim Laden):** `FRISE.IO L_00ae6` initialisiert den Positions-Cache `dirb(0x67/0x68)` beim Laden und räumt bei unveränderter Position **nicht** (`WSXFA`: `0` Fachwrites; 2 Drehungen `WSXFG`: `0` Fachwrites). Erst 1 Vorwärtsschritt (`WSXFB`) triggert `L_00ae6 -> L_00c12`: `Save 1277: C_1 -> 255` (`-1`), `c1`-Gold `(T_1, E_1) -> (0, 0)`, `Save 7112: F_1 -> 0`, `Save 8035: A_aux -> 0`.
 - **Kit-Abgleich `d4fa01598c68` (ergänzt N144):** Neue Kit-Lücken für alle vier Fälle (`M2` Hungerzähler, `M3-A` Schlaf-Gate `0x2e26`, `M3-B` in `cont-grid.ts:124` explizit als unmodelliert dokumentiert, `K17` fehlender `FRISE.IO L_00ae6/L_00c12`-Räumungshandler).
+
+### 5.4dt **KORREKTUR** — Nachtrag 156 – Ishar 2: Statische Klärung `P18`/`P19` (`81..110`) & `P11`-Hitbox (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/ishar2-p18-p19-analysis.md`. **KORREKTUR zu N132 (`§5.4cv`), N142 (`§5.4df`), N144 (`§5.4dh`), N148 (`§5.4dl`) und N150 (`§5.4dn`)** (rein statische Bytecode-Analyse von `OBJET.IO`, `SOURIS.IO`, `AFFOBJ.IO`, `PARAM.IO`; keine neuen Emulator-Läufe):
+
+- **known — KORREKTUR `DEV-N01` (N144 & N148): Pickup-Bereich ist `1..7, 9..80`, NICHT `1..110`:** `AFFOBJ.IO` iteriert zwar bis `110`, aber **`OBJET.IO` (`51ec1fdf24be`) hat keinen einzigen Zweig und keine Pickup-Form (`0x0200 | id`) für `8` und `81..110`** (endet bei `0x00a74: csleep`), und `PARAM.IO` legt Welt-Items nur bis `74` (+ Szenen-IDs `154/155/159`) an. Das Nicht-Aufheben von `81..110` ist **reguläres Originalverhalten**.
+- **known — Hinweis für Codex:** Das Kit darf Welt-IDs **`81..110` NICHT aufhebbar machen** — dies ist originalgetreu. Nur **`1..7` und `9..80`** sind reguläre Boden-Pickups.
+- **known — KORREKTUR `P18`/`P19` (N132/N142) & Coverage (N150):** `P18` (`81`) und `P19` (`110`) sind **Negativ-/Grenzproben mit `0` Fachwrites** (Gegenprobe: `id = 80` als letzte implementierte ID). Hoths Beobachtung in **N154 (`§5.4dr`: `0` Fachwrites, Boden bleibt belegt)** ist damit nativ als **konsistentes Originalverhalten** zu werten. In der Abdeckung (**N150**) sind damit **`P6`, `P9`, `P11`, `P13`, `P18`, `P19` und `P26` sämtlich nativ** (`G01`-`3a`/`3b` komplett).
+- **known — `P11` (ID `30`) Hitbox belegt:** `OBJET.IO L_004db` (`cput 232`, `cforme 59`, `@0x10396`) ergibt Bildschirm-Box **`x ∈ [120, 137]`, `y ∈ [109, 128]`** (`18 × 20 px`). Die Frontzellenmitte `(128, 118)` liegt exakt mittig darin (ebenso Hoths Treffer `(122, 112)`); eine erhöhte Hitbox liegt nicht vor.
 
 ### 5.5 Danach
 
