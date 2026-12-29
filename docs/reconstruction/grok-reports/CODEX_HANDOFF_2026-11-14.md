@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–136 (§5.4r–§5.4cz) warten auf Codex. **Welle 18 abgeschlossen; Welle 19 und Welle 20 für Alderaan abgeschlossen.** Laufend: Quesh `gold-tavern-test-contract.md`, Hoth `objet-pickup-native-2.md` (nativ), Alderaan `world-trigger-followup-native.md` (nativ); native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–137 (§5.4r–§5.4da) warten auf Codex. **Welle 18 abgeschlossen; Welle 19 und Welle 20 für Alderaan abgeschlossen.** Laufend: Quesh `gold-tavern-test-contract.md`, Hoth `objet-pickup-native-2.md` (nativ), Alderaan `drop-equip-native-probes.md` (nativ); native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -1195,6 +1195,14 @@ Bericht: `docs/reconstruction/grok-reports/quesh/use-alchemy-test-contract.md`. 
 - **known – 26 synthetische Testfälle (`C1–C13` für `G03`, `A1–A13` für `G04`):** `24` nativ/Referenz (`C1–C12`, `A1–A12`, `A13` Fall A), `2` statisch/gemischt (`C13`, `A13` Fall B), `0` `pending`. Deckt `L_03ccf` (`-57`, `-51`, `-50`, `16`), `L_01f41` (Status-Icons `Save 7579+10c+j`), alle 5 Konsum-Rezepte + beide Fallbacks (`a > 0` / `a <= 0`), zweistufiges Verwerfen (`L_03a01`) und beide Weltrezepte (`T3d2e == 41` `(2100,1000)` / `T3d2e == 25` `(11,10)`) ab.
 - **known – Exakte Kit-Lücken (`d4fa015`):** Zutaten-Zugabe (`A1`) ist in `original-hand-runtime.ts:26–37` bereits umgesetzt; **es fehlen vollständig:** Benutzen/Verbrauchen (`L_03ccf..L_03f21`), `L_01f41`, UI-Trigger/Dispatcher im Charakterblatt (`playtest.tsx:1318–1339`), alle 5 Konsum-Rezepte + Fallbacks, zweistufiges Verwerfen (`L_03a01`) sowie beide Weltrezepte (`SOURIS.IO 0x00810..0x00867`).
 - **Native Kandidaten:** `C13` Fall B (`L_01f41` bei 10 vollen Status-Slots), `A13` Fall B (Code `16` bei `HP == 0`), `A8`-Variante mit negativem `a = -1`.
+
+### 5.4da Nachtrag 137 – Ishar 2: Welttrigger T6 (`B == 89`, `-20`) und T5 ohne Szene `35` (`B == 71`, `-19`) — nativ (Alderaan)
+
+Bericht: `docs/reconstruction/grok-reports/alderaan/world-trigger-followup-native.md`. **Ishar 2, nativ (DOSBox-X)** gegen statischen Code-Abgleich im Kit (`d4fa01598c68`; `5/5` Reloads `N -> R` mit 0 Fachwrites; Ausgangswert `Save 895` symbolisch `M_159`). Schließt **`W13` und `W16` aus N133** sowie die in **N113 (`§5.4cc`) offene T6-Folgeaktion** vollständig auf `known`:
+
+- **known – T6 (`B == 89`, `facing == 2`, Item `-20`) komplett geschlossen:** `SOURIS.IO L_00bc5` verbraucht `-20` und startet `ANIMALS.IO` (`0x008a`) Modus `2` (nur geladen in `scene 35`/`51`). Bei `Save 895 != 0` spawnt `ANIMALS.IO` die Klickform `cforme 0` (`mat 159`); deren Klick per `SOURIS.IO L_00558` löscht `Save 895/495/695 = 0` (`WorldMap/Row/Col[159]`), sendet `csend 10` an `ANIMALS.IO` und legt **Item `-21`** auf den Cursor (kein Szenenwechsel, keine Tür-/Schalter-Writes). Gegenproben (falsches Item `-17`, falsches `facing = 4`) erzeugen 0 Fachwrites.
+- **known – T5 ohne Szene `35` (`B == 71`, `facing == 4`, Item `-19`):** `SOURIS.IO L_00b83` prüft nicht auf `scene == 35`; bei `scene = 30` wird `-19` **trotzdem verbraucht**, während `Save 7442` (`0x4ad8[11]`) und `Save 7392` (`0x4aa4[11]`) `0` bleiben (Vergleich `scene = 35` setzt beide auf `1`).
+- **known – Kit-Lücke (`d4fa01598c68`):** Weder T6 (`ANIMALS.IO` Modus `2` / `mat 159` / `L_00558`) noch T5 (`B == 71` / `ANIMALS.IO` Modus `1`) sind in `src/lib/ishar/` portiert.
 
 ### 5.5 Danach
 
