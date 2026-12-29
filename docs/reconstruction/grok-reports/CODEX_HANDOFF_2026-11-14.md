@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–138 (§5.4r–§5.4db) warten auf Codex. **Welle 18 abgeschlossen; Welle 19 und Welle 20 für Alderaan abgeschlossen.** Laufend: Quesh `remaining-gaps-test-contract.md`, Hoth `objet-pickup-native-2.md` (nativ), Alderaan `drop-equip-native-probes.md` (nativ); native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–139 (§5.4r–§5.4dc) warten auf Codex. **Welle 18 abgeschlossen; Welle 19 und Welle 20 für Alderaan abgeschlossen.** Laufend: Quesh `ishar2-native-probe-queue.md`, Hoth `objet-pickup-native-2.md` (nativ), Alderaan `drop-equip-native-probes.md` (nativ); native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -1214,6 +1214,14 @@ Bericht: `docs/reconstruction/grok-reports/quesh/gold-tavern-test-contract.md`. 
   - **G06 Party-Gold-Transfer:** `originalNpcGoldTransfer` (`original-npc-gold.ts:20–35`) schreibt nur Akteur-Gold; der Party-Transfer-Pfad (`L_0401c` → Cursor `-7` → Gate `0x043a0` → `Save 1006/1026`) fehlt vollständig.
   - **G16–G18 Taverne/Party:** Schlafen/Rasten (`+8` h, Tages-Wrap, `HP -> MaxHP`, `0x2eee -> 100`, Nacht-Ereignis/Desertion), Rekrutieren (`TAVERNE L_0091e`/`FRISE 0x01446`) und Entlassen/Zweistufen-Tod (`L_01a94`/`L_01b88`/`L_00c12`) fehlen vollständig.
 - **Native Kandidaten:** `T8` (Party-Teiltransfer mit Borgen über `1000`), `T3`-UI-Anzeige für `-32768` nach Reload, `K17` (Nachzug einer Tavernen-Desertion durch `FRISE L_00ae6`).
+
+### 5.4dc Nachtrag 139 – Ishar 2: Codex-Testvertrag für Restlücken (`G07`, `G14`, `G15`, `G19`, `G20`, `G21`) & Vollabdeckung `G01–G21` (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/remaining-gaps-test-contract.md`. **Ishar 2, rein statischer Codex-Testvertrag** (vollständig synthetische Testwerte, Preise symbolisch `P_ware`/`P_ein`/`P_aus`; Fall-IDs für `G07` zur Kollisionsvermeidung mit `R01–R08` von `R1–R7` auf `PD1–PD7` umbenannt). **Damit verfügen alle 21 offenen Lücken `G01–G21` aus `§5.4cx` über einen vollständigen Codex-Testvertrag:**
+
+- **known – 41 neue Testfälle für die 6 Restlücken:** `G07` Porträt-Drop (`PD1–PD7`), `G14` Bewegung/Uhr/Hunger/Gift-Tick (`M1–M6`), `G15` Zauberbuch/`GESORT.IO`/Statusliste (`S1–S9`), `G19` Händler-Handel (`H1–H7`), `G20` `VTEMPLE.IO`/`PPECHAP.IO` (`V1–V5`), `G21` Bank-Dienst `PP3BAN.IO` (`B1–B7`). `G13` war bereits in N133 (`W23–W27`) abgedeckt.
+- **known – Gesamtabdeckung `G01–G21` (6 Codex-Testverträge, `174` Fälle):** `21/21` offene Lücken aus `§5.4cx` abgedeckt (`N132`, `N133`, `N135`, `N136`, `N138`, `N139`). Mit der N137-Schließung von `W13`/`W16` (`G10` nicht mehr `pending`) beträgt die effektive Bilanz **`135` nativ, `25` statisch, `14` `pending` (nur `G01` `objet-pickup-native-2.md`), `174` gesamt**.
+- **known – Kit-Abweichungen (`d4fa015`):** `G07` (`receiveOriginalGround` auf `[9,10]`, `id === 10` statt `abs(id) === 10`), `G14` (`hourTick` unverdrahtet, kein Schlaf-/Kartenschutz-/Hunger-/Gift-Tick), `G15` (`save-codec.ts:132` Fehlzuordnung, kein `GESORT.IO`), `G19` (`original-commerce.ts:24` wirft Fehler bei `objectCode < -89`, `getUint16`), `G20`/`G21` (kein `PPECHAP.IO`-/`PP3BAN.IO`-Adapter). Native Kandidaten: `PD7`, `M1–M5`, `B7`.
 
 ### 5.5 Danach
 
