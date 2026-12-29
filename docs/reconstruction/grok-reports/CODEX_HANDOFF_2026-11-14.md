@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–150 (§5.4r–§5.4dn) warten auf Codex. **Welle 18–21 abgeschlossen (Welle 21 Hoth: `P1/P2/P5/P8/P12/PD7` & Sentinel `2a/2b`); Welle 22–23 (`D10/D11/E15/E16`, `C13-B/A13-B/A8-neg/T8/T3-UI`) für Alderaan abgeschlossen.** Native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–151 (§5.4r–§5.4do) warten auf Codex. **Welle 18–21 abgeschlossen (Welle 21 Hoth: `P1/P2/P5/P8/P12/PD7` & Sentinel `2a/2b`); Welle 22–23 (`D10/D11/E15/E16`, `C13-B/A13-B/A8-neg/T8/T3-UI`) für Alderaan abgeschlossen.** Native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -1343,6 +1343,14 @@ Bericht: `docs/reconstruction/grok-reports/quesh/ishar2-coverage-update.md`. **E
   - **Hoth (`7` pending):** `3a` (`P6, P9, P11, P13, P18`) und `3b` (`P19, P26`).
   - **Alderaan (`2` pending):** `S1` (`P21 / PP3MN`, `P20 / RELICMAN`).
   - **Noch unvergeben (`17` statisch):** `4A` (`M1, M4, M5`, wie in N142), `4B` (`M2, M3` [2 Teilrezepte `M3-A`/`M3-B`], wie in N142), `5a` (`K17`), `B7` (`PP3BAN.IO`, N145) und **Bündel `6`** (`6a`–`6d`: `D13, W11, H4, W23, W24, D12, W25, W26, W27, K6`).
+
+### 5.4do Nachtrag 151 – Ishar 2: Bündel-6-Patch-Rezepte (`6a`–`6d`: `D12/D13`, `W11`, `W23–W27`, `H4`, `K6`) (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/ishar2-bundle6-recipes.md`. **Ishar 2, reine Planung / statische Rezepte** (kein Emulator-Lauf, keine SAV-Writes, keine native Kit-Abnahme; `P_ware`/`P_rast`/`G_start` symbolisch) für alle `10` verbleibenden `statisch`-Fälle aus N150 (`§5.4dn`) in `4` Teil-Bündeln mit hartem Basis-Save-Reset zwischen Einzelproben (`0` unkontrollierte Offset-Konflikte):
+
+- **known statisch – `6a` (`D13`, `W11`, `H4`) & `6b` (`W23`, `W24`, `D12`):** Direkt per Save-Patch auf Standard-/Händler- bzw. Sockel-`mat 69`-Basis-Save isolierbar (`D13`: ID `111` außerhalb `AFFOBJ.IO`; `W11`: T4-Ablehnung auf Nicht-Typ-`30`-Akteur; `H4`: Händler-Kauf Stapel `-50, q=5`; `6b`: `mat 69` Positiv/Ablehnung/Boden-Drop-Sperre).
+- **known – `6c` (`W25`, `W26`, `W27-B`) nicht per Save-Patch isolierbar:** `MAIN 0x4aa0` ist ein reines Laufzeit-Byte (nicht im Save serialisiert); `W25` (`AIGLE.IO`, `scene == 9`, `mat 100`), `W26` (`PUIT.IO`, `scene == 1`, `mat 101`) und `W27-B` erfordern den **natürlichen Szeneneinstieg** kombiniert mit Save-Patches auf Ziel-Flags und Inventar (nur `W27-A` im Normalmodus `0x4aa0 == 0` ist direkt per Save-Patch isolierbar).
+- **known – `6d` (`K6`, Taverne Quirk `t = 14`) Freigabe:** `t = abs(B) - 1` ist nicht im Save serialisiert. **Freigegeben ist ausschließlich Weg A (Laufzeit-Eingriff per DOSBox-X-Debugger auf `TAVERNE.odirb(0x0c) = 14`, strikt als Laufzeit-Eingriff im Protokoll gekennzeichnet; `0` Originaldatei-Änderungen). Weg B (geänderte `CONT*.FIC`-Kopie) wird nicht verfolgt.**
 
 ### 5.5 Danach
 
