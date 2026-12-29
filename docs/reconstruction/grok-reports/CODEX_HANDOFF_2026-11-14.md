@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–124 (§5.4r–§5.4cn) warten auf Codex. **Welle 18 abgeschlossen; Welle 19 für Alderaan abgeschlossen.** Laufend: Hoth `objet-pickup-native.md` (nativ), Quesh `ishar1-sign-resolution.md` (statisch), Alderaan Welle 20 `door-forms-armor-wrap-native.md` (nativ).
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–125 (§5.4r–§5.4co) warten auf Codex. **Welle 18 abgeschlossen; Welle 19 für Alderaan abgeschlossen.** Laufend: Quesh `ishar1-alchemy-contract.md` (statisch), Hoth `objet-pickup-native.md` (nativ), Alderaan Welle 20 `door-forms-armor-wrap-native.md` (nativ).
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -1055,6 +1055,14 @@ Berichte: `docs/reconstruction/grok-reports/quesh/ishar1-typed-codec-contract.md
 - **known – Typisierungsstand (`107` Felder / `5216` Bytes):** `17` `BE16`-Skalare (`Save 0..33`, davon `0x421f` `unknown`) + **`87/90` Blöcke typisiert** (`u8`, `s8`, `BE16`, `s16`) und exakt **`3` `opaque`-Blöcke (`unknown`)** (`Save 688..697` `0x1634`, `Save 4173..4182` `0x39a2`, `Save 5166..5215` `0x41ea`, gesamt `70` B).
 - **known – Synthetische Testvektoren `TV-01..TV-09`:** Alle `9` Round-Trip-Vektoren auf `5216`-Byte-Nullpuffer (`BE16`, `s16` `-1`/`-125`, `s8` `-1`/`-41`, Gold-Doppelwort, Zauberbuch 1-Byte-Stride, Stapelzähler `-58`, `opaque`-Passthrough) **`PASS`** (bitidentisch).
 - **offen – Liste der Vorzeichen-Unsicherheiten (`signCertainty: "uncertain"`):** `0x1542`, `0x1b22`, `0x1bb0`/`0x369a`, `0x3f0c`/`0x3f0e`, `0x16cc`/`0x206e`, `0x16d4`, `0x1e76`, `0x3728`, `0x3b64`, `0x3b98`, `0x3cee`, `0x3d2c..0x3d44`, `0x3f18` sowie die Skalare `0x3e54`, `0x3e56`, `0x3eac`, `0x421c`, `0x421d` (Klärung läuft in `ishar1-sign-resolution.md`).
+
+### 5.4co Nachtrag 125 – Ishar 1: Vorzeichen-Klärung & Codec-Spec v2 (Quesh, Ergänzung zu `§5.4ci`/`§5.4cn`)
+
+Berichte: `docs/reconstruction/grok-reports/quesh/ishar1-sign-resolution.md` und `docs/reconstruction/grok-reports/quesh/ishar1-typed-codec-spec.v2.json` (**Spec v2 ersetzt v1 für Vorzeichen-Angaben**; v1 bleibt unverändert). **Ishar 1, rein statischer Vollscan** aller `24` unsicheren Felder über alle `98` `.IO`-Skripte (SAV-Schreibsperre eingehalten).
+
+- **known – ALIS-VM-Semantik:** Integer-Register arbeiten durchgängig vorzeichenbehaftet (`s16`, `-32768..32767`); Byte-Zugriffe laden mit Sign-Extension (`s8 → s16`), und sämtliche Vergleiche (`oinf`, `oinfeg`, `osup`, `osupeg`), `oabs` und `csub` sind signed.
+- **known – Ergebnis (`24` Felder):** **`8` bewiesen `signed`** (`0x1542` Party-HP, `0x1b22` NPC-HP, `0x1bb0`/`0x369a` NPC-Gold, `0x3f0c`/`0x3f0e` Beute-Gold → `s16`; `0x3728`, `0x3f18` → `s8`), **`14` bewiesen `unsigned`** (`0x3e54`, `0x3e56`, `0x421d`, `0x3eac`, `0x16cc`, `0x1e76`, `0x206e`, `0x3b64`, `0x3b98`, `0x3cee`, `0x3d2c..0x3d44`), **`2` offen (`uncertain`)** (`0x421c` und Rüstungssumme `0x16d4`). Alle **`13/13` synthetischen Testvektoren `TV-01..TV-13`** in v2 `PASS`.
+- **Codec-Empfehlung für Codex:** (1) **HP (`0x1542`/`0x1b22`) zwingend als `s16` dekodieren** (sonst würde z. B. `0xFFFF` als `65535` statt `-1` = tot gelesen), (2) **`0xFF` in `s8`-Feldern (`0x3728`, `0x3f18`) als `-1`-Sentinel** dekodieren, (3) `oabs`-Goldfelder (`0x1bb0`, `0x369a`, `0x3f0c`, `0x3f0e`) konsistent als `s16` lesen, (4) bei `0x16d4` Unterlauf vor `csub` prüfen oder direkt aus `0x1568` summieren.
 
 ### 5.5 Danach
 

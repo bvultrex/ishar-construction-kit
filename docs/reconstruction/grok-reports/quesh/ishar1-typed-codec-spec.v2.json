@@ -1,0 +1,2189 @@
+{
+  "game": "ishar1",
+  "profile": "local-dos",
+  "mainSha256Prefix": "27c5834de005",
+  "saveSize": 5216,
+  "fieldCount": 107,
+  "scalarCount": 17,
+  "blockCount": 90,
+  "typedBlockCount": 87,
+  "opaqueBlockCount": 3,
+  "fields": [
+    {
+      "index": 0,
+      "name": "scalar_421f_unused",
+      "mainAddress": "0x421f",
+      "saveOffset": 0,
+      "size": 2,
+      "kind": "scalar",
+      "type": "BE16",
+      "dims": [
+        1
+      ],
+      "indexFormula": "0",
+      "meaning": "Unbenutzter erster Save-Skalar (nur Save-I/O)",
+      "source": "N120 §1",
+      "evidence": "unknown",
+      "signCertainty": "n/a",
+      "signEvidence": "Unbelegter opaque/unknown-Bereich."
+    },
+    {
+      "index": 1,
+      "name": "party_x",
+      "mainAddress": "0x137c",
+      "saveOffset": 2,
+      "size": 2,
+      "kind": "scalar",
+      "type": "BE16",
+      "dims": [
+        1
+      ],
+      "indexFormula": "2",
+      "meaning": "Party-X-Koordinate (im RAM u8)",
+      "source": "N111, N122 §1",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 2,
+      "name": "party_y",
+      "mainAddress": "0x137d",
+      "saveOffset": 4,
+      "size": 2,
+      "kind": "scalar",
+      "type": "BE16",
+      "dims": [
+        1
+      ],
+      "indexFormula": "4",
+      "meaning": "Party-Y-Koordinate (im RAM u8)",
+      "source": "N111, N122 §1",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 3,
+      "name": "party_facing",
+      "mainAddress": "0x137e",
+      "saveOffset": 6,
+      "size": 2,
+      "kind": "scalar",
+      "type": "BE16",
+      "dims": [
+        1
+      ],
+      "indexFormula": "6",
+      "meaning": "Party-Blickrichtung (1..4, im RAM u8)",
+      "source": "N111, N122 §1",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 4,
+      "name": "current_zone",
+      "mainAddress": "0x1508",
+      "saveOffset": 8,
+      "size": 2,
+      "kind": "scalar",
+      "type": "BE16",
+      "dims": [
+        1
+      ],
+      "indexFormula": "8",
+      "meaning": "Aktuelle Weltzone (1..15, im RAM u8)",
+      "source": "N106, N111, N122 §1",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 5,
+      "name": "alchemy_or_clock_3e54",
+      "mainAddress": "0x3e54",
+      "saveOffset": 10,
+      "size": 2,
+      "kind": "scalar",
+      "type": "BE16",
+      "dims": [
+        1
+      ],
+      "indexFormula": "10",
+      "meaning": "Alchemie-/Zustandswort 0x3e54",
+      "source": "N111, N120 §2",
+      "evidence": "suspected",
+      "signCertainty": "proven",
+      "signDecision": "unsigned",
+      "signEvidence": "FRISE.IO(3bd158963fda) 0x04526..0x04553, 0x0518f..0x05261: nur positive Rezept-Summen (0..2110) und Nullung."
+    },
+    {
+      "index": 6,
+      "name": "alchemy_or_clock_3e56",
+      "mainAddress": "0x3e56",
+      "saveOffset": 12,
+      "size": 2,
+      "kind": "scalar",
+      "type": "BE16",
+      "dims": [
+        1
+      ],
+      "indexFormula": "12",
+      "meaning": "Alchemie-/Zustandswort 0x3e56",
+      "source": "N111, N120 §2",
+      "evidence": "suspected",
+      "signCertainty": "proven",
+      "signDecision": "unsigned",
+      "signEvidence": "FRISE.IO(3bd158963fda) 0x044d0..0x044fd, 0x0518f..0x05261: nur positive Rezept-Summen (0..1012) und Nullung."
+    },
+    {
+      "index": 7,
+      "name": "loot_gold_units",
+      "mainAddress": "0x3f0c",
+      "saveOffset": 14,
+      "size": 2,
+      "kind": "scalar",
+      "type": "s16",
+      "dims": [
+        1
+      ],
+      "indexFormula": "14",
+      "meaning": "Goldbeute-Akkumulator (Rest/Einer)",
+      "source": "N117 §3",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signDecision": "signed",
+      "signEvidence": "FRISE.IO(3bd158963fda) 0x068df: explizit mit signed oabs gelesen."
+    },
+    {
+      "index": 8,
+      "name": "loot_gold_thousands",
+      "mainAddress": "0x3f0e",
+      "saveOffset": 16,
+      "size": 2,
+      "kind": "scalar",
+      "type": "s16",
+      "dims": [
+        1
+      ],
+      "indexFormula": "16",
+      "meaning": "Goldbeute-Akkumulator (Tausender)",
+      "source": "N117 §3",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signDecision": "signed",
+      "signEvidence": "FRISE.IO(3bd158963fda) 0x068d5: explizit mit signed oabs gelesen."
+    },
+    {
+      "index": 9,
+      "name": "item_neg39_equip_flag",
+      "mainAddress": "0x3ffe",
+      "saveOffset": 18,
+      "size": 2,
+      "kind": "scalar",
+      "type": "BE16",
+      "dims": [
+        1
+      ],
+      "indexFormula": "18",
+      "meaning": "Ausrüstungs-Flag für Item -39 (0/1, steuert NPC 40)",
+      "source": "N120 §2, N121 §3",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 10,
+      "name": "clock_tick_1",
+      "mainAddress": "0x41e4",
+      "saveOffset": 20,
+      "size": 2,
+      "kind": "scalar",
+      "type": "BE16",
+      "dims": [
+        1
+      ],
+      "indexFormula": "20",
+      "meaning": "Spieluhr / Zeitzähler 1",
+      "source": "N110, N111",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 11,
+      "name": "clock_hours",
+      "mainAddress": "0x41e5",
+      "saveOffset": 22,
+      "size": 2,
+      "kind": "scalar",
+      "type": "BE16",
+      "dims": [
+        1
+      ],
+      "indexFormula": "22",
+      "meaning": "Spieluhr / Stunden",
+      "source": "N109, N110, N111",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 12,
+      "name": "clock_or_subregion",
+      "mainAddress": "0x41e6",
+      "saveOffset": 24,
+      "size": 2,
+      "kind": "scalar",
+      "type": "BE16",
+      "dims": [
+        1
+      ],
+      "indexFormula": "24",
+      "meaning": "Spieluhr-Tage / Teilregions-ID (GERDEP/DPLT)",
+      "source": "N110, N111, N121, N122",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 13,
+      "name": "world_event_421c",
+      "mainAddress": "0x421c",
+      "saveOffset": 26,
+      "size": 2,
+      "kind": "scalar",
+      "type": "BE16",
+      "dims": [
+        1
+      ],
+      "indexFormula": "26",
+      "meaning": "Welt-/Sequenzflag 0x421c (TELEP.IO)",
+      "source": "N112, N122 §1",
+      "evidence": "suspected",
+      "signCertainty": "uncertain",
+      "signDecision": "uncertain",
+      "signEvidence": "MAIN.IO(27c5834de005) 0x02446 signed oinf(3); Wertquelle odirw(0xdc) in MONSTRE.IO(504436efd520)/TELEP.IO(c4f6ea8f4519) offen."
+    },
+    {
+      "index": 14,
+      "name": "world_event_421d",
+      "mainAddress": "0x421d",
+      "saveOffset": 28,
+      "size": 2,
+      "kind": "scalar",
+      "type": "BE16",
+      "dims": [
+        1
+      ],
+      "indexFormula": "28",
+      "meaning": "Welt-/Sequenz-Abschlussflag 0x421d (TELEP.IO)",
+      "source": "N112, N122 §1",
+      "evidence": "suspected",
+      "signCertainty": "proven",
+      "signDecision": "unsigned",
+      "signEvidence": "MAIN.IO(27c5834de005) 0x017ff/0x019c0 & TELEP.IO(c4f6ea8f4519) 0x0018a/0x00437: reines 0/1-Flag."
+    },
+    {
+      "index": 15,
+      "name": "telep_once_flag",
+      "mainAddress": "0x421e",
+      "saveOffset": 30,
+      "size": 2,
+      "kind": "scalar",
+      "type": "BE16",
+      "dims": [
+        1
+      ],
+      "indexFormula": "30",
+      "meaning": "Einmal-Ereignis-Flag für telep.IO-Sequenz (0/1)",
+      "source": "N120 §2, N122 §1",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 16,
+      "name": "area_scene_id",
+      "mainAddress": "0x3eac",
+      "saveOffset": 32,
+      "size": 2,
+      "kind": "scalar",
+      "type": "BE16",
+      "dims": [
+        1
+      ],
+      "indexFormula": "32",
+      "meaning": "Gebiets-/Szene-ID (DPLT-Respawn & GERDEP)",
+      "source": "N111, N121, N122",
+      "evidence": "suspected",
+      "signCertainty": "proven",
+      "signDecision": "unsigned",
+      "signEvidence": "MAIN.IO(27c5834de005) 0x022bd, DPLT.IO(75182e25511b) 0x0061a, GERDEP.IO(8b3f93c1acf8) 0x01180: nur Werte 0..19."
+    },
+    {
+      "index": 17,
+      "name": "ground_item_x",
+      "mainAddress": "0x1382",
+      "saveOffset": 34,
+      "size": 128,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        128
+      ],
+      "indexFormula": "34 + i (i=0..127)",
+      "meaning": "Bodentabelle X-Koordinaten",
+      "source": "N106, N117 §3",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 18,
+      "name": "ground_item_y",
+      "mainAddress": "0x1404",
+      "saveOffset": 162,
+      "size": 128,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        128
+      ],
+      "indexFormula": "162 + i (i=0..127)",
+      "meaning": "Bodentabelle Y-Koordinaten",
+      "source": "N106, N117 §3",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 19,
+      "name": "ground_item_zone",
+      "mainAddress": "0x1486",
+      "saveOffset": 290,
+      "size": 128,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        128
+      ],
+      "indexFormula": "290 + i (i=0..127)",
+      "meaning": "Bodentabelle Zone (0 = aufgenommen/inaktiv)",
+      "source": "N106, N117 §3",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 20,
+      "name": "party_names",
+      "mainAddress": "0x150c",
+      "saveOffset": 418,
+      "size": 40,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        5,
+        8
+      ],
+      "indexFormula": "418 + 8*c + b (c=0..4, b=0..7)",
+      "meaning": "Charakternamen (5 × 8 ASCII-Bytes)",
+      "source": "N110, N114",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 21,
+      "name": "party_xp",
+      "mainAddress": "0x1536",
+      "saveOffset": 458,
+      "size": 10,
+      "kind": "block",
+      "type": "BE16",
+      "dims": [
+        5
+      ],
+      "indexFormula": "458 + 2*c (c=0..4)",
+      "meaning": "Erfahrung (XP) je Party-Slot (0..31000)",
+      "source": "N114, N116, N117 §3",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 22,
+      "name": "party_hp",
+      "mainAddress": "0x1542",
+      "saveOffset": 468,
+      "size": 10,
+      "kind": "block",
+      "type": "s16",
+      "dims": [
+        5
+      ],
+      "indexFormula": "468 + 2*c (c=0..4)",
+      "meaning": "Aktuelle HP je Party-Slot (0 = tot, Clamp >= 0)",
+      "source": "N107, N110, N111, N116, N117",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signDecision": "signed",
+      "signEvidence": "FRISE.IO(3bd158963fda) 0x00985/0x0644e & GEREN.IO(60405e4537ab) 0x00ba9: csub + signed oinf(0)/oinfeg(0) vor synchronem Clamp auf 0."
+    },
+    {
+      "index": 23,
+      "name": "party_gold_thousands",
+      "mainAddress": "0x154e",
+      "saveOffset": 478,
+      "size": 10,
+      "kind": "block",
+      "type": "BE16",
+      "dims": [
+        5
+      ],
+      "indexFormula": "478 + 2*c (c=0..4)",
+      "meaning": "Gold Tausender (gold div 1000)",
+      "source": "N109, N110, N114, N116",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 24,
+      "name": "party_max_hp",
+      "mainAddress": "0x155a",
+      "saveOffset": 488,
+      "size": 10,
+      "kind": "block",
+      "type": "BE16",
+      "dims": [
+        5
+      ],
+      "indexFormula": "488 + 2*c (c=0..4)",
+      "meaning": "Maximale HP je Party-Slot",
+      "source": "N107, N110, N114, N116",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 25,
+      "name": "party_inventory",
+      "mainAddress": "0x1568",
+      "saveOffset": 498,
+      "size": 130,
+      "kind": "block",
+      "type": "s16",
+      "dims": [
+        5,
+        13
+      ],
+      "indexFormula": "498 + 26*c + 2*k (c=0..4, k=0..12)",
+      "meaning": "Inventar (0..8 Rucksack, 9..10 Hände, 11..12 Rüstung/Helm; negative Codes & -125 Zweihand)",
+      "source": "N103, N106–109, N112, N114, N117",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 26,
+      "name": "party_timer_stun_15ec",
+      "mainAddress": "0x15ec",
+      "saveOffset": 628,
+      "size": 10,
+      "kind": "block",
+      "type": "BE16",
+      "dims": [
+        5
+      ],
+      "indexFormula": "628 + 2*c (c=0..4)",
+      "meaning": "Status-Timer 0x15ec (Betäubung)",
+      "source": "N111, N117",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 27,
+      "name": "party_timer_evade_15f8",
+      "mainAddress": "0x15f8",
+      "saveOffset": 638,
+      "size": 10,
+      "kind": "block",
+      "type": "BE16",
+      "dims": [
+        5
+      ],
+      "indexFormula": "638 + 2*c (c=0..4)",
+      "meaning": "Status-Timer 0x15f8 (Zauber 24/36)",
+      "source": "N111, N116, N117",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 28,
+      "name": "party_timer_1604",
+      "mainAddress": "0x1604",
+      "saveOffset": 648,
+      "size": 10,
+      "kind": "block",
+      "type": "BE16",
+      "dims": [
+        5
+      ],
+      "indexFormula": "648 + 2*c (c=0..4)",
+      "meaning": "Status-Timer 0x1604 (Zauber 12)",
+      "source": "N111, N116, N117",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 29,
+      "name": "party_timer_confuse_1610",
+      "mainAddress": "0x1610",
+      "saveOffset": 658,
+      "size": 10,
+      "kind": "block",
+      "type": "BE16",
+      "dims": [
+        5
+      ],
+      "indexFormula": "658 + 2*c (c=0..4)",
+      "meaning": "Status-Timer 0x1610 (Verwirrung / Zauber 16)",
+      "source": "N111, N116, N117",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 30,
+      "name": "party_timer_shield_161c",
+      "mainAddress": "0x161c",
+      "saveOffset": 668,
+      "size": 10,
+      "kind": "block",
+      "type": "BE16",
+      "dims": [
+        5
+      ],
+      "indexFormula": "668 + 2*c (c=0..4)",
+      "meaning": "Status-Timer 0x161c (Schutzzauber 4/5/6/35, mod 10000)",
+      "source": "N111, N116, N117",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 31,
+      "name": "party_timer_1628",
+      "mainAddress": "0x1628",
+      "saveOffset": 678,
+      "size": 10,
+      "kind": "block",
+      "type": "BE16",
+      "dims": [
+        5
+      ],
+      "indexFormula": "678 + 2*c (c=0..4)",
+      "meaning": "Status-Timer 0x1628 (Zauber 27)",
+      "source": "N111, N116, N117",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 32,
+      "name": "party_timer_1634_unused",
+      "mainAddress": "0x1634",
+      "saveOffset": 688,
+      "size": 10,
+      "kind": "block",
+      "type": "opaque",
+      "dims": [
+        10
+      ],
+      "indexFormula": "688 + b (b=0..9)",
+      "meaning": "Unbenutzter 10-Byte-Block (0 Skriptzugriffe)",
+      "source": "N120 §1",
+      "evidence": "unknown",
+      "signCertainty": "n/a",
+      "signEvidence": "Unbelegter opaque/unknown-Bereich."
+    },
+    {
+      "index": 33,
+      "name": "party_timer_1640",
+      "mainAddress": "0x1640",
+      "saveOffset": 698,
+      "size": 10,
+      "kind": "block",
+      "type": "BE16",
+      "dims": [
+        5
+      ],
+      "indexFormula": "698 + 2*c (c=0..4)",
+      "meaning": "Status-Timer 0x1640 (Zauber 28)",
+      "source": "N111, N116",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 34,
+      "name": "party_timer_blind_164c",
+      "mainAddress": "0x164c",
+      "saveOffset": 708,
+      "size": 10,
+      "kind": "block",
+      "type": "BE16",
+      "dims": [
+        5
+      ],
+      "indexFormula": "708 + 2*c (c=0..4)",
+      "meaning": "Status-Timer 0x164c (Blindheit)",
+      "source": "N111, N117",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 35,
+      "name": "party_poison",
+      "mainAddress": "0x1658",
+      "saveOffset": 718,
+      "size": 10,
+      "kind": "block",
+      "type": "BE16",
+      "dims": [
+        5
+      ],
+      "indexFormula": "718 + 2*c (c=0..4)",
+      "meaning": "Gift-Wert je Party-Slot",
+      "source": "N107, N111, N116",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 36,
+      "name": "party_class",
+      "mainAddress": "0x1664",
+      "saveOffset": 728,
+      "size": 5,
+      "kind": "block",
+      "type": "s8",
+      "dims": [
+        5
+      ],
+      "indexFormula": "728 + c (c=0..4)",
+      "meaning": "Klassen-Slot (-1 = leerer Party-Slot)",
+      "source": "N103, N110, N114, N116",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 37,
+      "name": "party_race",
+      "mainAddress": "0x166c",
+      "saveOffset": 733,
+      "size": 5,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        5
+      ],
+      "indexFormula": "733 + c (c=0..4)",
+      "meaning": "Rasse/Volk (1..5)",
+      "source": "N110, N114, N115",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 38,
+      "name": "party_level",
+      "mainAddress": "0x167c",
+      "saveOffset": 738,
+      "size": 5,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        5
+      ],
+      "indexFormula": "738 + c (c=0..4)",
+      "meaning": "Stufe (Level) je Party-Slot",
+      "source": "N114, N116, N117",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 39,
+      "name": "party_attr_str",
+      "mainAddress": "0x1684",
+      "saveOffset": 743,
+      "size": 5,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        5
+      ],
+      "indexFormula": "743 + c (c=0..4)",
+      "meaning": "Attribut 0x1684 (Stärke / Schadenspool)",
+      "source": "N114, N117",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 40,
+      "name": "party_attr_con",
+      "mainAddress": "0x168c",
+      "saveOffset": 748,
+      "size": 5,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        5
+      ],
+      "indexFormula": "748 + c (c=0..4)",
+      "meaning": "Attribut 0x168c (Konstitution)",
+      "source": "N114, N117",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 41,
+      "name": "party_attr_learn_a",
+      "mainAddress": "0x1694",
+      "saveOffset": 753,
+      "size": 5,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        5
+      ],
+      "indexFormula": "753 + c (c=0..4)",
+      "meaning": "Attribut 0x1694 (Zauber-Lernprobe Typ A)",
+      "source": "N114, N116",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 42,
+      "name": "party_attr_learn_b",
+      "mainAddress": "0x169c",
+      "saveOffset": 758,
+      "size": 5,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        5
+      ],
+      "indexFormula": "758 + c (c=0..4)",
+      "meaning": "Attribut 0x169c (Zauber-Lernprobe Typ B)",
+      "source": "N114, N116",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 43,
+      "name": "party_attr_agi",
+      "mainAddress": "0x16a4",
+      "saveOffset": 763,
+      "size": 5,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        5
+      ],
+      "indexFormula": "763 + c (c=0..4)",
+      "meaning": "Attribut 0x16a4 (Geschicklichkeit / Treffer)",
+      "source": "N114, N117",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 44,
+      "name": "party_mental",
+      "mainAddress": "0x16b4",
+      "saveOffset": 768,
+      "size": 5,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        5
+      ],
+      "indexFormula": "768 + c (c=0..4)",
+      "meaning": "Mental (MP-Ressource)",
+      "source": "N107, N110, N114, N116",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 45,
+      "name": "party_food",
+      "mainAddress": "0x16bc",
+      "saveOffset": 773,
+      "size": 5,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        5
+      ],
+      "indexFormula": "773 + c (c=0..4)",
+      "meaning": "Nahrung / Sättigung (0..100)",
+      "source": "N110, N111, N114, N117",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 46,
+      "name": "party_alignment",
+      "mainAddress": "0x16cc",
+      "saveOffset": 778,
+      "size": 5,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        5
+      ],
+      "indexFormula": "778 + c (c=0..4)",
+      "meaning": "Gesinnung / Charakterwert",
+      "source": "N110, N114, N115",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signDecision": "unsigned",
+      "signEvidence": "FRISE.IO(3bd158963fda) 0x0123b/0x01489: nicht-negativer Gesinnungswert, keine Negativ-Sentinels."
+    },
+    {
+      "index": 47,
+      "name": "party_armor_total",
+      "mainAddress": "0x16d4",
+      "saveOffset": 783,
+      "size": 5,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        5
+      ],
+      "indexFormula": "783 + c (c=0..4)",
+      "meaning": "Summierter Rüstungswert (aus 0x1568)",
+      "source": "N103, N114, N117",
+      "evidence": "known",
+      "signCertainty": "uncertain",
+      "signDecision": "uncertain",
+      "signEvidence": "FRISE.IO(3bd158963fda) 0x03bbb..0x04767: wiederholtes csub ohne Clamp auf 0; regulär >= 0, aber Underflow-Pfad bei inkonsistentem Save offen."
+    },
+    {
+      "index": 48,
+      "name": "party_spellbook",
+      "mainAddress": "0x16de",
+      "saveOffset": 788,
+      "size": 100,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        5,
+        20
+      ],
+      "indexFormula": "788 + 20*c + k (c=0..4, k=0..9 genutzt; k=10..19 Padding)",
+      "meaning": "Zauberbuch (1-Byte-Spruch-IDs 1..36, 0=leer)",
+      "source": "N116 §1.1, N120 §2",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 49,
+      "name": "npc_names",
+      "mainAddress": "0x1746",
+      "saveOffset": 888,
+      "size": 560,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        70,
+        8
+      ],
+      "indexFormula": "888 + 8*n + b (n=0..69, b=0..7)",
+      "meaning": "Welt-NPC-Namen (70 × 8 Bytes)",
+      "source": "N110, N114",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 50,
+      "name": "npc_x",
+      "mainAddress": "0x1978",
+      "saveOffset": 1448,
+      "size": 140,
+      "kind": "block",
+      "type": "BE16",
+      "dims": [
+        70
+      ],
+      "indexFormula": "1448 + 2*n (n=0..69)",
+      "meaning": "Welt-NPC X-Koordinaten",
+      "source": "N117, N121 §1",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 51,
+      "name": "npc_y",
+      "mainAddress": "0x1a06",
+      "saveOffset": 1588,
+      "size": 140,
+      "kind": "block",
+      "type": "BE16",
+      "dims": [
+        70
+      ],
+      "indexFormula": "1588 + 2*n (n=0..69)",
+      "meaning": "Welt-NPC Y-Koordinaten",
+      "source": "N117, N121 §1",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 52,
+      "name": "npc_hp",
+      "mainAddress": "0x1b22",
+      "saveOffset": 1728,
+      "size": 140,
+      "kind": "block",
+      "type": "s16",
+      "dims": [
+        70
+      ],
+      "indexFormula": "1728 + 2*n (n=0..69)",
+      "meaning": "Welt-NPC HP (0 = tot / rekrutiert)",
+      "source": "N114, N116, N117, N121",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signDecision": "signed",
+      "signEvidence": "FRISE.IO(3bd158963fda) 0x0678a/0x067e8 & GEREN.IO(60405e4537ab) 0x00d47/0x00e15: csub + signed oinfeg(0) vor synchronem Clamp auf 0."
+    },
+    {
+      "index": 53,
+      "name": "npc_gold_units",
+      "mainAddress": "0x1bb0",
+      "saveOffset": 1868,
+      "size": 140,
+      "kind": "block",
+      "type": "s16",
+      "dims": [
+        70
+      ],
+      "indexFormula": "1868 + 2*n (n=0..69)",
+      "meaning": "Welt-NPC Gold (Rest/Einer; FRISE liest mit oabs)",
+      "source": "N114, N117 §3",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signDecision": "signed",
+      "signEvidence": "FRISE.IO(3bd158963fda) 0x068c8: explizit mit signed oabs gelesen."
+    },
+    {
+      "index": 54,
+      "name": "npc_timer_1c3e",
+      "mainAddress": "0x1c3e",
+      "saveOffset": 2008,
+      "size": 140,
+      "kind": "block",
+      "type": "BE16",
+      "dims": [
+        70
+      ],
+      "indexFormula": "2008 + 2*n (n=0..69)",
+      "meaning": "Welt-NPC Zustandstimer 0x1c3e (Zauber 26)",
+      "source": "N116, N117",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 55,
+      "name": "npc_timer_1ccc",
+      "mainAddress": "0x1ccc",
+      "saveOffset": 2148,
+      "size": 140,
+      "kind": "block",
+      "type": "BE16",
+      "dims": [
+        70
+      ],
+      "indexFormula": "2148 + 2*n (n=0..69)",
+      "meaning": "Welt-NPC Erstarrungs-Timer 0x1ccc (Zauber 7/25)",
+      "source": "N116, N117, N121",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 56,
+      "name": "npc_timer_1d5a",
+      "mainAddress": "0x1d5a",
+      "saveOffset": 2288,
+      "size": 140,
+      "kind": "block",
+      "type": "BE16",
+      "dims": [
+        70
+      ],
+      "indexFormula": "2288 + 2*n (n=0..69)",
+      "meaning": "Welt-NPC Zustandstimer 0x1d5a (Zauber 16)",
+      "source": "N116, N117",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 57,
+      "name": "npc_timer_1de8",
+      "mainAddress": "0x1de8",
+      "saveOffset": 2428,
+      "size": 140,
+      "kind": "block",
+      "type": "BE16",
+      "dims": [
+        70
+      ],
+      "indexFormula": "2428 + 2*n (n=0..69)",
+      "meaning": "Welt-NPC Zustandstimer 0x1de8 (Zauber 22)",
+      "source": "N116, N117",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 58,
+      "name": "npc_class",
+      "mainAddress": "0x1e76",
+      "saveOffset": 2568,
+      "size": 70,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        70
+      ],
+      "indexFormula": "2568 + n (n=0..69)",
+      "meaning": "Welt-NPC Klasse",
+      "source": "N110, N114",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signDecision": "unsigned",
+      "signEvidence": "FRISE.IO(3bd158963fda) 0x01207: direkt als nicht-negativer Array-Index in 0x379c verwendet."
+    },
+    {
+      "index": 59,
+      "name": "npc_race",
+      "mainAddress": "0x1ebe",
+      "saveOffset": 2638,
+      "size": 70,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        70
+      ],
+      "indexFormula": "2638 + n (n=0..69)",
+      "meaning": "Welt-NPC Rasse",
+      "source": "N110, N114",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 60,
+      "name": "npc_level_xp_tier",
+      "mainAddress": "0x1f06",
+      "saveOffset": 2708,
+      "size": 70,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        70
+      ],
+      "indexFormula": "2708 + n (n=0..69)",
+      "meaning": "Welt-NPC Stufe / XP-Faktor",
+      "source": "N114, N117",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 61,
+      "name": "npc_damage_stat",
+      "mainAddress": "0x1f4e",
+      "saveOffset": 2778,
+      "size": 70,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        70
+      ],
+      "indexFormula": "2778 + n (n=0..69)",
+      "meaning": "Welt-NPC Schadenswert",
+      "source": "N117 §2",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 62,
+      "name": "npc_defense_stat",
+      "mainAddress": "0x1f96",
+      "saveOffset": 2848,
+      "size": 70,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        70
+      ],
+      "indexFormula": "2848 + n (n=0..69)",
+      "meaning": "Welt-NPC Abwehr-/Stärke-Gegenwert",
+      "source": "N117 §1",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 63,
+      "name": "npc_attr_1fde",
+      "mainAddress": "0x1fde",
+      "saveOffset": 2918,
+      "size": 70,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        70
+      ],
+      "indexFormula": "2918 + n (n=0..69)",
+      "meaning": "Welt-NPC Attributstabelle 0x1fde",
+      "source": "N114",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 64,
+      "name": "npc_attr_2026",
+      "mainAddress": "0x2026",
+      "saveOffset": 2988,
+      "size": 70,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        70
+      ],
+      "indexFormula": "2988 + n (n=0..69)",
+      "meaning": "Welt-NPC Attributstabelle 0x2026",
+      "source": "N114",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 65,
+      "name": "npc_alignment",
+      "mainAddress": "0x206e",
+      "saveOffset": 3058,
+      "size": 70,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        70
+      ],
+      "indexFormula": "3058 + n (n=0..69)",
+      "meaning": "Welt-NPC Gesinnung",
+      "source": "N110, N114",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signDecision": "unsigned",
+      "signEvidence": "FRISE.IO(3bd158963fda) 0x01246/0x035e3, PARAM.IO(f42ea12ceffa) 0x008f2: kopiert nach 0x16cc, keine Negativ-Sentinels."
+    },
+    {
+      "index": 66,
+      "name": "npc_loot_ground_idx",
+      "mainAddress": "0x20b8",
+      "saveOffset": 3128,
+      "size": 210,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        70,
+        3
+      ],
+      "indexFormula": "3128 + 3*n + k (n=0..69, k=0..2)",
+      "meaning": "Welt-NPC Beute-Bodentabellen-Indizes",
+      "source": "N117 §3",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 67,
+      "name": "npc_armor",
+      "mainAddress": "0x218c",
+      "saveOffset": 3338,
+      "size": 70,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        70
+      ],
+      "indexFormula": "3338 + n (n=0..69)",
+      "meaning": "Welt-NPC Rüstungswert",
+      "source": "N114, N117",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 68,
+      "name": "npc_evade",
+      "mainAddress": "0x21d4",
+      "saveOffset": 3408,
+      "size": 70,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        70
+      ],
+      "indexFormula": "3408 + n (n=0..69)",
+      "meaning": "Welt-NPC Ausweichen/Treffer-Gegenwert",
+      "source": "N117",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 69,
+      "name": "npc_start_spells",
+      "mainAddress": "0x221e",
+      "saveOffset": 3478,
+      "size": 210,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        70,
+        3
+      ],
+      "indexFormula": "3478 + 3*n + k (n=0..69, k=0..2)",
+      "meaning": "Welt-NPC Startzauber (k=0..2)",
+      "source": "N114, N116",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 70,
+      "name": "npc_attitude",
+      "mainAddress": "0x22f2",
+      "saveOffset": 3688,
+      "size": 70,
+      "kind": "block",
+      "type": "s8",
+      "dims": [
+        70
+      ],
+      "indexFormula": "3688 + n (n=0..69)",
+      "meaning": "Welt-NPC Haltung/Verfolgungsradius (-1, -30..-2, -41, >=0)",
+      "source": "N114, N116, N117, N121",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 71,
+      "name": "formation_grid",
+      "mainAddress": "0x364c",
+      "saveOffset": 3758,
+      "size": 25,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        5,
+        5
+      ],
+      "indexFormula": "3758 + 5*r + col (r=0..4, col=0..4)",
+      "meaning": "Formationsraster (0=leer, 1..5=Slot c+1)",
+      "source": "N111, N114, N116, N117",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 72,
+      "name": "npc_gold_thousands",
+      "mainAddress": "0x369a",
+      "saveOffset": 3783,
+      "size": 140,
+      "kind": "block",
+      "type": "s16",
+      "dims": [
+        70
+      ],
+      "indexFormula": "3783 + 2*n (n=0..69)",
+      "meaning": "Welt-NPC Gold Tausender (FRISE liest mit oabs)",
+      "source": "N114, N117 §3",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signDecision": "signed",
+      "signEvidence": "FRISE.IO(3bd158963fda) 0x068bb: explizit mit signed oabs gelesen."
+    },
+    {
+      "index": 73,
+      "name": "npc_flag_3728",
+      "mainAddress": "0x3728",
+      "saveOffset": 3923,
+      "size": 70,
+      "kind": "block",
+      "type": "s8",
+      "dims": [
+        70
+      ],
+      "indexFormula": "3923 + n (n=0..69)",
+      "meaning": "Welt-NPC Flag-/Statusfeld 0x3728",
+      "source": "Save-Map",
+      "evidence": "suspected",
+      "signCertainty": "proven",
+      "signDecision": "signed",
+      "signEvidence": "GEREN.IO(60405e4537ab) 0x00243 & 0x0027f: expliziter Negativ-Sentinel oimmb(-1)."
+    },
+    {
+      "index": 74,
+      "name": "party_gold_units",
+      "mainAddress": "0x3770",
+      "saveOffset": 3993,
+      "size": 10,
+      "kind": "block",
+      "type": "BE16",
+      "dims": [
+        5
+      ],
+      "indexFormula": "3993 + 2*c (c=0..4)",
+      "meaning": "Gold Rest/Einer (0..999)",
+      "source": "N109, N110, N114, N116",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 75,
+      "name": "party_relations",
+      "mainAddress": "0x377e",
+      "saveOffset": 4003,
+      "size": 25,
+      "kind": "block",
+      "type": "s8",
+      "dims": [
+        5,
+        5
+      ],
+      "indexFormula": "4003 + 5*a + b (a=0..4, b=0..4)",
+      "meaning": "Symmetrische Beziehungsmatrix (-128..127)",
+      "source": "N110, N114, N115, N117",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 76,
+      "name": "party_slot_flag_3908",
+      "mainAddress": "0x3908",
+      "saveOffset": 4028,
+      "size": 5,
+      "kind": "block",
+      "type": "s8",
+      "dims": [
+        5
+      ],
+      "indexFormula": "4028 + c (c=0..4)",
+      "meaning": "Charakter-Porträt-/Slot-Flag (-1 = inaktiv)",
+      "source": "N114, N120",
+      "evidence": "suspected",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 77,
+      "name": "npc_zone",
+      "mainAddress": "0x3910",
+      "saveOffset": 4033,
+      "size": 70,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        70
+      ],
+      "indexFormula": "4033 + n (n=0..69)",
+      "meaning": "Welt-NPC Aufenthaltszone",
+      "source": "N117, N121 §1",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 78,
+      "name": "npc_chase_alarm_flag",
+      "mainAddress": "0x3958",
+      "saveOffset": 4103,
+      "size": 70,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        70
+      ],
+      "indexFormula": "4103 + n (n=0..69)",
+      "meaning": "Pro-NPC-Verfolgungs-/Bewegungssignal (0/1)",
+      "source": "N120 §2, N121 §2",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 79,
+      "name": "party_field_39a2_unused",
+      "mainAddress": "0x39a2",
+      "saveOffset": 4173,
+      "size": 10,
+      "kind": "block",
+      "type": "opaque",
+      "dims": [
+        10
+      ],
+      "indexFormula": "4173 + b (b=0..9)",
+      "meaning": "Nur Null-Init in PARAM.IO, kein Laufzeitzugriff",
+      "source": "N120 §2",
+      "evidence": "unknown",
+      "signCertainty": "n/a",
+      "signEvidence": "Unbelegter opaque/unknown-Bereich."
+    },
+    {
+      "index": 80,
+      "name": "party_timer_invuln_39ae",
+      "mainAddress": "0x39ae",
+      "saveOffset": 4183,
+      "size": 10,
+      "kind": "block",
+      "type": "BE16",
+      "dims": [
+        5
+      ],
+      "indexFormula": "4183 + 2*c (c=0..4)",
+      "meaning": "Unverwundbarkeits-Timer (Zauber 30)",
+      "source": "N111, N116, N117",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 81,
+      "name": "npc_timer_39ba",
+      "mainAddress": "0x39ba",
+      "saveOffset": 4193,
+      "size": 140,
+      "kind": "block",
+      "type": "BE16",
+      "dims": [
+        70
+      ],
+      "indexFormula": "4193 + 2*n (n=0..69)",
+      "meaning": "Welt-NPC Zustandstimer 0x39ba (Zauber 20)",
+      "source": "N116",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 82,
+      "name": "npc_timer_3a48",
+      "mainAddress": "0x3a48",
+      "saveOffset": 4333,
+      "size": 140,
+      "kind": "block",
+      "type": "BE16",
+      "dims": [
+        70
+      ],
+      "indexFormula": "4333 + 2*n (n=0..69)",
+      "meaning": "Welt-NPC Zustandstimer 0x3a48 (Zauber 13/34, NPC 40)",
+      "source": "N116, N121 §3",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 83,
+      "name": "npc_timer_3ad6",
+      "mainAddress": "0x3ad6",
+      "saveOffset": 4473,
+      "size": 140,
+      "kind": "block",
+      "type": "BE16",
+      "dims": [
+        70
+      ],
+      "indexFormula": "4473 + 2*n (n=0..69)",
+      "meaning": "Welt-NPC Zustandstimer 0x3ad6 (Zauber 33)",
+      "source": "N116, N117",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 84,
+      "name": "world_door_state_3b64",
+      "mainAddress": "0x3b64",
+      "saveOffset": 4613,
+      "size": 50,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        50
+      ],
+      "indexFormula": "4613 + i (i=0..49)",
+      "meaning": "Welt-/Tür-/Hebel-Zustandsblock 0x3b64",
+      "source": "N112",
+      "evidence": "suspected",
+      "signCertainty": "proven",
+      "signDecision": "unsigned",
+      "signEvidence": "GERDEP.IO(8b3f93c1acf8) 0x01656 & MCAVE.IO(900c2c9d8d9a) 0x0318f: reines 0/1-Zustandsflag."
+    },
+    {
+      "index": 85,
+      "name": "world_door_state_3b98",
+      "mainAddress": "0x3b98",
+      "saveOffset": 4663,
+      "size": 50,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        50
+      ],
+      "indexFormula": "4663 + i (i=0..49)",
+      "meaning": "Welt-/Tür-/Hebel-Zustandsblock 0x3b98",
+      "source": "N112",
+      "evidence": "suspected",
+      "signCertainty": "proven",
+      "signDecision": "unsigned",
+      "signEvidence": "MCAVE.IO(900c2c9d8d9a) 0x0362f/0x036b5: reines 0/1-Zustandsflag."
+    },
+    {
+      "index": 86,
+      "name": "party_combat_flags",
+      "mainAddress": "0x3cee",
+      "saveOffset": 4713,
+      "size": 25,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        5,
+        5
+      ],
+      "indexFormula": "4713 + 5*c + j (c=0..4, j=0..4)",
+      "meaning": "Kampf-/Haltungsflags je Slot",
+      "source": "N117 §2",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signDecision": "unsigned",
+      "signEvidence": "FRISE.IO(3bd158963fda) 0x01c73/0x01c8e & GEREN.IO(60405e4537ab) 0x00c1a: reines 0/1-Flag."
+    },
+    {
+      "index": 87,
+      "name": "party_skill_melee_a",
+      "mainAddress": "0x3d0c",
+      "saveOffset": 4738,
+      "size": 5,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        5
+      ],
+      "indexFormula": "4738 + c (c=0..4)",
+      "meaning": "Waffen-Skill Nahkampf Gruppe A",
+      "source": "N117 §1",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 88,
+      "name": "party_skill_melee_b",
+      "mainAddress": "0x3d14",
+      "saveOffset": 4743,
+      "size": 5,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        5
+      ],
+      "indexFormula": "4743 + c (c=0..4)",
+      "meaning": "Waffen-Skill Nahkampf Gruppe B",
+      "source": "N117 §1",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 89,
+      "name": "party_skill_thrown",
+      "mainAddress": "0x3d1c",
+      "saveOffset": 4748,
+      "size": 5,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        5
+      ],
+      "indexFormula": "4748 + c (c=0..4)",
+      "meaning": "Waffen-Skill Wurfwaffen",
+      "source": "N117 §1",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 90,
+      "name": "party_skill_ranged",
+      "mainAddress": "0x3d24",
+      "saveOffset": 4753,
+      "size": 5,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        5
+      ],
+      "indexFormula": "4753 + c (c=0..4)",
+      "meaning": "Waffen-Skill Projektilwaffen",
+      "source": "N117 §1",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 91,
+      "name": "party_skill_3d2c",
+      "mainAddress": "0x3d2c",
+      "saveOffset": 4758,
+      "size": 5,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        5
+      ],
+      "indexFormula": "4758 + c (c=0..4)",
+      "meaning": "Skill-Tabelle 0x3d2c",
+      "source": "Save-Map",
+      "evidence": "suspected",
+      "signCertainty": "proven",
+      "signDecision": "unsigned",
+      "signEvidence": "FRISE.IO(3bd158963fda) 0x01d60..0x01dbc: Prozent-Skill 0..100 (Vergleiche mit 60/70)."
+    },
+    {
+      "index": 92,
+      "name": "party_skill_3d34",
+      "mainAddress": "0x3d34",
+      "saveOffset": 4763,
+      "size": 5,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        5
+      ],
+      "indexFormula": "4763 + c (c=0..4)",
+      "meaning": "Skill-Tabelle 0x3d34",
+      "source": "Save-Map",
+      "evidence": "suspected",
+      "signCertainty": "proven",
+      "signDecision": "unsigned",
+      "signEvidence": "FRISE.IO(3bd158963fda) 0x01ee0..0x01f13: Prozent-Skill 0..100 (Vergleiche mit 20/35/60)."
+    },
+    {
+      "index": 93,
+      "name": "party_skill_3d3c",
+      "mainAddress": "0x3d3c",
+      "saveOffset": 4768,
+      "size": 5,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        5
+      ],
+      "indexFormula": "4768 + c (c=0..4)",
+      "meaning": "Skill-Tabelle 0x3d3c",
+      "source": "Save-Map",
+      "evidence": "suspected",
+      "signCertainty": "proven",
+      "signDecision": "unsigned",
+      "signEvidence": "FRISE.IO(3bd158963fda) 0x01c45 & MESSAGE.IO(38c1082c5901) 0x00551: Prozent-Skill gegen rnd(100)."
+    },
+    {
+      "index": 94,
+      "name": "party_skill_3d44",
+      "mainAddress": "0x3d44",
+      "saveOffset": 4773,
+      "size": 5,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        5
+      ],
+      "indexFormula": "4773 + c (c=0..4)",
+      "meaning": "Skill-Tabelle 0x3d44",
+      "source": "Save-Map",
+      "evidence": "suspected",
+      "signCertainty": "proven",
+      "signDecision": "unsigned",
+      "signEvidence": "MESSAGE.IO(38c1082c5901) 0x0061b & 0x01a1c: Prozent-Skill 0..100 (Vergleich > 65)."
+    },
+    {
+      "index": 95,
+      "name": "front_melee_slots",
+      "mainAddress": "0x3d54",
+      "saveOffset": 4778,
+      "size": 3,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        3
+      ],
+      "indexFormula": "4778 + s (s=0..2)",
+      "meaning": "Nahkampf-Frontfeld-Belegung (0=frei, sonst NPC-ID)",
+      "source": "N117 §3, N121 §1",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 96,
+      "name": "npc_home_x",
+      "mainAddress": "0x3d5a",
+      "saveOffset": 4781,
+      "size": 70,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        70
+      ],
+      "indexFormula": "4781 + n (n=0..69)",
+      "meaning": "Heimat-/Anker-X-Koordinaten der 70 Welt-NPCs",
+      "source": "N120 §2, N121 §1",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 97,
+      "name": "npc_home_y",
+      "mainAddress": "0x3da2",
+      "saveOffset": 4851,
+      "size": 70,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        70
+      ],
+      "indexFormula": "4851 + n (n=0..69)",
+      "meaning": "Heimat-/Anker-Y-Koordinaten der 70 Welt-NPCs",
+      "source": "N120 §2, N121 §1",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 98,
+      "name": "party_status_icons",
+      "mainAddress": "0x3dec",
+      "saveOffset": 4921,
+      "size": 50,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        5,
+        10
+      ],
+      "indexFormula": "4921 + 10*c + k (c=0..4, k=0..9)",
+      "meaning": "Aktive Status-/Buff-Icon-Liste je Party-Slot",
+      "source": "N111, N116",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 99,
+      "name": "party_stack_counts",
+      "mainAddress": "0x3e22",
+      "saveOffset": 4971,
+      "size": 50,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        5,
+        10
+      ],
+      "indexFormula": "4971 + 10*c + (Code + 66) (c=0..4, Code=-66..-57)",
+      "meaning": "Stapelzähler je Figur (Caps 5/20/10)",
+      "source": "N103, N108, N109, N117",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 100,
+      "name": "party_prepared_spell",
+      "mainAddress": "0x3ee6",
+      "saveOffset": 5021,
+      "size": 5,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        5
+      ],
+      "indexFormula": "5021 + c (c=0..4)",
+      "meaning": "Vorbereiteter Zauber (Spruch-ID) je Party-Slot",
+      "source": "N116 §1.1",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 101,
+      "name": "party_alchemy_flag_a",
+      "mainAddress": "0x3eee",
+      "saveOffset": 5026,
+      "size": 5,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        5
+      ],
+      "indexFormula": "5026 + c (c=0..4)",
+      "meaning": "Permanentes Alchemie-/Schutzflag A (FRISE -> GERDEP)",
+      "source": "N120 §2",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 102,
+      "name": "party_alchemy_flag_b",
+      "mainAddress": "0x3ef6",
+      "saveOffset": 5031,
+      "size": 5,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        5
+      ],
+      "indexFormula": "5031 + c (c=0..4)",
+      "meaning": "Permanentes Alchemie-/Schutzflag B (verhindert -5 HP in GERDEP)",
+      "source": "N120 §2",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 103,
+      "name": "party_alchemy_flag_c",
+      "mainAddress": "0x3efe",
+      "saveOffset": 5036,
+      "size": 5,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        5
+      ],
+      "indexFormula": "5036 + c (c=0..4)",
+      "meaning": "Permanentes Alchemie-/Schutzflag C (FRISE -> INTMAIS)",
+      "source": "N120 §2",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 104,
+      "name": "party_alchemy_flag_d",
+      "mainAddress": "0x3f06",
+      "saveOffset": 5041,
+      "size": 5,
+      "kind": "block",
+      "type": "u8",
+      "dims": [
+        5
+      ],
+      "indexFormula": "5041 + c (c=0..4)",
+      "meaning": "Permanentes Alchemie-/Schutzflag D (FRISE -> GERDEP)",
+      "source": "N120 §2",
+      "evidence": "known",
+      "signCertainty": "proven",
+      "signEvidence": "Bereits in v1 belegt."
+    },
+    {
+      "index": 105,
+      "name": "world_flags_3f18",
+      "mainAddress": "0x3f18",
+      "saveOffset": 5046,
+      "size": 120,
+      "kind": "block",
+      "type": "s8",
+      "dims": [
+        120
+      ],
+      "indexFormula": "5046 + i (i=0..119)",
+      "meaning": "Welt-/Interaktions-/Türflags 0x3f18",
+      "source": "N112",
+      "evidence": "suspected",
+      "signCertainty": "proven",
+      "signDecision": "signed",
+      "signEvidence": "PARAM.IO(f42ea12ceffa) 0x02be0 & ITAVERNE.IO(f3bed78c5fb9) 0x009d6/0x00a4d: expliziter Leer-Sentinel oimmb(-1)."
+    },
+    {
+      "index": 106,
+      "name": "tail_reserve_41ea_unused",
+      "mainAddress": "0x41ea",
+      "saveOffset": 5166,
+      "size": 50,
+      "kind": "block",
+      "type": "opaque",
+      "dims": [
+        50
+      ],
+      "indexFormula": "5166 + b (b=0..49)",
+      "meaning": "Unbenutzter 50-Byte-Reserveblock am Save-Ende",
+      "source": "N120 §1",
+      "evidence": "unknown",
+      "signCertainty": "n/a",
+      "signEvidence": "Unbelegter opaque/unknown-Bereich."
+    }
+  ],
+  "testVectors": [
+    {
+      "id": "TV-01",
+      "purpose": "BE16-Byte-Reihenfolge (Skalar party_x, Save 2..3)",
+      "patches": [
+        {
+          "offset": 2,
+          "hex": "0102"
+        }
+      ],
+      "field": "party_x",
+      "elementIndex": [
+        0
+      ],
+      "expected": 258
+    },
+    {
+      "id": "TV-02",
+      "purpose": "s16 negativ (-1) im Inventar (Save 498..499, Slot c=0, k=0)",
+      "patches": [
+        {
+          "offset": 498,
+          "hex": "ffff"
+        }
+      ],
+      "field": "party_inventory",
+      "elementIndex": [
+        0,
+        0
+      ],
+      "expected": -1
+    },
+    {
+      "id": "TV-03",
+      "purpose": "s16 Zweihand-Sperrmarker (-125) im Handslot (Save 518..519, c=0, k=10)",
+      "patches": [
+        {
+          "offset": 518,
+          "hex": "ff83"
+        }
+      ],
+      "field": "party_inventory",
+      "elementIndex": [
+        0,
+        10
+      ],
+      "expected": -125
+    },
+    {
+      "id": "TV-04",
+      "purpose": "s8 negativ (-1) in Beziehungsmatrix (Save 4004, a=0, b=1)",
+      "patches": [
+        {
+          "offset": 4004,
+          "hex": "ff"
+        }
+      ],
+      "field": "party_relations",
+      "elementIndex": [
+        0,
+        1
+      ],
+      "expected": -1
+    },
+    {
+      "id": "TV-05",
+      "purpose": "s8 negativ (-41) in Welt-NPC-Haltung (Save 3727, n=39)",
+      "patches": [
+        {
+          "offset": 3727,
+          "hex": "d7"
+        }
+      ],
+      "field": "npc_attitude",
+      "elementIndex": [
+        39
+      ],
+      "expected": -41
+    },
+    {
+      "id": "TV-06",
+      "purpose": "Gold-Doppelwort (Tausender 478+2c BE16 + Rest 3993+2c BE16, c=1 -> 2345)",
+      "patches": [
+        {
+          "offset": 480,
+          "hex": "0002"
+        },
+        {
+          "offset": 3995,
+          "hex": "0159"
+        }
+      ],
+      "field": "party_gold_thousands",
+      "elementIndex": [
+        1
+      ],
+      "expected": 2,
+      "secondary": {
+        "field": "party_gold_units",
+        "elementIndex": [
+          1
+        ],
+        "expected": 345,
+        "combinedGold": 2345
+      }
+    },
+    {
+      "id": "TV-07",
+      "purpose": "Zauberbuch 1-Byte-Stride (Save 788 + 20*1 + 2 = 810, c=1, k=2 -> 18)",
+      "patches": [
+        {
+          "offset": 810,
+          "hex": "12"
+        }
+      ],
+      "field": "party_spellbook",
+      "elementIndex": [
+        1,
+        2
+      ],
+      "expected": 18
+    },
+    {
+      "id": "TV-08",
+      "purpose": "Stapelzähler Code -58 (Save 4971 + 10*2 + 8 = 4999, c=2, j=8 -> 15)",
+      "patches": [
+        {
+          "offset": 4999,
+          "hex": "0f"
+        }
+      ],
+      "field": "party_stack_counts",
+      "elementIndex": [
+        2,
+        8
+      ],
+      "expected": 15
+    },
+    {
+      "id": "TV-09",
+      "purpose": "Opaque-Passthrough & Round-Trip-Identität (Save 5166..5167)",
+      "patches": [
+        {
+          "offset": 5166,
+          "hex": "a55a"
+        }
+      ],
+      "field": "tail_reserve_41ea_unused",
+      "elementIndex": [
+        0
+      ],
+      "expectedHex": "a55a"
+    },
+    {
+      "id": "TV-10",
+      "purpose": "Neu entschiedenes s8 (-1) in npc_flag_3728 (Save 3928, n=5)",
+      "patches": [
+        {
+          "offset": 3928,
+          "hex": "ff"
+        }
+      ],
+      "field": "npc_flag_3728",
+      "elementIndex": [
+        5
+      ],
+      "expected": -1
+    },
+    {
+      "id": "TV-11",
+      "purpose": "Neu entschiedenes s8 (-1) in world_flags_3f18 (Save 5046, i=0)",
+      "patches": [
+        {
+          "offset": 5046,
+          "hex": "ff"
+        }
+      ],
+      "field": "world_flags_3f18",
+      "elementIndex": [
+        0
+      ],
+      "expected": -1
+    },
+    {
+      "id": "TV-12",
+      "purpose": "Neu entschiedenes s16 (-1) in party_hp (Save 468..469, c=0; ALIS-Semantik <= 0 = tot)",
+      "patches": [
+        {
+          "offset": 468,
+          "hex": "ffff"
+        }
+      ],
+      "field": "party_hp",
+      "elementIndex": [
+        0
+      ],
+      "expected": -1
+    },
+    {
+      "id": "TV-13",
+      "purpose": "Neu entschiedenes s16 (-5) in npc_gold_units (Save 1868..1869, n=0; oabs-Pfad)",
+      "patches": [
+        {
+          "offset": 1868,
+          "hex": "fffb"
+        }
+      ],
+      "field": "npc_gold_units",
+      "elementIndex": [
+        0
+      ],
+      "expected": -5
+    }
+  ],
+  "specVersion": 2
+}
