@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–135 (§5.4r–§5.4cy) warten auf Codex. **Welle 18 abgeschlossen; Welle 19 und Welle 20 für Alderaan abgeschlossen.** Laufend: Quesh `use-alchemy-test-contract.md`, Hoth `objet-pickup-native-2.md` (nativ), Alderaan `world-trigger-followup-native.md` (nativ); native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–136 (§5.4r–§5.4cz) warten auf Codex. **Welle 18 abgeschlossen; Welle 19 und Welle 20 für Alderaan abgeschlossen.** Laufend: Quesh `gold-tavern-test-contract.md`, Hoth `objet-pickup-native-2.md` (nativ), Alderaan `world-trigger-followup-native.md` (nativ); native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -1187,6 +1187,14 @@ Bericht: `docs/reconstruction/grok-reports/quesh/drop-equip-test-contract.md`. *
   - `src/lib/ishar/original-equipment-runtime.ts` (Z. 3–4, 11, 19): fest auf Slot `12` (`-89..-82`); Slots `11`, `13`, `14`, Wert-/Flag-Gates, Band-Umleitung und `-31`-Toggle (`a = 90..109`) fehlen.
   - `src/lib/ishar/original-inventory-runtime.ts` (Z. 6–9): `simpleOriginalInventoryCode` fehlen `-48..-40` (Slot `13`) und `-39..-30` inkl. `-31` (Slot `14`). Rüstungs-Wrap `& 255` ist bereits konform.
 - **Kandidaten für gezielte native Proben:** `D10` (Code `16` auf `map != 1`), `D11` (belegter Bodenslot), `E15` (Slot-`11`-Rüstungs-Wrap beim Tausch), `E16` (Slot-`11/13/14`-Klick bei `HP <= 0`).
+
+### 5.4cz Nachtrag 136 – Ishar 2: Codex-Testvertrag für Benutzen/Verbrauchen (`G03`, `C1–C13`) & Code-`16`-Alchemie/Verwerfen (`G04`, `A1–A13`) (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/use-alchemy-test-contract.md`. **Ishar 2, rein statischer Codex-Testvertrag** zu `G03` und `G04` aus `§5.4cx` gegen Kit `d4fa015` per `git show` (vollständig synthetische Testwerte; Rezept-Tupel und Effektkonstanten aus `FRISE.IO`/`SOURIS.IO`):
+
+- **known – 26 synthetische Testfälle (`C1–C13` für `G03`, `A1–A13` für `G04`):** `24` nativ/Referenz (`C1–C12`, `A1–A12`, `A13` Fall A), `2` statisch/gemischt (`C13`, `A13` Fall B), `0` `pending`. Deckt `L_03ccf` (`-57`, `-51`, `-50`, `16`), `L_01f41` (Status-Icons `Save 7579+10c+j`), alle 5 Konsum-Rezepte + beide Fallbacks (`a > 0` / `a <= 0`), zweistufiges Verwerfen (`L_03a01`) und beide Weltrezepte (`T3d2e == 41` `(2100,1000)` / `T3d2e == 25` `(11,10)`) ab.
+- **known – Exakte Kit-Lücken (`d4fa015`):** Zutaten-Zugabe (`A1`) ist in `original-hand-runtime.ts:26–37` bereits umgesetzt; **es fehlen vollständig:** Benutzen/Verbrauchen (`L_03ccf..L_03f21`), `L_01f41`, UI-Trigger/Dispatcher im Charakterblatt (`playtest.tsx:1318–1339`), alle 5 Konsum-Rezepte + Fallbacks, zweistufiges Verwerfen (`L_03a01`) sowie beide Weltrezepte (`SOURIS.IO 0x00810..0x00867`).
+- **Native Kandidaten:** `C13` Fall B (`L_01f41` bei 10 vollen Status-Slots), `A13` Fall B (Code `16` bei `HP == 0`), `A8`-Variante mit negativem `a = -1`.
 
 ### 5.5 Danach
 
