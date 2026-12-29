@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–114 (§5.4r–§5.4cd) warten auf Codex. **Welle 18 abgeschlossen** (nächster Schritt: Hoth Hash-Prüfung des Tavernen-Exports `0b05b0c`). Laufende Aufträge (Welle 19): Alderaan `two-hand-release-native.md` (nativ, `-125`-Freigabe / Zweihand-Reservierung), Quesh `ishar1-relations-contract.md` (statisch).
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–115 (§5.4r–§5.4ce) warten auf Codex. **Welle 18 abgeschlossen**; Hoth führt die Hash-Prüfung des Tavernen-Exports (`0b05b0c`) durch. Laufende Aufträge (Welle 19): Alderaan `two-hand-release-native.md` (nativ, `-125`-Freigabe / Zweihand-Reservierung), Quesh `ishar1-spells-contract.md` (statisch).
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -952,6 +952,16 @@ Bericht: `docs/reconstruction/grok-reports/quesh/ishar1-party-recruit-contract.m
 - **known – Entlassung, Abstimmung & Goldverlust (`FRISE.IO L_0176c`):** Gates `t != -1`, besetzt, lebend, `t != Akteur`; keine NPC-Sondervetos. Alle lebenden `j != t` stimmen direkt über `Save 4003 + 5j + t` (`< 0` Ja, `== 0` Enthaltung, `> 0` Nein; angenommen bei `yes >= no` + Endbestätigung). `L_00a76` + `L_06dbe` nullen `HP`, `NPC = -1`, `Klasse = -1`, **Gold `(0, 0)` (verloren, kein Transfer)**, XP, Timer/Flags und Rasterzelle; Inventar und Stapel bleiben im Slot stehen.
 - **known – Wiederkehr:** Bei Entlassung (`n != 27`), Desertion und Tod erfolgt kein Rückschreiben in Pool oder `0x1b22` (keine Wiederkehr). Einzige Ausnahme ist **NPC `27`**: Entlassung setzt `Save 20..21 = 2` (Wiederkehr über `TEXTIN.IO`), Tod setzt `Save 20..21 = -1` (gesperrt).
 - **known – Kit-Abgleich (`d4fa015`):** `original-tavern*.ts` decken nur Ishar 2 ab; `ishar1-save-layout.ts` liest Rohfelder ohne Laufzeit-Abbildung für Aufnahme/Entlassung/Abstimmung/Wiederkehr. Synthetische Testfälle TF-01..TF-06.
+
+### 5.4ce Nachtrag 115 – Ishar 1: Beziehungsmatrix `Save 4003` (`MAIN 0x377e`) (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/ishar1-relations-contract.md`. **Ishar 1, rein statische Analyse**; die SAV-Schreibsperre wurde eingehalten (keine Ishar-1-Save-Datei geschrieben). Kit-Abgleich rein statisch gegen **`d4fa015`**.
+
+- **Adress-Korrekturhinweis (`known`):** Die `5 × 5`-Beziehungsmatrix liegt bei **`MAIN 0x377e`** (**`Save 4003 + 5a + b`**, `25 × s8`). **`MAIN 0x166c`** (`Save 733 + c`) ist hingegen ein slotbezogenes Attribut; der in den Nachträgen 110 und 114 erwähnte „`0x166c`-Quirk“ (fehlendes `−1` beim Matrix-Write gegenüber der Rekrutier-Abstimmung) bezieht sich auf dieses Attribut, nicht auf die Adresse der Beziehungsmatrix selbst.
+- **known – Alle 5 Schreibpfade auf `0x377e`:** (1) Neues Spiel (`PARAM.IO`: alle `0`), (2) `FRISE`-Start (`0x377e[0][0] = 4`), (3) Aufnahme (`FRISE.IO L_0143e`, symmetrisch `[j][s]` vor `[s][j]`, ohne Clamp), (4) Attentat auf Mitglied (`FRISE.IO L_0199c`, asymmetrisch `rel[j][a]` mit 4 Deltas: `+2`, `-1`, `+1`, `-2`, ohne Clamp), (5) Eigenbeschuss/Treffer auf Mitglied (`FRISE.IO L_06321` `0x06493`: asymmetrisch `rel[j][a] -= 1`, ohne Clamp). Entlassung, Abstimmungen, Taverne, Dialog, Bewegung, regulärer Tod und Handel schreiben `0x377e` nicht.
+- **known – Schwellen:** Sofort-Vergeltungs-Attentat im 4. Attentats-Zweig nach `-2` bei **`rel[j][a] < -2`** (`<= -3`, Rollentausch und Sprung nach `L_019c3`); Desertion nach Rasten (`ITAVERNE.IO`) beim ersten Slot ohne `rel[i][j] > -2` (plus `rnd(3) == 0`-Pfad für `{21, 28, 15, 10}`); Aktions-Verweigerung (`FRISE.IO L_01be5`) bei **`rel[a][t] < -1`** (Meldung `-3`, 0 Writes); Entlassungs-Abstimmung (`< 0` Ja, `> 0` Nein, `yes >= no`).
+- **known – Initialformel & Unterschiede zu Ishar 2:** `val = T_379c[Klasse_j][Klasse_s] − 2 + 2 · T_3eb2[Attr166c_j][Attr166c_s] − |Attr16cc_j − Attr16cc_s|` (`19 × 19` und `7 × 7`, Struktur ohne Originalwerte). Gegenüber Ishar 2 andere Save-Adresse (`4003` statt `7356`), kein `-10`-Straf-Write bei Entlassung, Attentat/Eigenbeschuss ohne Clamp mit Sofort-Vergeltung und Startup `[0][0] = 4`.
+- **known – Kit-Abgleich (`d4fa015`):** `ishar1-save-layout.ts` liest `Save 4003` als Rohblock; eine Ishar-1-Laufzeit-Abbildung fehlt. Synthetische Testfälle TF-01..TF-06.
 
 ### 5.5 Danach
 
