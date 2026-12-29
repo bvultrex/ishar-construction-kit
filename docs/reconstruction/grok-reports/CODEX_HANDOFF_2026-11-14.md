@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–146 (§5.4r–§5.4dj) warten auf Codex. **Welle 18–20 abgeschlossen; Welle 22 (`D10/D11/E15/E16`) für Alderaan abgeschlossen.** Laufend: Hoth `objet-pickup-native-3.md` (nativ); native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–147 (§5.4r–§5.4dk) warten auf Codex. **Welle 18–20 abgeschlossen; Welle 22–23 (`D10/D11/E15/E16`, `C13-B/A13-B/A8-neg/T8/T3-UI`) für Alderaan abgeschlossen.** Laufend: Hoth `objet-pickup-native-3.md` (nativ); native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -1296,6 +1296,18 @@ Bericht: `docs/reconstruction/grok-reports/quesh/ishar2-scene-probe-recipes.md`.
 - **known statisch – `P21 / PP3MN` (`mat 152 -> -15`):** Außenkarte `map = 3`, Eintritt ausschließlich über `A == -5, B == -55` (`B == -56` gehört zu `mat 158`); Minimal-Patch 6 Offsets (`Save 26..27 = -1` / `0xffff`, `90..91 = 1`, `1036..1037 = -16`, Sentinels `488/688/888 = 1`). Erwartet Cursor `-15` ohne `T4bbc`-Write, `488/688/888 -> 0`, Einmal-Gate `Save 26..27: -1 -> 0` (Gegenprobe: kein Respawn).
 - **known statisch / `suspected` – `P20 / RELICMAN` (`mat 160 -> 6`):** Unverbrauchtes `scene == 12`-Basis-Save (`vhouse1.IO`/`ville.IO`/`relicman.IO`, aktiver Akteur `0x43ba[slot] > 0`, `0x449a[slot] != 0`), 6 Offsets (`Save 18..19 = 12`, `86..87 = 1`, Sentinels `496/696/896/742 = 1`), Distanz `0` → Klick `mat 160`. Erwartet Cursor `6` ohne `T4bbc`-Write, `496/696/896/742 -> 0` und Einmal-Gate `MAIN 0x449a[slot] -> 0` (exakter `slot`-Offset nativ im Diff ablesbar).
 - **known – `Bündel S1` (2 Teile mit Hard-Reset) & Risiken:** Patch-Offsets sind zu 100 % disjunkt (`P21 ∩ P20 = ∅`, 0 Konflikte), wegen der unterschiedlichen Szenen-Kontexte (`map = 3` vs. `scene == 12`) aber nur mit Hard-Reset / Basis-Save-Wechsel zwischen Teil A (`P21`) und Teil B (`P20`) ausführbar. Risiken: unverbrauchtes `scene == 12`-Save (`suspected`), Verwechslung `B == -55` vs. `-56` (`known`), möglicher Folgekonsum von `-16` (`suspected`), BE16-Vorzeichen `0xffff` für `Save 26..27` (`known`).
+
+### 5.4dk Nachtrag 147 – Ishar 2: Native Use-/Alchemie- und Gold-Proben (`C13-B`, `A13-B`, `A8-neg`, `T8`, `T3-UI`) (Alderaan, Welle 23)
+
+Bericht: `docs/reconstruction/grok-reports/alderaan/use-gold-native-probes.md`. **Ishar 2 nativ (DOSBox-X, `5/5` Reloads mit `0` Fachwrites, `0` ungültige Versuche, `311/311` Originaldateien bitidentisch; alle Goldbeträge symbolisch `(T, E)`/`Δ_G`)** gegen statischen Kit-Abgleich `d4fa01598c68` (keine native Kit-Abnahme). **Schließt `C13-B`, `A13-B` und `A8-neg` aus N136 (`§5.4cz`) sowie `T8` und `T3-UI` aus N138 (`§5.4db`) nativ auf `known` ab und ergänzt N144 (`§5.4dh`):**
+
+- **known nativ – `C13-B` (Status-Slots voll, `Save 1266`):** Code `-51` (`q = 1`) auf `c0` bei voll belegten `Save 7579..7588 = [1..10]` schreibt `Save 1266..1267: 0 -> 10` (`q * 10`), setzt Cursor auf `0` und führt **0 Status-Slot-Writes** aus (kein Überlauf auf `Save 7589`).
+- **known nativ – `A13-B` (`HP = 0`-Guard) & `A8-neg` (Code-`16`-Fallback):** Bei `c1` mit `HP = 0` und gültigem Rezept `(1101, 0)` bricht `L_03ccf` ab (`0` Effekt-Writes, `Save 10..13` unverändert, Cursor bleibt `16`). Bei `Save 10..13 = (-1, 2)` (`a < 0, b != 0`) greift Fallback `L_03ec9 -> L_03efa`: `Save 1266..1267: 0 -> 5`, `Save 7579: 0 -> 99`, `Save 10..13 -> (0, 0)`, Cursor bleibt `16`.
+- **known nativ – `T8` (Party-Gold-Transfer & Borgen über `1000`) & `T3-UI` (Tausender `signed16` ausgeblendet):** Gehaltene `+`-Schaltfläche (`0x04524`) beschleunigt die Schrittweite; bei `Δ_G > E_0` borgt `L_0689c` über `1000` (`c0 -> (T_0 − 1, E_0 + 1000 − Δ_G)`, `c1 -> (T_1, E_1 + Δ_G)`, `Save 14..17` bleibt `0`). Bei `Save 1008..1009 = 0x8000` (`< 0`, signed16) zeigt `L_06c22` (`0x06c33: T > 0`) im Charakterblatt ausschließlich `E_1` ohne Tausenderstelle und ohne Minuszeichen (Save-Bytes unverändert).
+- **Kit-Abgleich `d4fa01598c68` & Ergänzung zu N144 (`§5.4dh`):**
+  - Benutzen/Konsum (`C13-B`, `A13-B`, `A8-neg`): Lücke im Kit (`DEV-N05`) nativ bestätigt (kein `L_03ccf`/`L_01f41`/Code-`16`-Konsum-Handler).
+  - `T8`: als neue Kit-Lücke ergänzt (`original-npc-gold.ts:20–35` schreibt Akteur-Gold, kein Party-zu-Party-Transfer auf `Save 1006/1026`).
+  - `T3-UI`: Abweichung **`DEV-S01` (`original-commerce.ts:13` `getUint16` / `save-codec.ts:48–49` `readU16` statt `signed16`) ist nun nativ belegt** (Wechsel von statisch `S01` auf nativ).
 
 ### 5.5 Danach
 
