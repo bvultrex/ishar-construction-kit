@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–115 (§5.4r–§5.4ce) warten auf Codex. **Welle 18 abgeschlossen**; Hoth führt die Hash-Prüfung des Tavernen-Exports (`0b05b0c`) durch. Laufende Aufträge (Welle 19): Alderaan `two-hand-release-native.md` (nativ, `-125`-Freigabe / Zweihand-Reservierung), Quesh `ishar1-spells-contract.md` (statisch).
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–116 (§5.4r–§5.4cf) warten auf Codex. **Welle 18 abgeschlossen**; Hoth führt die Hash-Prüfung des Tavernen-Exports (`0b05b0c`) durch. Laufende Aufträge (Welle 19): Alderaan `two-hand-release-native.md` (nativ, `-125`-Freigabe / Zweihand-Reservierung), Quesh `ishar1-combat-loot-contract.md` (statisch).
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -962,6 +962,16 @@ Bericht: `docs/reconstruction/grok-reports/quesh/ishar1-relations-contract.md`. 
 - **known – Schwellen:** Sofort-Vergeltungs-Attentat im 4. Attentats-Zweig nach `-2` bei **`rel[j][a] < -2`** (`<= -3`, Rollentausch und Sprung nach `L_019c3`); Desertion nach Rasten (`ITAVERNE.IO`) beim ersten Slot ohne `rel[i][j] > -2` (plus `rnd(3) == 0`-Pfad für `{21, 28, 15, 10}`); Aktions-Verweigerung (`FRISE.IO L_01be5`) bei **`rel[a][t] < -1`** (Meldung `-3`, 0 Writes); Entlassungs-Abstimmung (`< 0` Ja, `> 0` Nein, `yes >= no`).
 - **known – Initialformel & Unterschiede zu Ishar 2:** `val = T_379c[Klasse_j][Klasse_s] − 2 + 2 · T_3eb2[Attr166c_j][Attr166c_s] − |Attr16cc_j − Attr16cc_s|` (`19 × 19` und `7 × 7`, Struktur ohne Originalwerte). Gegenüber Ishar 2 andere Save-Adresse (`4003` statt `7356`), kein `-10`-Straf-Write bei Entlassung, Attentat/Eigenbeschuss ohne Clamp mit Sofort-Vergeltung und Startup `[0][0] = 4`.
 - **known – Kit-Abgleich (`d4fa015`):** `ishar1-save-layout.ts` liest `Save 4003` als Rohblock; eine Ishar-1-Laufzeit-Abbildung fehlt. Synthetische Testfälle TF-01..TF-06.
+
+### 5.4cf Nachtrag 116 – Ishar 1: Zauber — Erlernen & Wirken (`FRISE.IO` / `STAGE.IO`) (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/ishar1-spells-contract.md`. **Ishar 1, rein statische Analyse**; die SAV-Schreibsperre wurde eingehalten (keine Ishar-1-Save-Datei geschrieben). Kit-Abgleich rein statisch gegen **`d4fa015`**.
+
+- **Korrekturhinweis zu Nachtrag 114 (`known`):** Spruchslots liegen bei **`Save 788 + 20s + k`** (`1` Byte pro Slot, `k = 0..9`, `10` genutzte Slots je Figur, `k = 10..19` ungenutzt). Das ersetzt die in Nachtrag 114 noch mit `788 + 20s + 2k` angegebene Schrittweite. Vorbereiteter Spruch: `Save 5021 + s` (`0x3ee6`, `5 × u8`).
+- **known – Kein `GESORT.IO` & Erlernen (`STAGE.IO`):** Das Wirken liegt direkt in `FRISE.IO` (`L_02314..L_02d77`), das Erlernen in `STAGE.IO` (`0x00461..0x009ce`, neben Aufnahme `FRISE.IO L_03697`; keine sonstigen Lernpfade). Gilden-Reihenfolge: (1) Klassen-Switch & Einzelzahler-Goldprüfung (`-21`, 0 Writes), (2) **Goldabzug zuerst** (`Save 478+2s`/`3993+2s` — bleibt auch bei verfehlter Probe abgezogen!), (3) Lernprobe `rnd(13) + T_4010[id - 1] < Attribut` (`-49` bei Misserfolg), (4) Slot-Write in ersten freien Slot `0..9` oder Überschreib-Auswahl bei vollen 10 Slots.
+- **known – Wirken, Mental-Kosten & Effektkonstanten (`FRISE.IO`):** Gate `Mental > 0` (`Save 768 + s`, sonst 0 Writes). Kostenformel: **`mp_neu = max(0, mp − (T_4010[id] + 5))`** nach dem Effekt (auch bei misslungener Erfolgsprobe nach gültiger Zielwahl; Zielwahl-Abbruch = 0 Writes; Spruchslots werden nicht verbraucht). Effekte über Spruch-IDs `1..36` (Heilung `1..3`, Buffs/Timer `4..6, 12, 24, 27, 28, 30, 35, 36`, Gift-Heilung `8` mit Gate `< 3`, Wiederbelebung `15`, Schaden `14, 17..19, 23, 31, 32` über `L_02de6`, Spezial `10, 13, 25, 34`, No-Ops `9, 11, 21, 29` mit 0 Writes).
+- **known – Sonderfall Item `40` / NPC `39`:** `FRISE.IO` prüft Inventarslots `0..10` auf Code `40` (`dirb(0x8f) = 1`, ohne Verbrauch) und wertet das Flag in `L_02de6` gezielt gegen NPC `39` aus.
+- **known – Kit-Abgleich (`d4fa015`):** `ishar1-save-layout.ts` liest das Rohlayout inkl. `Save 768`, `788`, `4921`, `5021`; eine Ishar-1-Zauber-Laufzeit fehlt. Synthetische Testfälle TF-01..TF-06.
 
 ### 5.5 Danach
 
