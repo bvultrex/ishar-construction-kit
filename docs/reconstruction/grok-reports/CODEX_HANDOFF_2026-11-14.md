@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–140 (§5.4r–§5.4dd) warten auf Codex. **Welle 18 abgeschlossen; Welle 19 und Welle 20 für Alderaan abgeschlossen.** Laufend: Quesh `ishar2-probe-patch-recipes.md`, Hoth `objet-pickup-native-2.md` (nativ), Alderaan `drop-equip-native-probes.md` (nativ); native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–141 (§5.4r–§5.4de) warten auf Codex. **Welle 18 abgeschlossen; Welle 19 und Welle 20 für Alderaan und Hoth abgeschlossen.** Laufend: Quesh `ishar2-probe-patch-recipes.md`, Hoth `objet-pickup-native-3.md` (nativ), Alderaan `drop-equip-native-probes.md` (nativ); native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -1232,6 +1232,17 @@ Bericht: `docs/reconstruction/grok-reports/quesh/ishar2-native-probe-queue.md`. 
   - **Bündel Alderaan (5 Proben, Charakterblatt, nach `D10/D11/E15/E16`):** `C13-B`, `A13-B`, `A8-neg`, `T8`, `T3-UI` (Abschluss `G03`, `G04`, `G06`).
   - **Restwarteschlange (16 offen):** Bündel 3a (`P6`, `P9`, `P11`, `P13`, `P18`), Bündel 3b (`P19`, `P20`, `P21`, `P26`), Bündel 4 (`M1–M5`), Bündel 5 (`K17`, `B7`).
 - **Aktualisierte Abdeckung nach N137:** `21/21` Lücken abgedeckt (`174` Fälle: `135` nativ, `25` statisch, `14` `pending` — ausschließlich `G01`).
+
+### 5.4de Nachtrag 141 – Ishar 2: Native Verifikation `OBJET`-Pickup-Fortsetzung (`61..80` 20/20 & Handtausch-Grenzen 1a/1b/1c) (Hoth)
+
+Bericht: `docs/reconstruction/grok-reports/hoth/objet-pickup-native-2.md`. **Ishar 2, nativ (DOSBox-X, Welle 20, `11/11` Reloads `N -> R` mit 0 Fachwrites)** gegen statischen Kit-Abgleich (`d4fa01598c68`; keine native Kit-Abnahme). Schließt die offenen Punkte aus **N127 (`§5.4cq`)** und belegt die `61..80`-`pending`-Fälle in **`G01` (N132)** nun vollständig nativ (`20/20`):
+
+- **known – Handtausch-Grenzen 1a/1b/1c (`SW-OBJ9..14`):**
+  - **1a Sentinel `-125`:** Klick auf Zweihandwaffe `-114` (`SW-OBJ9`) tauscht gegen `-49` ×16 und gibt `-125 -> 0` frei. Klick direkt auf Sentinel `-125` (`SW-OBJ10`) bestätigt nativ den Engine-Quirk: Hände bleiben `-114`/`-125`, `Stack[c0, -49]` wird dennoch früh auf `16` gesetzt, und der Cursor behält **`-49` mit Menge `0`** (anschließender Porträt-Drop auf `c1` schreibt `c1, s0 = -49` bei `Stack = 0`).
+  - **1b Stapel in der Hand:** Fremdstapel `-55` ×5 (`SW-OBJ11`) tauscht vollständig; Gleichstapel `-49` ×10 (`SW-OBJ12`) mergt bis Cap `20` mit Rest `6` am Cursor.
+  - **1c Code `16` in der Hand (`Save 10/12 = 1234/5678`):** Eingehendes `-49` ×16 (`SW-OBJ13`) bricht ohne Writes ab; Nicht-Stapel `-90` (`SW-OBJ14`) tauscht regulär bei unveränderten `Save 10..13`.
+- **known – Welt-IDs `61..80` jetzt `20/20` nativ verifiziert (`SW-OBJ15..19`):** Alle 20 IDs stimmen exakt mit `OBJET.IO` `oprnd` überein (`68: 16`, `69: 15`, `70: 14`, `75: 17`, `76: 15`, `77: 14`, übrige `-90`); Gegenprobe `SW-OBJ19` (`Save[8039+69] = 99`, `facing = 4`) beweist, dass die Menge rein deterministisch aus dem Bytecode stammt.
+- **known – Kit-Abgleich (`d4fa01598c68`):** 1a-Waffe, 1b und 1c sind in `original-hand-runtime.ts` konform; **neue Kit-Abweichung:** im 1a-Sentinel-Folgeschritt (`SW-OBJ10`) lehnt das Kit den anschließenden Drop des `quantity: 0`-Cursors über `quantity < 1` ab, während das Original den Porträt-Drop durchlässt. `original-ground-runtime.ts` bleibt auf `[9, 10]`/`map === 1` begrenzt.
 
 ### 5.5 Danach
 
