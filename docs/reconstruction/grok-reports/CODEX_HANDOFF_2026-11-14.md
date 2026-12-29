@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–151 (§5.4r–§5.4do) warten auf Codex. **Welle 18–21 abgeschlossen (Welle 21 Hoth: `P1/P2/P5/P8/P12/PD7` & Sentinel `2a/2b`); Welle 22–23 (`D10/D11/E15/E16`, `C13-B/A13-B/A8-neg/T8/T3-UI`) für Alderaan abgeschlossen.** Native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–152 (§5.4r–§5.4dp) warten auf Codex. **Welle 18–21 abgeschlossen (Welle 21 Hoth: `P1/P2/P5/P8/P12/PD7` & Sentinel `2a/2b`); Welle 22–24 (`D10/D11/E15/E16`, `C13-B/A13-B/A8-neg/T8/T3-UI`, `S1: P21 nativ / P20 Nachprobe offen`) für Alderaan abgeschlossen.** Native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -1351,6 +1351,14 @@ Bericht: `docs/reconstruction/grok-reports/quesh/ishar2-bundle6-recipes.md`. **I
 - **known statisch – `6a` (`D13`, `W11`, `H4`) & `6b` (`W23`, `W24`, `D12`):** Direkt per Save-Patch auf Standard-/Händler- bzw. Sockel-`mat 69`-Basis-Save isolierbar (`D13`: ID `111` außerhalb `AFFOBJ.IO`; `W11`: T4-Ablehnung auf Nicht-Typ-`30`-Akteur; `H4`: Händler-Kauf Stapel `-50, q=5`; `6b`: `mat 69` Positiv/Ablehnung/Boden-Drop-Sperre).
 - **known – `6c` (`W25`, `W26`, `W27-B`) nicht per Save-Patch isolierbar:** `MAIN 0x4aa0` ist ein reines Laufzeit-Byte (nicht im Save serialisiert); `W25` (`AIGLE.IO`, `scene == 9`, `mat 100`), `W26` (`PUIT.IO`, `scene == 1`, `mat 101`) und `W27-B` erfordern den **natürlichen Szeneneinstieg** kombiniert mit Save-Patches auf Ziel-Flags und Inventar (nur `W27-A` im Normalmodus `0x4aa0 == 0` ist direkt per Save-Patch isolierbar).
 - **known – `6d` (`K6`, Taverne Quirk `t = 14`) Freigabe:** `t = abs(B) - 1` ist nicht im Save serialisiert. **Freigegeben ist ausschließlich Weg A (Laufzeit-Eingriff per DOSBox-X-Debugger auf `TAVERNE.odirb(0x0c) = 14`, strikt als Laufzeit-Eingriff im Protokoll gekennzeichnet; `0` Originaldatei-Änderungen). Weg B (geänderte `CONT*.FIC`-Kopie) wird nicht verfolgt.**
+
+### 5.4dp Nachtrag 152 – Ishar 2: Native Szenen-Proben `Bündel S1` (`P21 / PP3MN` geschlossen, `P20 / RELICMAN` offen) (Alderaan, Welle 24)
+
+Bericht: `docs/reconstruction/grok-reports/alderaan/scene-probes-s1.md`. **Ishar 2 nativ (DOSBox-X, mit Patch, Hard-Reset zwischen `P21` und `P20`, `311/311` Originaldateien bitidentisch)** gegen statischen Kit-Abgleich `d4fa01598c68` (keine native Kit-Abnahme). **Ergänzt N146 (`§5.4dj`) und das Abweichungsregister N144 (`§5.4dh`):**
+
+- **known nativ – `P21 / PP3MN` (`mat 152 -> -15`) vollständig geschlossen:** Auf `map = 3` vor `(A == -5, B == -55)` (`CONT3.FIC`, `idx = 1270`, Stride `60`) spawnte `mat 152` reproduzierbar; Klick lieferte Cursor **`-15`** (`Save 1038..1039: 0 -> 0xfff1`, `0` `T4bbc`-Writes), löschte alle Sentinels **`Save 488/688/888: 1 -> 0`** und setzte das Einmal-Gate **`Save 26..27: -1 -> 0`**. **`-16` (`c0 bp[0]`) wurde nicht verbraucht.** Reload `SPSCAR`: `0` Fachwrites; Gegenprobe (erneutes Betreten bei `Save 26..27 == 0`): **kein Respawn**.
+- **statisch `known` / nativ `unknown` – `P20 / RELICMAN` bleibt offen (Nachprobe freigegeben):** Im einzigen vorhandenen `scene == 12`-Basis-Save (`SW-SPS-2`) ist Akteur-Slot `69` (`0x3d2e[69] == 24`) auf `Save 6850` (`MAIN 0x449a[69]`) bereits **verbraucht (≠ Spawnwert `12`)**; gemäß N146 §2.7 sauber abgebrochen, nichts erzwungen. **Freigegeben ist eine gezielte Nachprobe mit synthetischem Patch von `Save 6850` auf den Spawnwert `12`.**
+- **Kit-Abgleich `d4fa01598c68` (ergänzt Abweichungsregister N144):** Beide Szenen-Pickups **`P21 / PP3MN`** (`mat 152`, `0x4fbd`) und **`P20 / RELICMAN`** (`mat 160`, `0x519d`, `Save 742`) fehlen im Kit als neue Kit-Lücken (`original-ground-runtime.ts` deckt nur `AFFOBJ` `id <= 110` ab; `original-actor-ai.ts:11` prüft das Szenen-Gate `0x449a`, besitzt aber keinen `RELICMAN`-Handler).
 
 ### 5.5 Danach
 
