@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–127 (§5.4r–§5.4cq) warten auf Codex. **Welle 18 abgeschlossen; Welle 19 für Alderaan abgeschlossen.** Laufend: Quesh `ishar1-dialog-quest-contract.md` (statisch), Alderaan Welle 20 `door-forms-armor-wrap-native.md` (nativ), Hoth `objet-pickup-native-2.md` (nativ).
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–128 (§5.4r–§5.4cr) warten auf Codex. **Welle 18 abgeschlossen; Welle 19 für Alderaan abgeschlossen.** Laufend: Quesh `ishar1-readiness-matrix.md` (statisch), Alderaan Welle 20 `door-forms-armor-wrap-native.md` (nativ), Hoth `objet-pickup-native-2.md` (nativ).
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -1080,6 +1080,14 @@ Bericht: `docs/reconstruction/grok-reports/hoth/objet-pickup-native.md`. **Ishar
 - **known (nativ) – `68 -> -49` ×16 & Randfälle (`SW-OBJ1..SW-OBJ5`):** Welt-ID `68` konvertiert deterministisch zu `-49` ×16, nullt exakt die 3 Bodenkoordinaten (`Save 336/536/736 + id`) und belässt `Save 8039 + id` unverändert. Belegter Cursor blockiert Pickup/Drop (`0` Fachwrites, `SW-OBJ2`); Klick auf belegte Hand 9 (`Code 9`) tauscht vollständig (`-49` ×16 in Hand 9, `Code 9` an Cursor, `SW-OBJ3`); vorhandener `-49`-Stapel nahe Cap `20` (`10 -> 20`) belässt den exakten Überlauf-Rest `6` am Cursor (`SW-OBJ4`); voller Stapel am Cap `20` lehnt mit `0` Writes ab und belässt alle `16` am Cursor (`SW-OBJ5`).
 - **known (nativ) – Stichproben `61..80` (`SW-OBJ6..SW-OBJ8`):** `61 -> -90` (kein Stapel), `75 -> -49` ×17, `80 -> -90` (kein Stapel) bestätigen die deterministische `oprnd`-Tabelle aus Nachtrag 105 exakt (übrige 16 IDs in `61..80` ohne eigene native Probe).
 - **known – Statischer Kit-Abgleich (`d4fa015`):** `original-ground-runtime.ts` (`originalGroundSprites`, `pickOriginalGround`) beschränkt Boden-Pickup noch strikt auf `[9, 10]` bei `map === 1` und führt **keine `OBJET.IO`-Konvertierung** durch (`playtest.tsx` übergibt direkt `{ id: sprite.id }`); `original-stack-runtime.ts` und `original-hand-runtime.ts` bilden die nachgelagerten `-49`/`-90`-Fälle bereits konform ab.
+
+### 5.4cr Nachtrag 128 – Ishar 1: Dialoge & Quest-Flags (`TEXTIN.IO` / `MESSAGE.IO` / `GEREN.IO` / `INTMAIS.IO`) (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/ishar1-dialog-quest-contract.md`. **Ishar 1, rein statischer Vollscan** aller `99` `.IO`-Listings (SAV-Schreibsperre eingehalten; Kit-Abgleich rein statisch gegen **`d4fa015`**).
+
+- **known – Zweigeteilte Dialog-Engine & Einstieg:** Strikte Trennung zwischen Innenraum-Dialogen (`TEXTIN.IO`, `0x002f`, über `INTMAIS`/`ITAVERNE`/`MARCHAND`/`STAGE`) und 3D-Welt-NPC-Dialogen (`MESSAGE.IO`, `0x000e`, automatisch über `GEREN.IO` bei Manhattan-Abstand `1`, Blickrichtung auf NPC, `HP > 0`, Timer `0` und `0x22f2[n] > 0`; kein Klick-Menü, Alarm `0x3958` ist kein Gate). Erstkontakt setzt `Save 3923 + n` (`0x3728[n]`, `s8`) `= -1`.
+- **known – Effekte, Übergaben & Gebäude-Logik:** `TEXTIN.IO` (`dirb(0x0c) == 9`, `0x41e4 == 2`) setzt `Save 20..21 = 1` + Signal `24` (NPC `27`, Bypass-Rekrutierung); `INTMAIS.IO` Haus `8` setzt `Save 20..21 = 0` und räumt NPC `27`; Haus `3`/`4` zieht anteilig `P_haus` ab (`-21` bei Unterdeckung, 0 Writes); Haus `11` schreibt Gift `Save 718+2s = 5` wenn `Save 5036+s == 0`. `MESSAGE.IO` legt Items `-59` (bei `0x22f2 == 22`) bzw. `-61` (bei Goldgabe `>= G_min`) direkt auf den Cursor; `SOURIS.IO` legt `-65` bei Code `32` (`0x22f2 == 23`) ab; `FRISE.IO` bucht Goldgaben (`min(10, Summe)`) und Itemgaben (`20`) nach `0x3728[n]`.
+- **known – Vollständige Quest-/Welt-Flag-Tabelle & Kit-Abgleich (`d4fa015`):** Setzer- und Leser-Zuordnung für `Save 18..19` (`0x3ffe`), `20..21` (`0x41e4`), `22..23` (`0x41e5`), `26..31` (`0x421c..0x421e`), `3923..3992` (`0x3728`) und `4333..4472` (`0x3a48`). Im Kit `d4fa015` deckt `original-tavern-dialogue.ts` nur Ishar 2 ab; eine Ishar-1-Dialog-/Quest-Laufzeit fehlt. Synthetische Testfälle TF-01..TF-08.
 
 ### 5.5 Danach
 
