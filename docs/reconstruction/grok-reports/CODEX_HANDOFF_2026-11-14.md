@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–118 (§5.4r–§5.4ch) warten auf Codex. **Welle 18 abgeschlossen.** Laufende Aufträge (Welle 19): Alderaan `two-hand-release-native.md` (nativ, `-125`-Freigabe / Zweihand-Reservierung), Quesh `ishar1-save-map-consolidated.md` (statisch), Hoth `objet-pickup-native.md` (nativ).
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–119 (§5.4r–§5.4ci) warten auf Codex. **Welle 18 abgeschlossen.** Laufende Aufträge (Welle 19): Alderaan `two-hand-release-native.md` (nativ, `-125`-Freigabe / Zweihand-Reservierung), Hoth `objet-pickup-native.md` (nativ), Quesh `ishar1-unknown-regions.md` (statisch).
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -991,6 +991,21 @@ Bericht: `docs/reconstruction/grok-reports/hoth/tavern-export-hash-native.md`. *
 - **known – `SW-TEX2` (synthetischer Mehrzahler-Test auf Basis `EXPECTED.SAV`, mit Patch):** Native Mahlzeit stimmt über alle `8359` Bytes **bitgenau** mit der `0b05b0c`-Berechnung (`af056a4cb7e7`) überein — Zwei-Pass-Goldabzug (Beutel erhalten), Nahrung (`+40` / Cap `100`), Stunde `10 -> 12` (Tag `5` unverändert) — bis auf den unvermeidbaren Echtzeit-Tick an Offsets **`48..49`** nach Verlassen der Taverne; `N -> R` = 0 Fachwrites.
 - **known – `SW-TEX3` (synthetische Ablehnung, Gold unter Preis):** Native Ablehnung ohne Fachwrites (`0` Writes auf Gold/Beutel/Nahrung, kein Mahlzeit-Zeitsprung); `N -> R` = 0 Fachwrites.
 - **unknown / Abnahmegrenze:** **Keine native Abnahme des laufenden Kit-Browser-Frontends** (geprüft wurde der deterministische Export aus `prepare:original-tavern-browser` in der Original-EXE); Mitternachts-Rollover, tote Slots, negative Rohbytes bei Nahrung und weitere Tavernen-IDs wurden hier nicht gesondert geprüft.
+
+### 5.4ci Nachtrag 119 – **Zentrale Ishar-1-Referenz für Codex:** Konsolidierte Save-Map (`5216` Bytes, `107` Einträge) & Widerspruchsauflösung W-01..W-07 (Quesh)
+
+Bericht: `docs/reconstruction/grok-reports/quesh/ishar1-save-map-consolidated.md`. **Zentrale Ishar-1-Referenz für Codex** (rein statische Konsolidierung der Nachträge `103` und `106–117` gegen `MAIN.IO` `27c5834de005`, SAV-Schreibsperre eingehalten, kein Produktcode).
+
+- **known – Vollständige Save-Map (`5216` Bytes, `107` Einträge):** Lücken- und überlappungsfrei (`0` Byte-Überlappungen, `0` Byte-Lücken) von `Save 0` bis `Save 5215` aus `MAIN.IO 0x4816..0x4a1b`. `13` semantisch offene Bereiche (`unknown`, gesamt `306` Bytes; werden im Folgeauftrag `ishar1-unknown-regions.md` geprüft) plus `50` Bytes internes Padding in `Save 788..887` (`k = 10..19`).
+- **known – Widersprüche W-01..W-07 aufgelöst (verbindlicher Stand):**
+  - **W-01:** Zauberbuch `0x16de` = **`Save 788 + 20s + k`** (`1` Byte/Slot, `k = 0..9` genutzt; ersetzt `2k` aus N114).
+  - **W-02:** `0x166c` (`Save 733 + c`) = Rasse/Volk; **`5 × 5`-Beziehungsmatrix** = `0x377e` (`Save 4003 + 5a + b`, `s8`).
+  - **W-03:** Gold = `Save 478 + 2c` (`0x154e`, Tausender) + `Save 3993 + 2c` (`0x3770`, Rest `0..999`); `Save 14..17` (`0x3f0c`/`0x3f0e`) ist separater Beute-Akkumulator.
+  - **W-04:** `0x3e22` = Stapelzähler **`Save 4971 + 10c + (Code + 66)`** (`-66..-57`, Caps `5/20/10`), keine Händler-Tabelle.
+  - **W-05:** `0x16bc` (`Save 773 + c`) = Nahrung/Sättigung (`0..100`).
+  - **W-06:** Inventar `0x1568` = **`Save 498 + 26c + 2k`** (`5 × 13` BE16, Stride `26`, nicht Ishar-2-Stride `30`).
+  - **W-07:** `Save 458 + 2c` (`0x1536`) = XP, `Save 468 + 2c` (`0x1542`) = aktuelle HP (kein Konflikt).
+- **Laufzeit-Integrationsreihenfolge (9 Stufen):** (1) Save-Codec `5216` B → (2) Inventar/Ausrüstung/Stapel → (3) Bodenablage/Item-Use → (4) Bewegung/Hunger/Status/Zweistufen-Tod → (5) Welt-Interaktionen/Türen/Schlüssel → (6) Party-Lebenszyklus/Beziehungsmatrix → (7) Handel/Taverne → (8) Zauber (`STAGE.IO`/`FRISE.IO`) → (9) Kampf/Munition/XP/Beute (`FRISE.IO`/`GEREN.IO`).
 
 ### 5.5 Danach
 
