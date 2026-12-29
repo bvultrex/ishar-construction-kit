@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–126 (§5.4r–§5.4cp) warten auf Codex. **Welle 18 abgeschlossen; Welle 19 für Alderaan abgeschlossen.** Laufend: Quesh `ishar1-dialog-quest-contract.md` (statisch), Hoth `objet-pickup-native.md` (nativ), Alderaan Welle 20 `door-forms-armor-wrap-native.md` (nativ).
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–127 (§5.4r–§5.4cq) warten auf Codex. **Welle 18 abgeschlossen; Welle 19 für Alderaan abgeschlossen.** Laufend: Quesh `ishar1-dialog-quest-contract.md` (statisch), Alderaan Welle 20 `door-forms-armor-wrap-native.md` (nativ), Hoth `objet-pickup-native-2.md` (nativ).
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -1072,6 +1072,14 @@ Bericht: `docs/reconstruction/grok-reports/quesh/ishar1-alchemy-contract.md`. **
 - **known – Trinken (`FRISE.IO L_050a7`, `HP > 0 && class != -1`):** `7` Rezept-Tupel `(a, b)`: `(1010, 1)` → Mental `100`; `(1010, 20)` → Sättigung `100`; `(1010, 11)` → Timer `Save 678+2c = 1100` + Status `27`; `(2110, 1)` → `Save 5026+c = 1` + `0x164c = 1`; `(1020, 1010)` → `Save 5031+c = 1`; `(1020, 101)` → `Save 5041+c = 1`; `(0, 1012)` → `Save 5036+c = 1`. **Fehlrezept** (`a != 0 || b != 0`) → Gift `Save 718+2c = 1` + Status `99`. Alle Fälle nullen `Save 10 = 0`, `Save 12 = 0` und belassen Code `31` am Cursor.
 - **known – Weltrezept `(1011, 1000)` (`SOURIS.IO` → `MORGU.IO`):** Einziges Weltrezept; Signal `26` an `ent` (`slot 29`) schreibt `Save 4391..4392 = 0`, `Save 3717 = 100` und nullt `Save 10/12` (Cursor bleibt `31`). Verfehlte Bedingung fällt zum regulären Boden-Drop durch (`Save 10/12` bleiben erhalten).
 - **known – Leeren, Persistenz & Kit-Abgleich (`d4fa015`):** Zweistufiges Wegwerfen (`FRISE L_04dee`: Klick 1 leert `Save 10/12`, Klick 2 verwirft Behälter); Boden-Drop, Slot-Tausch, Porträt-Drop und Tod lassen `Save 10/12` unverändert (`L_06e19` nullt beim Tod aber die 4 permanenten Schutzflags `Save 5026..5045`). Im Kit `d4fa015` dekodiert `ishar1-save-layout.ts` das Rohlayout; eine Ishar-1-Alchemie-Laufzeit fehlt. Synthetische Testfälle TF-01..TF-12.
+
+### 5.4cq Nachtrag 127 – Ishar 2: `OBJET.IO`-Pickup-Konvertierung (`61..80`) nativ (Hoth, Welle 19)
+
+Bericht: `docs/reconstruction/grok-reports/hoth/objet-pickup-native.md`. **Ishar 2, native Abnahme** unter DOSBox-X (8 synthetisch gepatchte Läufe `SW-OBJ1..SW-OBJ8`, jeweils `N -> R` = **0 Fachwrites**; 311/311 Originaldateien unverändert) gegen Nachtrag 105; schließt die offene native Stichprobe aus Nachtrag 105 für Welt-ID `68`. Statischer Kit-Abgleich gegen **`d4fa015`** (**keine native Kit-Abnahme**).
+
+- **known (nativ) – `68 -> -49` ×16 & Randfälle (`SW-OBJ1..SW-OBJ5`):** Welt-ID `68` konvertiert deterministisch zu `-49` ×16, nullt exakt die 3 Bodenkoordinaten (`Save 336/536/736 + id`) und belässt `Save 8039 + id` unverändert. Belegter Cursor blockiert Pickup/Drop (`0` Fachwrites, `SW-OBJ2`); Klick auf belegte Hand 9 (`Code 9`) tauscht vollständig (`-49` ×16 in Hand 9, `Code 9` an Cursor, `SW-OBJ3`); vorhandener `-49`-Stapel nahe Cap `20` (`10 -> 20`) belässt den exakten Überlauf-Rest `6` am Cursor (`SW-OBJ4`); voller Stapel am Cap `20` lehnt mit `0` Writes ab und belässt alle `16` am Cursor (`SW-OBJ5`).
+- **known (nativ) – Stichproben `61..80` (`SW-OBJ6..SW-OBJ8`):** `61 -> -90` (kein Stapel), `75 -> -49` ×17, `80 -> -90` (kein Stapel) bestätigen die deterministische `oprnd`-Tabelle aus Nachtrag 105 exakt (übrige 16 IDs in `61..80` ohne eigene native Probe).
+- **known – Statischer Kit-Abgleich (`d4fa015`):** `original-ground-runtime.ts` (`originalGroundSprites`, `pickOriginalGround`) beschränkt Boden-Pickup noch strikt auf `[9, 10]` bei `map === 1` und führt **keine `OBJET.IO`-Konvertierung** durch (`playtest.tsx` übergibt direkt `{ id: sprite.id }`); `original-stack-runtime.ts` und `original-hand-runtime.ts` bilden die nachgelagerten `-49`/`-90`-Fälle bereits konform ab.
 
 ### 5.5 Danach
 
