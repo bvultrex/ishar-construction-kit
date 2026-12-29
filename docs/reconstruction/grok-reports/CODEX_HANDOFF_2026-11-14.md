@@ -2,7 +2,7 @@
 
 Stand: 2026-11-14, Europe/Berlin. **Die Arbeit ruht seit 2026-11-03.** Seit der Pause gibt es keine neuen Commits auf den unten genannten Branches (geprüft am 2026-11-14).
 
-**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–142 (§5.4r–§5.4df) warten auf Codex. **Welle 18 abgeschlossen; Welle 19 und Welle 20 für Alderaan und Hoth abgeschlossen.** Laufend: Hoth `objet-pickup-native-3.md` (nativ), Alderaan `drop-equip-native-probes.md` (nativ); native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
+**Kontext (Stand 2026-12-29, Europe/Berlin):** Arbeitsbranch `workbench/playable-slice` steht mindestens auf `d4fa015` (neuer als `78326d8`, davor `da466ac` → `6e4ee7c`; D1/D2 von Codex behoben). Nachträge bis 49 sind integriert; die Nachträge 50–143 (§5.4r–§5.4dg) warten auf Codex. **Welle 18–20 abgeschlossen; Welle 22 (`D10/D11/E15/E16`) für Alderaan abgeschlossen.** Laufend: Hoth `objet-pickup-native-3.md` (nativ); native Ishar-1-Proben warten auf Entscheidung des Projektinhabers.
 
 Dieses Dokument fasst alle Nachträge, die Fixtures, die Kit-Lücken und die offenen Punkte zusammen. **Nichts davon ist im Kit integriert** (Stand 2026-11-14; den späteren Stand nennt der Kontext oben). Codex prüft und entscheidet über jede Integration.
 
@@ -1251,6 +1251,16 @@ Bericht: `docs/reconstruction/grok-reports/quesh/ishar2-probe-patch-recipes.md`.
 - **16 Patch-Rezepte für 15 Proben der Restwarteschlange:** Bündel `3a` (`P6`, `P9`, `P11`, `P13`, `P18`), Bündel `3b` (`P19`, `P20`, `P21`, `P26`), Teil-Bündel `4A` (`M1`, `M4`, `M5`), Teil-Bündel `4B` (`M2`, `M3-A`, `M3-B`) und Bündel `5a` (`K17`), jeweils mit Save-Offsets, Aktionen, Messkriterien, Gegenproben und Abbruchkriterien.
 - **Konfliktprüfung & Risiken:** `3a`, `3b`, `4A` und `5a` sind jeweils konfliktfrei (0 Offset-Überschneidungen; `5a`/`K17` auch mit `4A` kombinierbar); `4B` erfordert getrennte Einzelpatches mit Reset. Risiken dokumentiert (`P20`/`P21` `> 110` ggf. render-/hitbox-abhängig, `M4` abhängig von `dirb(0x1d)`, `M5` von `0x4fcc`, `M3-B` keine `A == 0`-Zelle wählen).
 - **Kurz-Notiz zu `B7` (`G21` `PP3BAN.IO`):** Fall A (`T6`) ist per Save-Patch + regulärem Bank-Eintritt prüfbar; **`B7-T7` (`Save 88`) ist per reinem Save-Patch nicht isoliert erreichbar**, sondern nur über den `MAIN.IO`-Ereignispfad mit `olocb(0x51bc) == -54` (`0xca`).
+
+### 5.4dg Nachtrag 143 – Ishar 2: Native Drop- & Ausrüstungs-Proben `D10`, `D11`, `E15`, `E16` (Welle 22) (Alderaan)
+
+Bericht: `docs/reconstruction/grok-reports/alderaan/drop-equip-native-probes.md`. **Ishar 2, nativ (DOSBox-X, Welle 22, `7/7` Reloads `N -> R` mit 0 Fachwrites)** gegen statischen Code-Abgleich im Kit (`d4fa01598c68`; keine native Kit-Abnahme; Rüstungsdeltas rein symbolisch `±Δ`, Wert-Gates symbolisch `S_min`). Schließt **`D10`/`D11` und `E15`/`E16` aus N135 (`§5.4cy`)** vollständig nativ auf `known` und erweitert den nativen 8-Bit-Rüstungs-Wrap aus **N131 (`§5.4cu`, Hand 9/10)** nun nativ auf Slot `11`:
+
+- **known – `D10` (`16` auf `map != 1`):** Regulärer Boden-Drop auf aktueller Zelle `(r, c)`, Cursor `0`, `Save 10..13` unverändert `(1101, 1)`.
+- **known – `D11` (belegter Bodenslot `World[9]`):** Überschreibt die 4 Bytes direkt an Index `9` still ohne Ablehnung oder Freiliste.
+- **known – `E15` (Slot-`11`-Rüstungs-Wrap `mod 256`):** Echter 8-Bit-Wrap ohne Clamp auf `Save 1336+c` beim Anlegen, Tausch und Ablegen (Überlauf ab `254`, Rück-Wrap auf `254`, Unterlauf ab `1`) — konsistent zu Hand 9/10 in N131.
+- **known – `E16` (Slots `11..14` bei `HP = 0`):** Charakterblatt öffnet regulär; Entnahme aus allen vier Slots `11..14` gelingt ohne `HP > 0`-Gate, Rüstung wird regulär vermindert.
+- **known – Kit-Abgleich (`d4fa01598c68`):** `D10` ist eine Lücke (`original-ground-runtime.ts:40` sperrt auf `[9,10]`/`map===1`); `D11` ist eine bewusste Abweichung (Fail-Closed-Duplikatschutz in `original-ground-runtime.ts:42–43`); bei `E15`/`E16` sind Wrap-Arithmetik (`& 255`) und fehlendes `HP > 0`-Gate konform, aber nur Slot `12` ist abgebildet (`original-equipment-runtime.ts`, `playtest.tsx:1326`).
 
 ### 5.5 Danach
 
